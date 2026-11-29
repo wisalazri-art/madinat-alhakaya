@@ -1207,7 +1207,7 @@ const REAL={};
   fragmentShader:'uniform vec3 top,hor;varying vec3 vP;void main(){float h=clamp(vP.y,0.,1.);gl_FragColor=vec4(mix(hor,top,pow(h,.55)),1.);}'});
  skyMat.userData.outlineParameters={visible:false};REAL.sky=new THREE.Mesh(new THREE.SphereGeometry(1000,32,16),skyMat);REAL.sky.renderOrder=-1;scene.add(REAL.sky);
  // جبال بعيدة
- const mtM=M(0x8a7a62,{roughness:1});for(let i=0;i<26;i++){const a=i/26*Math.PI*2+rnd(-.08,.08),r=rnd(470,620),h=rnd(60,150);const m=new THREE.Mesh(new THREE.ConeGeometry(rnd(90,160),h,7),mtM);{const rad=m.geometry.parameters.radius;let rr=r;const hit=()=>{const mx=Math.cos(a)*rr,mz=Math.sin(a)*rr;const dx=Math.max(-250-mx,0,mx-250),dz=Math.max(-490-mz,0,mz+160);return Math.hypot(dx,dz)<rad+15};let g=0;while(hit()&&g++<80)rr+=10;m.position.set(Math.cos(a)*rr,h/2-5,Math.sin(a)*rr)}m.rotation.y=rnd(0,3);scene.add(m)}
+ const mtM=M(0x8a7a62,{roughness:1});for(let i=0;i<26;i++){const a=i/26*Math.PI*2+rnd(-.08,.08),r=rnd(470,620),h=rnd(60,150);const m=new THREE.Mesh(new THREE.ConeGeometry(rnd(90,160),h,7),mtM);{const rad=m.geometry.parameters.radius;let rr=r;const hit=()=>{const mx=Math.cos(a)*rr,mz=Math.sin(a)*rr;const dx=Math.max(-250-mx,0,mx-250),dz=Math.max(-490-mz,0,mz+160);const ex=Math.max(-400-mx,0,mx+160),ez=Math.max(-110-mz,0,mz-110);return Math.hypot(dx,dz)<rad+15||Math.hypot(ex,ez)<rad+15};let g=0;while(hit()&&g++<80)rr+=10;m.position.set(Math.cos(a)*rr,h/2-5,Math.sin(a)*rr)}m.rotation.y=rnd(0,3);scene.add(m)}
  // نخيل
  const trunkM=M(0x7a5a3a,{roughness:1}),frondM=new TM({color:0x3f6b2c,roughness:.8,side:THREE.DoubleSide});
  const frondG=new THREE.PlaneGeometry(.9,3.4,1,4);{const p=frondG.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)+1.7;p.setZ(i,-Math.pow(y/3.4,2)*1.4);p.setX(i,p.getX(i)*(1-y/3.4*.7))}frondG.translate(0,1.7,0);frondG.computeVertexNormals()}
@@ -1787,7 +1787,7 @@ function houseDoor(i){const h=houses[i];const p=h.grp.position,pr=h.body.geometr
 function groundY(x,z){const d=Math.hypot(x-84,z+18);if(d<5.6)return 4.6;if(d<7.6)return 2.4+(7.6-d)/2*2.2;if(d<16)return 2.4;if(d<19)return 2.4*(19-d)/3;return 0}
 const WALLH=7;
 function onWall(x,z){const r=Math.hypot(x,z);return r>55.4&&r<60&&!(Math.abs(x)<3.4&&z>0)}
-function blocked(x,z,y=0){const r=Math.hypot(x,z);if(r>175&&!(typeof acadZone==='function'&&acadZone(x,z))&&!(typeof polZone==='function'&&polZone(x,z)))return true;if(typeof polBlk==='function'&&polBlk(x,z,y))return true;if(Math.abs(x)>100&&typeof brkBlk==='function'&&brkBlk(x,z,y))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk())return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>3.2)return true;
+function blocked(x,z,y=0){const r=Math.hypot(x,z);if(r>175&&!(typeof acadZone==='function'&&acadZone(x,z))&&!(typeof polZone==='function'&&polZone(x,z))&&!(typeof embZone==='function'&&embZone(x,z)))return true;if(typeof embBlk==='function'&&x<-170&&embBlk(x,z,y))return true;if(typeof polBlk==='function'&&polBlk(x,z,y))return true;if(Math.abs(x)>100&&typeof brkBlk==='function'&&brkBlk(x,z,y))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk())return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>3.2)return true;
  for(const b of game.obs)if(y+.45<b[4]&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;return false}
 function floorAt(x,z,y){let f=groundY(x,z);if(onWall(x,z)&&y>=WALLH-.6)f=Math.max(f,WALLH);
  for(const b of game.obs)if(b[4]<=y+.6&&b[4]>f&&x>b[0]+.3&&x<b[1]-.3&&z>b[2]+.3&&z<b[3]-.3)f=b[4];if(typeof voxFloor==='function')f=Math.max(f,voxFloor(x,z,y));if(typeof PHQ!=='undefined'&&x>190&&x<223&&z>-73&&z<-19)f=Math.max(f,polFloor(x,z,y));if(Math.abs(x)>100&&z<-170&&typeof brkFloor==='function')f=Math.max(f,brkFloor(x,z,y));return f}
@@ -3303,6 +3303,79 @@ function brkTick(){if(!game.on)return;const P=game.p;let v=-1;BRK.D.forEach((D,i
  mkI(TR,TG,M(0x6b4a2e),(o,q)=>{o.position.set(q[0],1.4*q[2]+.1,q[1]);o.scale.set(q[2],2.8*q[2],q[2])}).castShadow=true;
  mkI(TR,CG,M(0x3f7a34,{roughness:.9}),(o,q)=>{o.position.set(q[0],3.6*q[2]+.1,q[1]);o.scale.set(1.9*q[2],1.6*q[2],1.9*q[2])}).castShadow=true}
 
+const EMB_C=[["ps","فلسطين"],["om","سلطنة عُمان"],["sa","السعودية"],["ae","الإمارات"],["qa","قطر"],["kw","الكويت"],["bh","البحرين"],["ye","اليمن"],["iq","العراق"],["sy","سوريا"],["jo","الأردن"],["lb","لبنان"],["eg","مصر"],["sd","السودان"],["ly","ليبيا"],["tn","تونس"],["dz","الجزائر"],["ma","المغرب"],["mr","موريتانيا"],["so","الصومال"],["dj","جيبوتي"],["km","جزر القمر"],["tr","تركيا"],["ir","إيران"],["af","أفغانستان"],["pk","باكستان"],["in","الهند"],["bd","بنغلاديش"],["lk","سريلانكا"],["np","نيبال"],["bt","بوتان"],["mv","المالديف"],["cn","الصين"],["jp","اليابان"],["kr","كوريا الجنوبية"],["kp","كوريا الشمالية"],["mn","منغوليا"],["id","إندونيسيا"],["my","ماليزيا"],["sg","سنغافورة"],["bn","بروناي"],["th","تايلاند"],["vn","فيتنام"],["la","لاوس"],["kh","كمبوديا"],["mm","ميانمار"],["ph","الفلبين"],["tl","تيمور الشرقية"],["kz","كازاخستان"],["uz","أوزبكستان"],["tm","تركمانستان"],["kg","قيرغيزستان"],["tj","طاجيكستان"],["az","أذربيجان"],["ge","جورجيا"],["am","أرمينيا"],["cy","قبرص"],["ru","روسيا"],["ua","أوكرانيا"],["by","بيلاروسيا"],["md","مولدوفا"],["pl","بولندا"],["cz","التشيك"],["sk","سلوفاكيا"],["hu","المجر"],["ro","رومانيا"],["bg","بلغاريا"],["rs","صربيا"],["hr","كرواتيا"],["si","سلوفينيا"],["ba","البوسنة والهرسك"],["me","الجبل الأسود"],["mk","مقدونيا الشمالية"],["al","ألبانيا"],["gr","اليونان"],["it","إيطاليا"],["sm","سان مارينو"],["va","الفاتيكان"],["mt","مالطا"],["es","إسبانيا"],["pt","البرتغال"],["ad","أندورا"],["fr","فرنسا"],["mc","موناكو"],["be","بلجيكا"],["nl","هولندا"],["lu","لوكسمبورغ"],["de","ألمانيا"],["at","النمسا"],["ch","سويسرا"],["li","ليختنشتاين"],["gb","المملكة المتحدة"],["ie","أيرلندا"],["is","آيسلندا"],["no","النرويج"],["se","السويد"],["fi","فنلندا"],["dk","الدنمارك"],["ee","إستونيا"],["lv","لاتفيا"],["lt","ليتوانيا"],["us","الولايات المتحدة"],["ca","كندا"],["mx","المكسيك"],["gt","غواتيمالا"],["bz","بليز"],["sv","السلفادور"],["hn","هندوراس"],["ni","نيكاراغوا"],["cr","كوستاريكا"],["pa","بنما"],["cu","كوبا"],["jm","جامايكا"],["ht","هايتي"],["do","الدومينيكان"],["bs","الباهاماس"],["bb","باربادوس"],["tt","ترينيداد وتوباغو"],["gd","غرينادا"],["lc","سانت لوسيا"],["vc","سانت فينسنت والغرينادين"],["ag","أنتيغوا وباربودا"],["kn","سانت كيتس ونيفيس"],["dm","دومينيكا"],["co","كولومبيا"],["ve","فنزويلا"],["gy","غيانا"],["sr","سورينام"],["ec","الإكوادور"],["pe","بيرو"],["bo","بوليفيا"],["br","البرازيل"],["py","باراغواي"],["uy","الأوروغواي"],["ar","الأرجنتين"],["cl","تشيلي"],["ng","نيجيريا"],["gh","غانا"],["ci","ساحل العاج"],["sn","السنغال"],["ml","مالي"],["bf","بوركينا فاسو"],["ne","النيجر"],["td","تشاد"],["gm","غامبيا"],["gn","غينيا"],["gw","غينيا بيساو"],["sl","سيراليون"],["lr","ليبيريا"],["tg","توغو"],["bj","بنين"],["cv","الرأس الأخضر"],["cm","الكاميرون"],["cf","أفريقيا الوسطى"],["gq","غينيا الاستوائية"],["ga","الغابون"],["cg","الكونغو"],["cd","الكونغو الديمقراطية"],["ao","أنغولا"],["st","ساو تومي وبرينسيب"],["et","إثيوبيا"],["er","إريتريا"],["ss","جنوب السودان"],["ke","كينيا"],["ug","أوغندا"],["rw","رواندا"],["bi","بوروندي"],["tz","تنزانيا"],["mz","موزمبيق"],["mw","مالاوي"],["zm","زامبيا"],["zw","زيمبابوي"],["bw","بوتسوانا"],["na","ناميبيا"],["za","جنوب أفريقيا"],["ls","ليسوتو"],["sz","إسواتيني"],["mg","مدغشقر"],["mu","موريشيوس"],["sc","سيشل"],["au","أستراليا"],["nz","نيوزيلندا"],["pg","بابوا غينيا الجديدة"],["fj","فيجي"],["sb","جزر سليمان"],["vu","فانواتو"],["ws","ساموا"],["to","تونغا"],["ki","كيريباتي"],["tv","توفالو"],["nr","ناورو"],["pw","بالاو"],["fm","ميكرونيزيا"],["mh","جزر مارشال"]];
+// ===== حي السفارات 🏳️ (١٩٤ سفارة، بدون إسرائيل) + حراسة مشددة =====
+const EMB={x0:-378,x1:-186,z0:-92,z1:92,list:[],guards:[],vis:true,warnT:0,stage:0,last:0,rulesShown:false,tex:null};
+function embZone(x,z){return x>-392&&x<-170&&z>-100&&z<100}
+function embIn(x,z){return x>EMB.x0&&x<EMB.x1&&z>EMB.z0&&z<EMB.z1}
+function embPad(x,z){for(const e of EMB.list)if(Math.abs(x-e.x)<4.4&&Math.abs(z-e.z)<4.4)return e;return null}
+function embBlk(x,z,y){if(y>7)return false;const t=.45;// السور الخارجي بفتحة البوابة
+ const nearX0=Math.abs(x-EMB.x0)<t,nearX1=Math.abs(x-EMB.x1)<t,nearZ=Math.abs(z-EMB.z0)<t||Math.abs(z-EMB.z1)<t;
+ if(x>EMB.x0-t&&x<EMB.x1+t&&z>EMB.z0-t&&z<EMB.z1+t){if(nearX0||nearZ)return true;if(nearX1&&Math.abs(z)>6)return true}return false}
+{const G0=new THREE.Group();scene.add(G0);EMB.g=G0;
+ const box2=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;G0.add(o);return o};
+ const SDe=M(0xe3d2a8,{roughness:.8}),SDe2=M(0xc9ad78),NVe=M(0x1d2c4f),GDe=M(0xd4a640,{metalness:.6,roughness:.3}),PVe=M(0xd8ccb0),ASe=M(0x6f747a,{roughness:.9}),GRe=M(0x5e8f3e);
+ const cx=(EMB.x0+EMB.x1)/2;box2(EMB.x1-EMB.x0+10,.06,EMB.z1-EMB.z0+10,PVe,cx,.03,0).castShadow=false;box2(EMB.x1-EMB.x0,.08,10,ASe,cx,.07,0).castShadow=false;box2(20,.08,10,ASe,-176,.07,0).castShadow=false;
+ for(let x=EMB.x1-6;x>EMB.x0;x-=8){box2(.25,.02,2.6,M(0xf2f2f0),x,.12,0).castShadow=false}
+ // السور الخارجي وأبراج المراقبة
+ const Wl=(w,d,x,z)=>{box2(w,5,d,SDe,x,2.5,z);box2(w+(w>d?0:.4),.35,d+(d>w?0:.4),SDe2,x,5.15,z)};
+ Wl(EMB.x1-EMB.x0,1,cx,EMB.z0);Wl(EMB.x1-EMB.x0,1,cx,EMB.z1);Wl(1,EMB.z1-EMB.z0,EMB.x0,0);Wl(1,-6-EMB.z0,EMB.x1,(EMB.z0-6)/2);Wl(1,EMB.z1-6,EMB.x1,(EMB.z1+6)/2);
+ for(const [x,z] of[[EMB.x0,EMB.z0],[EMB.x0,EMB.z1],[EMB.x1,EMB.z0],[EMB.x1,EMB.z1]]){box2(3.4,10,3.4,SDe,x,5,z);box2(4.2,2.6,4.2,M(0x2b3340,{metalness:.3}),x,11.3,z);box2(4.6,.4,4.6,NVe,x,12.8,z)}
+ // بوابة الحي
+ for(const s of[-1,1]){box2(2.4,9,2.4,SDe,EMB.x1,4.5,s*7.2);box2(2.8,.5,2.8,GDe,EMB.x1,9.2,s*7.2)}box2(2.4,2,16.8,NVe,EMB.x1,9,0);
+ {const pl=new THREE.Mesh(new THREE.PlaneGeometry(12,1.6),new THREE.MeshBasicMaterial({map:plaqueTex('حي السفارات')}));pl.position.set(EMB.x1+1.25,9,0);pl.rotation.y=Math.PI/2;G0.add(pl)}
+ {const bar=box2(.2,.2,6,M(0xd61f1f),EMB.x1+2.5,1.1,-2.8);box2(.6,1.2,.6,M(0xf2c200),EMB.x1+2.5,.6,-6)}
+ // لوحة التعليمات عند البوابة
+ {const B=new THREE.Mesh(new THREE.PlaneGeometry(4.2,3.2),new THREE.MeshBasicMaterial({map:tex(512,390,(g,w,h)=>{g.fillStyle='#5a0d0d';g.fillRect(0,0,w,h);g.strokeStyle='#ffd36a';g.lineWidth=8;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#ffd36a';g.textAlign='center';g.font="bold 44px 'Aref Ruqaa', serif";g.fillText('⚠️ تعليمات حي السفارات',w/2,62);g.font='bold 27px sans-serif';g.fillStyle='#fff';['🔫 ممنوع إشهار السلاح','🪽 ممنوع الطيران فوق الحي','🚫 ممنوع دخول أسوار السفارات','👮 الالتزام بأوامر الحرس','عدم الانصياع = إطلاق النار'].forEach((t,i)=>g.fillText(t,w/2,120+i*52))})}));B.position.set(EMB.x1+2.2,2.6,10.5);B.rotation.y=Math.PI/2;G0.add(B);box2(.2,3.6,4.6,M(0x2a2a2a),EMB.x1+2.05,2.4,10.5)}
+ // الأطالس: أعلام وأسماء
+ const FW=2048,FH=2048,fcw=128,fch=85,fcols=16;const fc=document.createElement('canvas');fc.width=FW;fc.height=FH;const fg=fc.getContext('2d');const ftex=new THREE.CanvasTexture(fc);ftex.encoding=THREE.sRGBEncoding;
+ const NW=2048,NH=2048,ncw=256,nch=64,ncols=8;const nc=document.createElement('canvas');nc.width=NW;nc.height=NH;const ng=nc.getContext('2d');
+ const emo=c=>String.fromCodePoint(...c.toUpperCase().split('').map(ch=>0x1F1E6+ch.charCodeAt(0)-65));
+ EMB_C.forEach(([code,name],i)=>{const fx=(i%fcols)*fcw,fy=Math.floor(i/fcols)*fch;fg.fillStyle='#eeeeee';fg.fillRect(fx,fy,fcw,fch);fg.font='70px sans-serif';fg.textAlign='center';fg.textBaseline='middle';fg.fillText(emo(code),fx+fcw/2,fy+fch/2+4);
+  const nx=(i%ncols)*ncw,ny=Math.floor(i/ncols)*nch;ng.fillStyle='#1d2c4f';ng.fillRect(nx,ny,ncw,nch);ng.strokeStyle='#d4a640';ng.lineWidth=4;ng.strokeRect(nx+3,ny+3,ncw-6,nch-6);ng.fillStyle='#f3d98a';ng.textAlign='center';ng.textBaseline='middle';let fs=30;ng.font=`bold ${fs}px sans-serif`;const t='سفارة '+name;while(ng.measureText(t).width>ncw-16&&fs>14){fs-=2;ng.font=`bold ${fs}px sans-serif`}ng.fillText(t,nx+ncw/2,ny+nch/2+2)});
+ ftex.needsUpdate=true;const ntex=new THREE.CanvasTexture(nc);ntex.encoding=THREE.sRGBEncoding;EMB.ftex=ftex;
+ // تحميل الأعلام الحقيقية من النت (flagcdn) وتبديل الإيموجي فيها
+ {let pend=0;const upd=()=>{if(!pend){pend=1;setTimeout(()=>{ftex.needsUpdate=true;pend=0},400)}};EMB_C.forEach(([code],i)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const fx=(i%fcols)*fcw,fy=Math.floor(i/fcols)*fch;fg.drawImage(im,fx,fy,fcw,fch);upd()}catch(e){}};im.src='https://flagcdn.com/w160/'+code+'.png'})}
+ // ترتيب السفارات: ١٤ عمود × ١٤ صف، فلسطين أول سفارة عند المدخل
+ const slots=[];for(let c=0;c<14;c++)for(const r of[0,1,2,3,4,5,6])for(const s of[1,-1])slots.push([-205-c*12.6,s*(9+r*12.4),s]);slots.sort((a,b)=>(Math.abs(a[1])-Math.abs(b[1]))*0+0);
+ const ord=[];for(let r=0;r<7;r++)for(let c=0;c<14;c++)for(const s of[1,-1])ord.push([-205-c*12.6,s*(9+r*12.4),s]);
+ const UB=new THREE.BoxGeometry(1,1,1);const IBs={};const add=(k,w,h,d,x,y,z,col)=>{(IBs[k]=IBs[k]||[]).push([w,h,d,x,y,z,col])};
+ const BODY=[0xf3efe6,0xe9dcc2,0xd9c6a2,0xf2f2f0,0xe8d6b6];const FQ=[],NQ=[];
+ EMB_C.forEach(([code,name],i)=>{const [x,z,s]=ord[i];const f=-s;// الواجهة باتجاه الشارع الوسطي
+  EMB.list.push({code,name,x,z,i});
+  add('pad',9.4,.12,9.4,x,.1,z);add('body',6.4,4.6,5,x,2.4,z-f*.8,BODY[i%5]);add('trim',6.8,.4,5.4,x,4.9,z-f*.8);add('trim',2.4,.9,.3,x,5.3,z-f*.8+f*2.55);
+  add('dark',1.3,2.2,.12,x,1.2,z-f*.8+f*2.56);for(const wx of[-2,2])add('dark',1,1.2,.12,x+wx,2.8,z-f*.8+f*2.56);
+  for(const sx of[-1,1])add('fence',.25,1.2,9.2,x+sx*4.6,.6,z);add('fence',9.2,1.2,.25,x,.6,z-f*4.6);add('fence',3.3,1.2,.25,x-2.95,.6,z+f*4.6);add('fence',3.3,1.2,.25,x+2.95,.6,z+f*4.6);
+  add('pole',.12,7.5,.12,x+3.6,3.75,z+f*3.6);
+  const fu=(i%fcols)*fcw/FW,fv=1-Math.floor(i/fcols)*fch/FH;FQ.push([x+3.6+1.05,6.6,z+f*3.6,2,1.33,fu,fv-fch/FH,fu+fcw/FW,fv,f]);
+  const nu=(i%ncols)*ncw/NW,nv=1-Math.floor(i/ncols)*nch/NH;NQ.push([x,4.05,z-f*.8+f*2.62,3.6,.9,nu,nv-nch/NH,nu+ncw/NW,nv,f])});
+ const MAT={pad:M(0xcfc3a6),body:M(0xffffff,{roughness:.7}),trim:SDe2,dark:M(0x2b3340,{metalness:.3,roughness:.3}),fence:M(0xf4f0e6),pole:M(0xcfcfcf,{metalness:.8})};const col=new THREE.Color();
+ for(const k in IBs){const L=IBs[k];const m=new THREE.InstancedMesh(UB,MAT[k],L.length);const o=new THREE.Object3D();L.forEach((q,j)=>{o.position.set(q[3],q[4],q[5]);o.scale.set(q[0],q[1],q[2]);o.updateMatrix();m.setMatrixAt(j,o.matrix);if(q[6]!==undefined){col.setHex(q[6]);m.setColorAt(j,col)}});if(m.instanceColor)m.instanceColor.needsUpdate=true;m.castShadow=k==='body';m.receiveShadow=true;G0.add(m)}
+ const quads=(Q,texm,ds)=>{const P=[],U=[],I=[];Q.forEach(([x,y,z,w,h,u0,v0,u1,v1,f],j)=>{const n=P.length/3;const sgn=f>0?1:-1;// المستوى موازي للمحور x، والوجه باتجاه f
+   const xs=[x-w/2*sgn,x+w/2*sgn,x+w/2*sgn,x-w/2*sgn],ys=[y-h/2,y-h/2,y+h/2,y+h/2];for(let k=0;k<4;k++)P.push(xs[k],ys[k],z);U.push(u0,v0,u1,v0,u1,v1,u0,v1);I.push(n,n+1,n+2,n,n+2,n+3)});
+  const gq=new THREE.BufferGeometry();gq.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gq.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));gq.setIndex(I);gq.computeVertexNormals();const m=new THREE.Mesh(gq,new THREE.MeshBasicMaterial({map:texm,side:ds?THREE.DoubleSide:THREE.FrontSide}));G0.add(m);return m};
+ quads(FQ,ftex,true);quads(NQ,ntex,false);
+ // الحرس: شرطة بالـM16 على البوابة والتقاطعات
+ const posts=[[EMB.x1+3.2,4.2],[EMB.x1+3.2,-4.2],[-198,0],[-240,0],[-282,0],[-324,0],[-366,0],[-236.5,-40],[-236.5,40],[-324.7,-40],[-324.7,40],[-282,-89.5],[-282,89.5]];
+ posts.forEach(([x,z],k)=>{const ch=makeChar(0x1d2c4f);dressMil(ch,'شرطي',{police:1,shades:1});setWeapon(ch,'m16',false);ch.g.scale.setScalar(1.12);ch.g.position.set(x,0,z);ch.g.rotation.y=k<2?Math.PI/2:(z>0?Math.PI:0);ch.g.visible=true;G0.add(ch.g);EMB.guards.push({ch,x,z,ry:ch.g.rotation.y})});
+ {const el=document.createElement('div');el.className='lb';el.innerHTML='<b>🏛️ حي السفارات</b><i>١٩٤ سفارة · حراسة أمنية مشددة</i>';$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(EMB.x1,14,0)})}
+ DESTS.push({n:'حي السفارات (البوابة)',e:'🏛️',p:[-178,0,0]})}
+NPCS.push({id:'embproto',name:'مسؤول البروتوكول 🏛️',pos:[-180,0,-8.5],act:['🏳️ دليل السفارات',()=>embMenu()],lines:n=>['حيّاك يا '+n+' في حي السفارات 🏛️','١٩٤ سفارة لكل دول العالم… وأول سفارة سفارة فلسطين 🇵🇸','تذكير: ممنوع السلاح والطيران ودخول أسوار السفارات… الحرس ما يتهاونون']});
+function embMenu(){const B=popOpen('🏳️ دليل السفارات');B.innerHTML='';const inp=document.createElement('input');inp.placeholder='ابحث عن دولة…';inp.style.cssText='width:100%;box-sizing:border-box;padding:9px;border-radius:12px;border:1px solid #C9A45C;background:#0e1a2b;color:#fff;font-size:16px';inp.addEventListener('keydown',e=>e.stopPropagation());B.appendChild(inp);const box=document.createElement('div');box.style.cssText='max-height:46vh;overflow:auto;margin-top:6px';B.appendChild(box);
+ const draw=()=>{box.innerHTML='';const q=inp.value.trim();EMB.list.filter(e=>!q||e.name.includes(q)).slice(0,60).forEach(e=>box.appendChild(popBtn('🏛️ سفارة '+e.name,()=>{popClose();const f=e.z>0?-1:1;travel([e.x,0,e.z+f*7],'سفارة '+e.name)})))};inp.oninput=draw;draw();B.appendChild(popClose2())}
+function embTick(dt){if(!game.on||!game.user)return;const P=game.p;const now=performance.now();const d=Math.hypot(P.x+282,P.z);const vis=d<420;if(vis!==EMB.vis){EMB.vis=vis;EMB.g.visible=vis}if(!vis)return;
+ const u=game.user.u;const exempt=u==='95ql'||(typeof polOk==='function'&&polOk(u));const inside=embIn(P.x,P.z)||(P.x>EMB.x1-1&&P.x<EMB.x1+6&&Math.abs(P.z)<14);
+ if(inside&&!EMB.rulesShown){EMB.rulesShown=true;const B=popOpen('⚠️ تعليمات حي السفارات');B.innerHTML='<p style="font-size:16px;line-height:1.9">🔫 ممنوع إشهار السلاح<br>🪽 ممنوع الطيران فوق الحي<br>🚫 ممنوع دخول أسوار السفارات<br>👮 الالتزام بأوامر الحرس<br><b style="color:#ff8a8a">عدم الانصياع = إطلاق النار من الحرس</b></p>';B.appendChild(popBtn('🫡 فهمت',()=>popClose()))}
+ let v='';if(inside&&!exempt){if(HOMEF.equip&&HOMEF.equip!=='shield')v='🔫 أنزل سلاحك فورًا!';else if(game.fly||P.y>3.5)v='🪽 انزل على الأرض فورًا!';else if(embIn(P.x,P.z)&&embPad(P.x,P.z))v='🚫 اطلع من أسوار السفارة فورًا!'}
+ // الحارس الأقرب يلتفت ويصوّب
+ let gd=null,gdd=1e9;for(const g of EMB.guards){const dd=Math.hypot(g.x-P.x,g.z-P.z);if(dd<gdd){gdd=dd;gd=g}}for(const g of EMB.guards){if(g===gd&&v){g.ch.g.rotation.y=Math.atan2(P.x-g.x,P.z-g.z);g.ch.arms[1].rotation.x=-1.5;g.ch.arms[0].rotation.x=-1.2}else{g.ch.g.rotation.y=g.ry;g.ch.arms[1].rotation.x=0;g.ch.arms[0].rotation.x=0}}
+ if(!v){if(EMB.stage){EMB.stage=0;toast('✅ تم الامتثال… شكرًا لتعاونك',1600)}return}
+ if(!EMB.stage){EMB.stage=1;EMB.warnT=now;toast('🚨 حرس السفارات: '+v+' (٣)',1200)}
+ const el=(now-EMB.warnT)/1000;if(EMB.stage===1){const n=3-Math.floor(el);if(n!==EMB.cnt&&n>0){EMB.cnt=n;toast('🚨 '+v+' ('+AR(n)+')',1000)}if(el>3){EMB.stage=2;toast('💥 عدم انصياع! الحرس يطلقون النار',1500)}return}
+ if(now-EMB.last>500&&game.hp>0){EMB.last=now;try{shotSound()}catch(e){}const src=gd?new THREE.Vector3(gd.x,1.6,gd.z):new THREE.Vector3(EMB.x1,12,0);const b=new THREE.Vector3(P.x+(Math.random()-.5)*.5,P.y+1.4,P.z+(Math.random()-.5)*.5);const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([src,b]),new THREE.LineBasicMaterial({color:0xffe08a}));scene.add(ln);setTimeout(()=>scene.remove(ln),70);
+  const f=$('gHurt');if(f){f.style.opacity=.6;setTimeout(()=>f.style.opacity=0,200)}game.hp=Math.max(0,game.hp-34);game.lastHit=Date.now();hpUI();
+  if(game.hp<=0){EMB.stage=0;if(game.fly)setFly(false,true);toast('💀 حرس السفارات أطلقوا النار عليك لعدم الانصياع للتعليمات',3600);NET.ok&&NET.c.publish(NET.T+'chat',JSON.stringify({id:NET.id,u:game.user.u,sys:1,txt:'🏛️ حرس السفارات أسقطوا '+game.user.disp+' لعدم الانصياع لتعليمات حي السفارات'}));
+   setTimeout(()=>{game.hp=100;game.p.set(-176,0,10);game.vx=game.vz=game.vy=0;game.camP=null;hpUI();if(NET.ok)pubPos()},2600)}}}
 // ===== مروحية الشرطة 🚁: أي متسلل فوق الأكاديمية بدون تصريح =====
 const HELI={g:null,on:false,st:0,t0:0,shots:0,last:0,rot:null,trot:null,warn:0,cool:0};
 function heliBuild(){const g=new THREE.Group();const nv=M(0x1d2c4f,{roughness:.5,metalness:.3}),wh=M(0xf2f2f0),gl=M(0x9fd8f0,{roughness:.1,metalness:.3}),bk=M(0x151515),rd=M(0xd61f1f,{emissive:0x800a0a,emissiveIntensity:.8}),bl=M(0x1f5bd6,{emissive:0x0a2a80,emissiveIntensity:.8});
@@ -3363,7 +3436,7 @@ function acadEnd(ok){gameStop('');popClose();if(ok<2){toast('📜 جاوبت '+A
 #gMapB{font-size:15px;padding:8px 12px;border-radius:10px;border:1px solid #C9A45C;background:rgba(201,164,92,.9);color:#1a1208;font-weight:700}`;document.head.appendChild(st);
  const d=document.createElement('div');d.innerHTML=`<div id="gMapUI" role="dialog"><div class="pn"><h3><span>🧭 وين تبي تروح؟</span><button class="x" id="gMapX">✕</button></h3><canvas id="gMapC" width="720" height="720"></canvas><div class="ch" id="gMapL"></div></div></div><div id="gFade"></div>`;document.body.appendChild(d);
  const b=document.createElement('button');b.id='gMapB';b.textContent='🧭 الخريطة';$('gTop').insertBefore(b,$('gCoins')||$('gMap'));$('gMap').textContent='🚪 خروج'}
-const MAPV={x0:-232,x1:232,z0:-122,z1:176};
+const MAPV={x0:-385,x1:232,z0:-122,z1:176};
 const m2c=(x,z)=>[(x-MAPV.x0)/(MAPV.x1-MAPV.x0)*720,(z-MAPV.z0)/(MAPV.z1-MAPV.z0)*720];
 const c2m=(u,v)=>[MAPV.x0+u/720*(MAPV.x1-MAPV.x0),MAPV.z0+v/720*(MAPV.z1-MAPV.z0)];
 function destPos(d){if(d.home){const h=myHouse();const i=h?names.indexOf(h):-1;if(i<0)return null;const p=houseDoor(i);return[p.x,0,p.z]}return d.p}
@@ -3436,7 +3509,7 @@ function updateGame(t){const dt=Math.min(.05,(t-(game.last||t))/1000);game.last=
  hero.carpet.visible=game.fly;hero.carpet.rotation.x=game.fly?Math.sin(t/300)*.05:0;hero.carpet.rotation.z=game.fly?Math.sin(t/380)*.04:0;
  hero.body.rotation.x=game.fly?Math.min(.3,hs/60):0;
  const sw=moving&&game.onG?Math.sin(game.step)*.55:0;const mwk=MW.on&&moving&&game.onG&&!game.fly&&!(typeof RIDE!=='undefined'&&RIDE.on);if(mwk){const s=Math.sin(game.step);hero.arms[0].rotation.x=s>0?-1.45*s:.5*-s;hero.arms[1].rotation.x=s<0?1.45*s:.5*s;hero.body.rotation.x=-.04;const n=Math.floor(game.step/Math.PI);if(n!==MW.n){MW.n=n;if(typeof sfxPlay==='function')sfxPlay('heel',.42)}}else{hero.arms[0].rotation.x=sw;hero.arms[1].rotation.x=-sw}{const k=(performance.now()-ATK.t)/350;if(k<1)hero.arms[1].rotation.x=-2.4+k*2.6}
- updateCop(dt,P);if(typeof phqTick==='function'&&((updateCop.f|0)%20===0)){phqTick();if(typeof brkTick==='function')brkTick()}
+ updateCop(dt,P);if(typeof embTick==='function')embTick(dt);if(typeof phqTick==='function'&&((updateCop.f|0)%20===0)){phqTick();if(typeof brkTick==='function')brkTick()}
  const spread=game.fly?1.1:(!game.onG?.5:0);hero.arms[0].rotation.z=-spread;hero.arms[1].rotation.z=spread;
  meTagPos.set(P.x,P.y+2.5+hov,P.z);
  // الكاميرا
