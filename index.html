@@ -2235,8 +2235,13 @@ function plotRebuild(p){if(p.grp){scene.remove(p.grp)}for(const k of [...VOX.key
 // الباب: تمشي من خلاله، والمكعب اللي فوقه ما يسدّ عليك (مدخل بطول الشخص)
 function doorBelow(x,y,z){const e=VOX.get(vk(Math.floor(x),Math.floor(y)-1,Math.floor(z)));return !!(e&&BLK[e.t]&&BLK[e.t].n==='باب')}
 // جائزة وزارة الإسكان: لأصحاب الأراضي اللي بنوا (آدم البردوعي وأحمد)
-const ISKAN={id:'iskan20261129',n:1000,min:20,ok:u=>u==='elbardouia'||u==='abw24085'||u==='almhmdylyhsynmhmd'};
-function iskanOpen(p){if(p&&p.owner&&ISKAN.ok(p.owner)&&p.blocks.size>=ISKAN.min&&!p.open){p.open=true;plotFence(p)}}
+const ISKAN={id:'iskan20261129',n:1000,min:20,ok:u=>u==='elbardouia'||u==='almhmdylyhsynmhmd'};
+// حرس بيت وزير الاقتصاد
+const VIP_GUARD={almhmdylyhsynmhmd:'حرس بيت وزير الاقتصاد 💼'};
+function plotGuards(p){if(!p||!p.owner||!VIP_GUARD[p.owner]||p.guards)return;const S=LAND.size;p.guards=[];
+ [[p.x+1.6,p.z+S+.9],[p.x+S-1.6,p.z+S+.9],[p.x-.9,p.z+S/2]].forEach(([x,z],k)=>{const c=makeChar(0x5b6440);dressMil(c,'جندي في حُماة الحكايا');setWeapon(c,'spear',false);c.g.visible=true;c.g.position.set(x,0,z);c.g.rotation.y=k<2?0:-Math.PI/2;scene.add(c.g);p.guards.push(c)});
+ const el=document.createElement('div');el.className='lb';el.innerHTML='<b>🛡️ '+VIP_GUARD[p.owner]+'</b>';$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(p.x+S/2,3.4,p.z+S+.9)})}
+function iskanOpen(p){plotGuards(p);if(p&&p.owner&&ISKAN.ok(p.owner)&&p.blocks.size>=ISKAN.min&&!p.open){p.open=true;plotFence(p)}}
 function iskanAward(){if(!game.user||!CLOUD.ready)return;const p=myPlot();if(!p||!ISKAN.ok(game.user.u)||p.blocks.size<ISKAN.min)return;HOMEF.grants=HOMEF.grants||[];if(HOMEF.grants.includes(ISKAN.id))return;HOMEF.grants.push(ISKAN.id);HOMEF.coins+=ISKAN.n;homeSave();coinsUI();
  if(!p.open){p.open=true;plotFence(p);plotDirty(p)}setTimeout(()=>toast('🏛️ وزارة الإسكان تشكرك على بناء المدينة! +'+AR(ISKAN.n)+' دينار 💰',5000),1500)}
 function voxAt(x,y,z){const e=VOX.get(vk(Math.floor(x),Math.floor(y),Math.floor(z)));return e&&bSolid(e.t)?e:null}
@@ -2249,7 +2254,7 @@ function landRestore(){const me=game.user&&game.user.u;if(!me||!NET.ok)return;le
  if(!p)return;if(HOMEF.plot!==p.i){HOMEF.plot=p.i;homeSave()}let loc=null;try{loc=JSON.parse(localStorage.getItem('hakaya-build-'+p.i)||'null')}catch(e){}
  if(loc&&loc.u===me&&typeof loc.b==='string'&&loc.b&&!p.blocks.size){onBuild(p.i,{u:me,b:loc.b,o:loc.o});plotPub(p);toast('🏗️ رجّعنا بناءك',2000)}}
 function plotPub(p){if(!NET.ok){clearTimeout(p.pt);p.pt=setTimeout(()=>plotPub(p),3000);return}NET.c.publish(NET.T+'build/'+p.i,JSON.stringify({u:p.owner,b:plotStr(p),o:p.open?1:0,ts:Date.now()}),{retain:true,qos:1})}
-function onLand(i,m){const p=PLOTS[i];if(!p)return;const u=typeof m.u==='string'?m.u.slice(0,30).toLowerCase():'';if(p.owner&&p.owner!==u&&m.ts&&p.ts&&m.ts>p.ts)return;p.owner=u;p.ts=+m.ts||0;plotLabel(p)}
+function onLand(i,m){const p=PLOTS[i];if(!p)return;const u=typeof m.u==='string'?m.u.slice(0,30).toLowerCase():'';if(p.owner&&p.owner!==u&&m.ts&&p.ts&&m.ts>p.ts)return;p.owner=u;p.ts=+m.ts||0;plotLabel(p);plotGuards(p)}
 function onBuild(i,m){const p=PLOTS[i];if(!p||typeof m.b!=='string'||typeof m.u!=='string')return;if(!p.owner){p.owner=m.u.slice(0,30).toLowerCase();plotLabel(p)}if(m.u.toLowerCase()!==p.owner)return;p.got=true;if(BS.on&&BS.plot===p)return;
  const mp=new Map();for(const e of m.b.split(';').slice(0,LAND.maxB)){const a=e.split(',').map(Number);if((a.length!==4&&a.length!==5)||!a.every(Number.isInteger))continue;const [x,y,z,t]=a;const r=a[4]||0;if(x<0||x>=LAND.size||z<0||z>=LAND.size||y<0||y>=LAND.maxH||t<0||t>=BLK.length||r<0||r>3)continue;mp.set(x+','+y+','+z,t|(r<<5))}
  p.blocks=mp;p.open=!!m.o;iskanOpen(p);plotFence(p);plotRebuild(p);if(game.user&&p.owner===game.user.u)iskanAward()}
