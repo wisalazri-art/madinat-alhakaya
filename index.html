@@ -2843,16 +2843,35 @@ const CAMPS=[{k:'rec',n:'معسكر المستجدين',cx:-52,cz:-213,sx:-1,ep:
  box(7,.1,80,mat.street,0,.08,-142).castShadow=false;box(200,.06,140,M(0xc9b88f),0,.03,-250).castShadow=false;
  box(8,.08,140,PV,0,.07,-250).castShadow=false;box(200,.08,8,PV,0,.07,-250).castShadow=false;
  // السور الخارجي والأبراج
- const W=(w,d,x,z)=>box(w,4.2,d,WL,x,2.1,z);W(200,1.2,0,-320);W(1.2,140,-100,-250);W(1.2,140,100,-250);W(92,1.2,-54,-180);W(92,1.2,54,-180);
- for(const [x,z] of[[-100,-180],[100,-180],[-100,-320],[100,-320]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.8,9,10),WL);t.position.set(x,4.5,z);t.castShadow=true;scene.add(t);box(5.4,.6,5.4,NV,x,9.2,z)}
+ const SD=M(0xe2cfa4,{roughness:.75}),SD2=M(0xc9ad78,{roughness:.7}),OC=M(0xc9923e,{roughness:.55}),WT=M(0xf7f5f0,{roughness:.5}),DG=M(0x23303d,{metalness:.5,roughness:.15}),LP=M(0xfff3c8,{emissive:0xffe08a,emissiveIntensity:.9});
+ const W=(w,d,x,z)=>{box(w,4.2,d,SD,x,2.1,z);box(w+(w>d?0:.5),.35,d+(d>w?0:.5),SD2,x,4.37,z);box(w+(w>d?0:.1),.5,d+(d>w?0:.1),SD2,x,.25,z);const L=Math.max(w,d),n=Math.floor(L/12);for(let k=0;k<=n;k++){const t=-L/2+k*L/n;const px=w>d?x+t:x,pz=w>d?z:z+t;box(w>d?1:1.8,4.9,w>d?1.8:1,SD2,px,2.45,pz)}};
+ W(200,1.2,0,-320);W(1.2,140,-100,-250);W(1.2,140,100,-250);W(86,1.2,-57,-180);W(86,1.2,57,-180);
+ for(const [x,z] of[[-100,-180],[100,-180],[-100,-320],[100,-320]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.8,9,10),SD);t.position.set(x,4.5,z);t.castShadow=true;scene.add(t);box(5.4,.6,5.4,NV,x,9.2,z)}
  // البوابة الرئيسية
- [-1,1].forEach(d=>{box(3,8,3,WL,d*7,4,-180);box(3.4,.5,3.4,NV,d*7,8.2,-180);box(1.6,2.6,1.8,WH,d*11,1.3,-177);box(1.8,.3,2,NV,d*11,2.75,-177)});box(17,2,3,NV,0,8.6,-180);plq('أكاديمية الشرطة',0,8.6,-178.4,0,9);
+ // البوابة الرئيسية: صرح حجري ضخم مستوحى من العمارة العُمانية الحديثة
+ [-1,1].forEach(d=>{box(6,11,6,SD,d*9,5.5,-180);for(const k of[-1.6,1.6])box(.5,8.6,.2,SD2,d*9+k,5.2,-176.9);box(2.2,8.6,.25,OC,d*9,5.2,-176.92);box(6.6,.6,6.6,SD2,d*9,11.3,-180);box(6.4,.4,6.4,SD2,d*9,.2,-180);
+  box(8,4.2,6,SD,d*17,2.1,-180);box(8.6,.5,6.6,SD2,d*17,4.45,-180);for(const k of[-2,0,2])box(1.1,2.2,.1,DG,d*17+k,2.2,-176.95);box(.12,9,.12,M(0x333),d*14.5,4.5,-175.5)});
+ box(24,3.4,6.6,SD,0,12.9,-180);box(24.6,.5,7,SD2,0,14.85,-180);box(18,1.9,.25,SD2,0,12.9,-176.6);box(24.2,.35,.25,OC,0,11.35,-176.6);
+ box(11.2,.3,6,OC,0,11.05,-180);box(.6,10.6,6,SD2,-5.9,5.6,-180);box(.6,10.6,6,SD2,5.9,5.6,-180);
+ plq('أكاديمية الحكايا لعلوم الشرطة',0,12.9,-176.45,0,15);plq('قيادة الأكاديمية · ادخل بتصريح',0,12.9,-183.4,Math.PI,10);
  {const bar=box(5.6,.18,.18,M(0xd61f1f),-2.8,1.1,-178.6);bar.userData.acadBar=1;AC.bar=bar}
- {const sh=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,.2,6),GD);sh.rotation.x=Math.PI/2;sh.position.set(0,11,-179.2);scene.add(sh)}
- box(.12,10,.12,M(0x333),-9,5,-176);{const f=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.6),new TM({color:0x1d2c4f,side:THREE.DoubleSide}));f.position.set(-7.7,9,-176);scene.add(f)}
+ {const sh=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,.25,6),GD);sh.rotation.x=Math.PI/2;sh.position.set(0,16.4,-180);scene.add(sh);const sh2=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.3,16),NV);sh2.rotation.x=Math.PI/2;sh2.position.set(0,16.4,-179.85);scene.add(sh2)}
+ [[-14,0x1d2c4f],[-11,0xd4a640],[11,0xf2f2f0],[14,0x1d2c4f]].forEach(([fx,c])=>{box(.14,12,.14,M(0xcfcfcf,{metalness:.8}),fx,6,-171);const f=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.6),new TM({color:c,side:THREE.DoubleSide}));f.position.set(fx+1.35,11,-171);scene.add(f)});
+ // الحدائق والنخيل وأعمدة الإنارة على طريق البوابة
+ const palmA=(x,z,h)=>{const g=new THREE.Group();g.position.set(x,0,z);for(let k=0;k<6;k++){const sg=new THREE.Mesh(new THREE.CylinderGeometry(.24-k*.015,.28-k*.015,h/6,7),M(0x7a5a3a));sg.position.y=k*h/6+h/12;g.add(sg)}for(let k=0;k<8;k++){const f=new THREE.Mesh(new THREE.BoxGeometry(.5,.05,2.6),GR);f.position.set(Math.sin(k/8*6.28)*1.1,h-.2,Math.cos(k/8*6.28)*1.1);f.rotation.y=k/8*6.28;f.rotation.x=-.35;g.add(f)}scene.add(g)};
+ for(const sx of[-1,1]){box(4,.25,26,GR,sx*7,.12,-158).castShadow=false;box(4.3,.3,.25,SD2,sx*7,.15,-171.1);for(let k=0;k<4;k++)palmA(sx*7,-168+k*6.5,7);for(let k=0;k<5;k++){box(.14,6,.14,M(0x2a2a2a),sx*4.6,3,-146-k*6);box(.6,.25,.35,LP,sx*4.3,6,-146-k*6)}}
+ for(const sx of[-1,1])for(let k=0;k<11;k++){const z=-184-k*12;box(.12,5,.12,M(0x2a2a2a),sx*4.4,2.5,z);box(.5,.22,.3,LP,sx*4.15,5,z)}
  lab('🎓 أكاديمية الشرطة','الدخول بتصريح من قائد الأكاديمية',0,13.5,-180);
  // قيادة الأكاديمية
- box(16,7,9,WL,-20,3.5,-190);box(16.4,.5,9.4,NV,-20,7.2,-190);box(2,3,.2,WD,-20,1.5,-185.4);plq('قيادة الأكاديمية',-20,5.6,-185.35,0,7);
+ // مبنى القيادة: أبيض حديث بنوافذ طولية وإطار بوابي ذهبي كبير + برج الساعة
+ {const hx=-19,hz=-191;box(16,9,8,WT,hx,4.5,hz);box(16.6,.5,8.6,SD2,hx,9.25,hz);for(let k=-3;k<=3;k++){if(Math.abs(k)<2)continue;box(.9,5.6,.12,DG,hx+k*2.05,4.4,hz+4.02)}
+  box(7,12.5,1.4,SD,hx,6.25,hz+4.6);box(5,10.2,.3,OC,hx,5.6,hz+5.25);box(2.4,3.4,.2,DG,hx,1.7,hz+5.45);plq('قيادة الأكاديمية',hx,11.2,hz+5.42,0,6.4);
+  const ct=new THREE.Mesh(new THREE.CylinderGeometry(1,1.3,20,12),WT);ct.position.set(hx+10.5,10,hz-2);ct.castShadow=true;scene.add(ct);box(2.9,2.6,2.9,SD,hx+10.5,19.6,hz-2);for(const [a,b] of[[0,1.46],[0,-1.46],[1.46,0],[-1.46,0]]){const cf=new THREE.Mesh(new THREE.CircleGeometry(.9,20),M(0xfafafa,{emissive:0x333333}));cf.position.set(hx+10.5+a,19.6,hz-2+b);cf.rotation.y=Math.atan2(a,b);scene.add(cf)}const cp=new THREE.Mesh(new THREE.ConeGeometry(1.5,3.6,12),GD);cp.position.set(hx+10.5,22.7,hz-2);scene.add(cp);lab('🕰️ برج الأكاديمية','',hx+10.5,26,hz-2)}
+ // مبنى «الإطار» الأيمن: قاعة المحاضرات الكبرى
+ {const fx=19,fz=-191;box(15,8,8,WT,fx,4,fz);for(let k=-3;k<=3;k++){if(Math.abs(k)<2)continue;box(.8,5,.12,DG,fx+k*2.1,4,fz+4.02)}box(8,13,8.6,SD,fx,6.5,fz+.6);box(5.6,10.6,.3,OC,fx,5.8,fz+4.95);box(.5,13,9,SD2,fx-4,6.5,fz+.6);box(.5,13,9,SD2,fx+4,6.5,fz+.6);box(8.4,.5,9,SD2,fx,13.2,fz+.6);plq('القاعة الكبرى',fx,11.6,fz+5.15,0,5)}
+ // أبراج الإنارة (كشافات الملاعب)
+ for(const [mx,mz] of[[-26,-250],[26,-250],[-60,-250],[60,-250],[-94,-250],[94,-250],[-40,-176],[40,-176]]){const pl=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,20,8),M(0x9aa0a6,{metalness:.7}));pl.position.set(mx,10,mz);scene.add(pl);box(3.2,1.8,.4,M(0x3a3f45),mx,20.4,mz);box(2.9,1.5,.1,LP,mx,20.4,mz+.25)}
+
  // بناء مرفق قابل للدخول (باب مفتوح)
  const room=(cx,cz,w,d,h,face,name,col,fill)=>{const fz=cz+face*d/2;box(w,h,.4,col,cx,h/2,cz-face*d/2);box(.4,h,d,col,cx-w/2,h/2,cz);box(.4,h,d,col,cx+w/2,h/2,cz);
   const gap=2.6;box((w-gap)/2,h,.4,col,cx-(w+gap)/4,h/2,fz);box((w-gap)/2,h,.4,col,cx+(w+gap)/4,h/2,fz);box(gap,h-3,.4,col,cx,h-(h-3)/2,fz);
