@@ -3116,7 +3116,7 @@ function parState(){const t=(Date.now()/1000)%PAR.TOTAL;let p=PAR.ph[0];for(cons
  // الجنود (InstancedMesh)
  const NT=PAR.N+PAR.K+1;PAR.NT=NT;const mk=(geo,col,n=NT,cs=false)=>{const m=new THREE.InstancedMesh(geo,M(col),n);m.castShadow=cs;m.frustumCulled=false;scene.add(m);return m};
  PAR.I={tor:mk(new THREE.CylinderGeometry(.27,.3,.75,8),0xffffff,NT,true),legL:mk(new THREE.BoxGeometry(.19,.85,.22),0xffffff),legR:mk(new THREE.BoxGeometry(.19,.85,.22),0xffffff),armL:mk(new THREE.CylinderGeometry(.07,.065,.62,6),0xffffff),armR:mk(new THREE.CylinderGeometry(.07,.065,.62,6),0xffffff),
-  head:mk(new THREE.SphereGeometry(.2,8,6),0xd9a77e),ber:mk(new THREE.SphereGeometry(.24,8,5),0x1d2c4f),boot:mk(new THREE.BoxGeometry(.2,.13,.32),0x0d0d0d,NT*2),gun:mk(new THREE.BoxGeometry(.06,.11,.95),0x161616,PAR.N),sw:mk(new THREE.BoxGeometry(.03,.025,.95),0xe8eaee,PAR.K+1)};
+  head:mk(new THREE.SphereGeometry(.2,8,6),0xd9a77e),ber:mk(new THREE.SphereGeometry(.24,8,5),0x1d2c4f),boot:mk(new THREE.BoxGeometry(.2,.13,.32),0x0d0d0d,NT*2),gun:mk(new THREE.BoxGeometry(.06,.11,.95),0x161616,PAR.N),sw:mk(new THREE.BoxGeometry(.03,.025,.95),0xe8eaee,PAR.K+1),eyeW:mk(new THREE.SphereGeometry(.034,7,5),0xf8f8f4,NT*2),eyeP:mk(new THREE.SphereGeometry(.02,6,5),0x2a1a10,NT*2),brow:mk(new THREE.BoxGeometry(.075,.018,.02),0x1a120c,NT*2),mus:mk(new THREE.BoxGeometry(.15,.032,.04),0x1a120c,NT),musT:mk(new THREE.BoxGeometry(.05,.03,.035),0x1a120c,NT*2)};
  const c=new THREE.Color();for(let i=0;i<NT;i++){c.setHex(i<PAR.N?0xb3a06f:0x1d2c4f);['tor','legL','legR','armL','armR'].forEach(k=>PAR.I[k].setColorAt(i,c))}['tor','legL','legR','armL','armR'].forEach(k=>PAR.I[k].instanceColor.needsUpdate=true);
  PAR.U=[];for(let k=0;k<PAR.K;k++){for(let r=0;r<PAR.R;r++)for(let f=0;f<PAR.F;f++)PAR.U.push({d:k*31.5+r*1.1+1.5,lat:(f-3.5)*1.0,k})}for(let k=0;k<PAR.K;k++)PAR.U.push({d:k*31.5-.6,lat:0,k,cm:1});PAR.U.push({d:92,lat:-6.5,k:2,pc:1});
  DESTS.push({n:'ميدان العروض العسكرية (الأكاديمية)',e:'🎖️',p:[0,0,-342]})}
@@ -3136,15 +3136,18 @@ function paradeTick(){if(!game.on||!PAR.I)return;const P=game.p;const dist=Math.
  const S=parState(),I=PAR.I,now=performance.now()/1000;
  if(S.p!==PAR.lastPh){PAR.lastPh=S.p;if(dist<230&&S.p.c)parCap(S.p.c);if(dist<200&&typeof sfxPlay==='function'){if(S.p.st)sfxPlay('heel',Math.max(.15,1-dist/200));if(S.p.sl)setTimeout(()=>{if(typeof acSnd==='function')acSnd('slap')},250)}}
  const stride=S.slow?.75:1.2,phase=S.sH/stride*Math.PI;const stepN=Math.floor(S.sH/stride);if(S.moving&&stepN!==PAR.lastStep){PAR.lastStep=stepN;if(dist<170&&typeof sfxPlay==='function')sfxPlay('heel',Math.max(.08,(1-dist/170))*(S.slow?.9:.7))}
- let eyesAny=false;const eyes=[];for(let k=0;k<PAR.K;k++){const q=parAt(S.sH-(k*31.5+13));const er=S.moving&&q[1]<-430&&q[2]<-.9&&q[0]<16&&q[0]>-14;eyes.push(er);if(er)eyesAny=true}
+ let eyesAny=false;const eyes=[];for(let k=0;k<PAR.K;k++){const f=parAt(S.sH-(k*31.5-.6)),tl=parAt(S.sH-(k*31.5+28));const er=S.moving&&f[1]<-430&&f[2]<-.9&&f[0]<24&&tl[0]>-18&&tl[1]<-430;eyes.push(er);if(er)eyesAny=true}const faceR=Math.hypot;
  const put=(m,k,x,y,z,rx,ry,rz,sx=1,sy=1,sz=1)=>{_pe.set(rx,ry,rz);_pq.setFromEuler(_pe);_pm.compose(_pv.set(x,y,z),_pq,_ps.set(sx,sy,sz));_pm.premultiply(_pb);m.setMatrixAt(k,_pm)};
  for(let i=0;i<PAR.NT;i++){const U=PAR.U[i];let x,z,yaw,hide=S.hide;let walk=S.moving,armMode=S.arms;let swordUp=false;
   if(U.pc&&['out','salute','back'].includes(S.p.k)){const u=S.p.k==='out'?S.u:S.p.k==='back'?1-S.u:1;x=0;z=-406.5-u*47;yaw=S.p.k==='back'?0:Math.PI;walk=S.p.k!=='salute';swordUp=S.p.k==='salute'&&S.u>.15&&S.u<.85;if(S.p.k==='back'&&S.u>.95)yaw=Math.PI}
   else{const q=parAt(S.sH-U.d);x=q[0]+(-q[3])*U.lat;z=q[1]+q[2]*U.lat;yaw=Math.atan2(q[2],q[3])+S.turn*Math.PI/2;if(x<-149||x>149)hide=true}
-  if(hide){_pm.makeScale(1e-3,1e-3,1e-3);_pm.setPosition(0,-60,0);for(const k of['tor','legL','legR','armL','armR','head','ber'])I[k].setMatrixAt(i,_pm);I.boot.setMatrixAt(i*2,_pm);I.boot.setMatrixAt(i*2+1,_pm);if(i<PAR.N)I.gun.setMatrixAt(i,_pm);else I.sw.setMatrixAt(i-PAR.N,_pm);continue}
+  if(hide){_pm.makeScale(1e-3,1e-3,1e-3);_pm.setPosition(0,-60,0);for(const k of['tor','legL','legR','armL','armR','head','ber'])I[k].setMatrixAt(i,_pm);I.boot.setMatrixAt(i*2,_pm);I.boot.setMatrixAt(i*2+1,_pm);for(const k of['eyeW','eyeP','brow','musT']){I[k].setMatrixAt(i*2,_pm);I[k].setMatrixAt(i*2+1,_pm)}I.mus.setMatrixAt(i,_pm);if(i<PAR.N)I.gun.setMatrixAt(i,_pm);else I.sw.setMatrixAt(i-PAR.N,_pm);continue}
   const sw=walk?Math.sin(phase):0,bob=walk?Math.abs(sw)*(S.slow?.04:.08):0;_pb.compose(_pv.set(x,bob,z),_pq.setFromEuler(_pe.set(0,yaw,0)),_ps.set(1.1,1.1,1.1));
   const ease=S.ease&&!U.pc&&!U.cm;const legA=walk?(S.slow?Math.max(0,sw)*.55:sw*.55):0,spread=ease?.13:0;
-  put(I.tor,i,0,1.18,0,0,0,0);put(I.head,i,0,1.72,0,0,eyes[U.k]&&!U.cm?-.7:0,0);put(I.ber,i,.03,1.86,-.01,0,0,-.25,1,.33,1);
+  let hy=0;if(eyes[U.k]&&!U.cm&&!U.pc){let rel=Math.atan2(-x,-462-z)-yaw;while(rel>Math.PI)rel-=Math.PI*2;while(rel<-Math.PI)rel+=Math.PI*2;hy=Math.max(-1.25,Math.min(.05,rel))}if(U.cm&&eyes[U.k])swordUp=true;
+  put(I.tor,i,0,1.18,0,0,0,0);put(I.head,i,0,1.72,0,0,hy,0);
+  {const nearF=faceR(x-P.x,z-P.z)<55;const fp=(m,k,lx,ly,lz,sx=1,sy=1,sz=1)=>{if(!nearF){_pm.makeScale(1e-3,1e-3,1e-3);_pm.setPosition(0,-60,0);m.setMatrixAt(k,_pm);return}const c=Math.cos(hy),sn=Math.sin(hy);put(m,k,lx*c+lz*sn,1.72+ly,-lx*sn+lz*c,0,hy,0,sx,sy,sz)};
+   fp(I.eyeW,i*2,-.07,.035,.168,1,.8,.6);fp(I.eyeW,i*2+1,.07,.035,.168,1,.8,.6);fp(I.eyeP,i*2,-.07,.035,.188);fp(I.eyeP,i*2+1,.07,.035,.188);fp(I.brow,i*2,-.07,.085,.18);fp(I.brow,i*2+1,.07,.085,.18);fp(I.mus,i,0,-.065,.188);fp(I.musT,i*2,-.085,-.08,.18);fp(I.musT,i*2+1,.085,-.08,.18)}put(I.ber,i,.03,1.86,-.01,0,0,-.25,1,.33,1);
   const hip=.8;put(I.legL,i,-.11-spread,hip-.42*Math.cos(legA),-.42*Math.sin(legA)*-1,-legA,0,0);put(I.legR,i,.11+spread,hip-.42*Math.cos(-legA),.42*Math.sin(-legA),legA,0,0);
   put(I.boot,i*2,-.11-spread,.06+(legA>0?Math.sin(legA)*.3:0),.84*Math.sin(legA)+.06,0,0,0);put(I.boot,i*2+1,.11+spread,.06+(legA<0?Math.sin(-legA)*.3:0),.84*Math.sin(-legA)+.06,0,0,0);
   // اليد اليسار: رفعة يد عالية بالمسير السريع
