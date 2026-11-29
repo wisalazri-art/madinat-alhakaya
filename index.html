@@ -2871,8 +2871,9 @@ function acadDrillTick(){if(!AC.inst||!game.on)return;const P=game.p;const vis=M
   const near=Math.hypot(P.x-p.x,P.z-p.z);
   if(!sport&&!p.dubl&&Math.floor(tt/90)%4===p.ci&&(tt%90)<20)p.dublOn=1;else p.dublOn=0;
   if(off&&near<16&&!AC.offN[p.ci]){AC.offN[p.ci]=1;p.salT=now+4;if(near<40){acSay('انتباه… للضابط… تحية!');setTimeout(()=>acSnd('stomp'),900);setTimeout(()=>acSnd('slap'),1100)}}if(near>24)AC.offN[p.ci]=0;
-  const key=p.ci+':'+step;if(near<40&&AC.said.k!==key&&now>p.salT&&!p.dublOn&&ph<.2){AC.said.k=key;acSay(p.cmd[0]);setTimeout(()=>{acSnd('stomp');if(/سلاح|بالسلاح/.test(p.cmd[0]))setTimeout(()=>acSnd('slap'),120)},1300)}
-  if(p.dublOn&&near<40&&AC.said.d!==p.ci+':'+Math.floor(tt/90)){AC.said.d=p.ci+':'+Math.floor(tt/90);acSay('عقاب… دبل! هرولة!')}}
+  if(near>60)p.snd=0;else if(near<40&&!p.snd){p.snd=1;p.sndEnd=now+L.length*3.6}
+  const key=p.ci+':'+step;if(near<40&&p.snd&&now<p.sndEnd&&AC.said.k!==key&&now>p.salT&&!p.dublOn&&ph<.2){AC.said.k=key;acSay(p.cmd[0]);setTimeout(()=>{acSnd('stomp');if(/سلاح|بالسلاح/.test(p.cmd[0]))setTimeout(()=>acSnd('slap'),120)},1300)}
+  }
  // تحديث المصفوفات
  for(let i=0;i<N0.length;i++){const e=N0[i];let x,z,yaw,pk='order',t=now+i*.01,turn=0;
   if(e.kind==='plt'){const p=e.p;const salute=now<p.salT;let gap=1.6;if(!salute&&p.cmd[3])gap=1.6+Math.min(1,p.ph*3)*1.1;
@@ -2926,7 +2927,7 @@ function heliTick(dt){if(!game.on||!game.user)return;const P=game.p;const now=pe
  const over=acadIn(P.x,P.z)&&P.y>=6&&!acadOk();const near=!acadOk()&&P.y>=6&&P.x>AC.x0-12&&P.x<AC.x1+12&&P.z>AC.z0-12&&P.z<AC.z1+12;
  if(near&&!over&&now-HELI.warn>8000&&!HELI.on){HELI.warn=now;toast('🚁 تحذير! مجال جوي محظور فوق أكاديمية الشرطة… ارجع فورًا',3000)}
  if(over&&!HELI.on&&now>HELI.cool){if(!HELI.g)heliBuild();HELI.on=true;HELI.st=1;HELI.t0=now;HELI.shots=0;HELI.g.position.set(-20,14,-190);HELI.g.visible=true;toast('🚨 اختراق للأكاديمية! مروحية الشرطة في الطريق…',3000);heliSound()}
- if(!HELI.on)return;const g=HELI.g;HELI.rot.rotation.y+=dt*28;HELI.trot.rotation.x+=dt*40;if(Math.floor(now/900)!==Math.floor((now-dt*1000)/900))heliSound();
+ if(!HELI.on)return;const g=HELI.g;HELI.rot.rotation.y+=dt*28;HELI.trot.rotation.x+=dt*40;
  if(HELI.st===1){// تلاحق المتسلل
   const tx=P.x+6,ty=P.y+4,tz=P.z+6;const d=Math.hypot(tx-g.position.x,ty-g.position.y,tz-g.position.z);const sp=Math.min(d,dt*38);if(d>.1){g.position.x+=(tx-g.position.x)/d*sp;g.position.y+=(ty-g.position.y)/d*sp;g.position.z+=(tz-g.position.z)/d*sp}
   g.rotation.y=Math.atan2(P.x-g.position.x,P.z-g.position.z)-Math.PI/2;g.rotation.z=Math.min(.25,d*.01);
