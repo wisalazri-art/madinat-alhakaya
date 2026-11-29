@@ -479,12 +479,8 @@ const SOLDIERS=['حسين','عباس','نضال','أحمد','فهد','husi_351',
  const geo={robe:new THREE.CylinderGeometry(.34,.5,1.3,12),mail:new THREE.CylinderGeometry(.37,.39,.6,12),head:new THREE.SphereGeometry(.23,14,12),beard:new THREE.SphereGeometry(.15,10,8),helm:new THREE.ConeGeometry(.29,.52,12),rim:new THREE.TorusGeometry(.27,.04,6,16),spear:new THREE.CylinderGeometry(.035,.035,3.3,6),tip:new THREE.ConeGeometry(.08,.4,6),shield:new THREE.CylinderGeometry(.47,.47,.08,20),boss:new THREE.SphereGeometry(.11,10,8),belt:new THREE.TorusGeometry(.4,.05,6,18),bow:new THREE.TorusGeometry(.55,.03,6,20,Math.PI)};
  const X0=-80,Z0=-19;
  SOLDIERS.filter(e=>!e.endsWith('|قنّاص')).slice(0,50).forEach((ent,i)=>{const row=Math.floor(i/10),col=i%10;const [nm,rk]=ent.split('|');const rank=rk||RANKS[i%4];
-  const g=new THREE.Group();const a=(gg,m,x,y,z,rx=0,rz=0)=>{const o=new THREE.Mesh(gg,m);o.position.set(x,y,z);o.rotation.x=rx;o.rotation.z=rz;o.castShadow=true;g.add(o);return o};
-  a(geo.robe,P.robe,0,.65,0);a(geo.mail,P.mail,0,1.25,0);a(geo.belt,P.gold,0,.98,0,Math.PI/2);a(geo.head,P.skin,0,1.72,0);a(geo.beard,P.beard,0,1.6,.1).scale.set(1,1.1,.7);
-  a(geo.helm,P.gold,0,2.05,0);a(geo.rim,P.gold,0,1.84,0,Math.PI/2);
-  if(rank==='رامٍ'){a(geo.bow,P.wood,.5,1.4,.1,0,-Math.PI/2)}else{a(geo.spear,P.wood,.45,1.65,.05);a(geo.tip,P.steel,.45,3.45,.05)}
-  a(geo.shield,P.robe,-.44,1.15,.2,Math.PI/2);a(geo.boss,P.gold,-.44,1.15,.27);
-  if(rank==='حامل راية'){a(new THREE.CylinderGeometry(.05,.05,4.4,6),P.wood,-.6,2.2,0);const f=a(new THREE.PlaneGeometry(1.2,.9),P.flag,-.6,3.9,-.6);f.rotation.y=Math.PI/2}
+  const sc=makeChar(0x5b6440);dressMil(sc,rank==='حامل راية'?'رقيب':rank==='رامٍ'?'عريف':'جندي في حُماة الحكايا',{shades:1});setWeapon(sc,rank==='رامٍ'?'bow':'spear',rank!=='رامٍ');sc.g.visible=true;const g=sc.g;
+  if(rank==='حامل راية'){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,4.4,6),P.wood);pole.position.set(-.6,2.2,0);g.add(pole);const f=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.9),P.flag);f.position.set(-.6,3.9,-.6);f.rotation.y=Math.PI/2;g.add(f)}
   g.position.set(X0-row*2.6,0,Z0+(col-4.5)*2.4);g.rotation.y=Math.PI/2;g.scale.setScalar(1.3);scene.add(g);
   const el=document.createElement('div');el.className='lb';el.innerHTML='<b></b><i></i>';el.firstChild.textContent=nm;el.lastChild.textContent=rank+' · حُماة الحكايا ⚔️';document.getElementById('labels').appendChild(el);
   TAGS.push({el,pos:new THREE.Vector3(g.position.x,3.9,g.position.z)});
@@ -510,11 +506,8 @@ const SOLDIERS=['حسين','عباس','نضال','أحمد','فهد','husi_351',
  const quiver=a(new THREE.CylinderGeometry(.1,.1,.7,8),M(0x6b4a2e),.2,1.3,-.32);quiver.rotation.z=.3;
  g.position.set(X,11.5,Z);g.scale.setScalar(1.25);scene.add(g);window.__sniper=g;
  const el=document.createElement('div');el.className='lb';el.innerHTML='<b>عبد القادر 🎯</b><i>قنّاص المدينة · حُماة الحكايا</i>';document.getElementById('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(X,16.5,Z)})}
- if(COMMANDER){const g=new THREE.Group();const a=(gg,m,x,y,z,rx=0)=>{const o=new THREE.Mesh(gg,m);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;g.add(o);return o};
-  a(geo.robe,P.robe,0,.65,0);a(geo.mail,P.gold,0,1.25,0);a(geo.belt,P.gold,0,.98,0,Math.PI/2);a(geo.head,P.skin,0,1.72,0);a(geo.beard,P.beard,0,1.6,.1).scale.set(1,1.1,.7);
-  a(geo.helm,P.gold,0,2.05,0);a(geo.rim,P.gold,0,1.84,0,Math.PI/2);a(new THREE.SphereGeometry(.13,8,6),M(0xc0182a),0,2.38,0);
-  const cape=a(new THREE.CylinderGeometry(.42,.62,1.6,14,1,true,Math.PI*.6,Math.PI*.8),M(0x8a1020,{side:THREE.DoubleSide}),0,.95,0);
-  const sw=a(new THREE.BoxGeometry(.08,1.1,.04),P.steel,.5,1.5,.15);sw.rotation.z=-.3;a(new THREE.BoxGeometry(.3,.06,.08),P.gold,.42,.98,.15);
+ if(COMMANDER){const cc=makeChar(0x5b6440);dressMil(cc,'قائد حُماة الحكايا',{shades:1});setWeapon(cc,'sword',false);cc.g.visible=true;const g=cc.g;
+  const cape=new THREE.Mesh(new THREE.CylinderGeometry(.42,.62,1.6,14,1,true,Math.PI*.6,Math.PI*.8),M(0x8a1020,{side:THREE.DoubleSide}));cape.position.set(0,.95,0);cc.body.add(cape);
   g.position.set(X0+4.5,0,Z0);g.rotation.y=Math.PI/2;g.scale.setScalar(1.55);scene.add(g);
   const el=document.createElement('div');el.className='lb';el.innerHTML='<b></b><i></i>';el.firstChild.textContent=COMMANDER;el.lastChild.textContent='قائد حُماة الحكايا 👑';document.getElementById('labels').appendChild(el);
   TAGS.push({el,pos:new THREE.Vector3(g.position.x,4.7,g.position.z)})}
@@ -732,7 +725,7 @@ SHOPS.forEach(sh=>{box(2.4,.7,.12,mat.plaque,sh.x,3.25,sh.z+.75);box(2.2,.5,.14,
  [-2.2,2.2].forEach(dz=>{const s1=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.12,18),red);s1.rotation.z=Math.PI/2;s1.position.set(X+4.6,3.4,Z+dz);scene.add(s1);const k1=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),gold);k1.position.set(X+4.7,3.4,Z+dz);scene.add(k1);
   const sw=new THREE.Mesh(new THREE.BoxGeometry(.06,1.4,.08),steel);sw.position.set(X+4.62,3.4,Z+dz);sw.rotation.x=.7;scene.add(sw);const sw2=sw.clone();sw2.rotation.x=-.7;scene.add(sw2)});
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,4,8),wood);pole.position.set(X,8,Z);scene.add(pole);const fl=new THREE.Mesh(new THREE.BoxGeometry(.04,1.2,2),red);fl.position.set(X,9.3,Z+1);scene.add(fl);window.__defFlag=fl;
- const ch=makeChar(0x3a3a40,{});ch.g.visible=true;ch.g.position.set(X+6.6,0,Z+.2);ch.g.rotation.y=Math.PI/2;scene.add(ch.g);setWeapon(ch,'sword',true);
+ const ch=makeChar(0x3a3a40,{});ch.g.visible=true;ch.g.position.set(X+6.6,0,Z+.2);ch.g.rotation.y=Math.PI/2;scene.add(ch.g);setWeapon(ch,'sword',true);dressMil(ch,'وزير الدفاع');
  const el=document.createElement('div');el.className='lb';el.innerHTML='<b>🛡️ ديوان الدفاع</b><i>وزير الدفاع علي</i>';document.getElementById('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(X,10.8,Z)})}
 // ===== الجنرال العسكري قصي (koussay_bsf): خيمة القيادة وطاولة الخطط =====
 {const gx=-61,gz=-31;const g=new THREE.Group();const a=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;g.add(o);return o};
@@ -744,7 +737,7 @@ SHOPS.forEach(sh=>{box(2.4,.7,.12,mat.plaque,sh.x,3.25,sh.z+.75);box(2.2,.5,.14,
  a(new THREE.BoxGeometry(2.4,.12,1.4),wood,0,.95,.2);[[-1.05,-.55],[1.05,-.55],[-1.05,.95],[1.05,.95]].forEach(([x,z])=>a(new THREE.BoxGeometry(.12,.9,.12),wood,x,.45,z));
  a(new THREE.BoxGeometry(2.1,.02,1.15),M(0xd9c49a),0,1.02,.2);[[-.6,0,0x7a1f1f],[.2,.4,0x1f3a6b],[.7,-.1,0x7a1f1f],[-.2,.5,0x2f7a3a]].forEach(([x,z,c])=>{a(new THREE.CylinderGeometry(.015,.015,.3,6),wood,x,1.17,z+.2);a(new THREE.BoxGeometry(.16,.1,.01),M(c),x+.08,1.28,z+.2)});
  // الجنرال واقف عند الطاولة
- const ch=makeChar(0x14284a,{});ch.g.visible=true;ch.g.position.set(0,0,1.6);ch.g.rotation.y=Math.PI;g.add(ch.g);setWeapon(ch,'sword',true);ch.arms[1].rotation.x=-.9;
+ const ch=makeChar(0x14284a,{});ch.g.visible=true;ch.g.position.set(0,0,1.6);ch.g.rotation.y=Math.PI;g.add(ch.g);setWeapon(ch,'sword',true);dressMil(ch,'الجنرال');ch.arms[1].rotation.x=-.9;
  a(new THREE.BoxGeometry(.06,1.3,.9),cloth,.0,2.0,1.92).rotation.y=0;
  // الراية
  a(new THREE.CylinderGeometry(.07,.07,6,8),wood,2.8,3,1.2);a(new THREE.BoxGeometry(.04,1.2,1.8),cloth,2.8,5.2,2.1);a(new THREE.ConeGeometry(.12,.3,8),gold,2.8,6.1,1.2);
@@ -1745,11 +1738,11 @@ function milRank(t){t=t||'';
  if(/رقيب/.test(t))return{n:'رقيب',ch:3,ber:0x6e1020};
  if(/عريف/.test(t))return{n:'عريف',ch:2,ber:0x6e1020};
  return{n:'جندي',ch:1,ber:0x6e1020}}
-function dressMil(ch,title){if(!ch||!ch.body)return;if(ch.milT===title)return;ch.milT=title;if(ch.milG){ch.body.remove(ch.milG);ch.milG=null}
+function dressMil(ch,title,o){o=o||{};if(!ch||!ch.body)return;const key=title?title+'|'+(o.police?1:0)+(o.shades?1:0):'';if(ch.milT===key)return;ch.milT=key;ch.milO=o;if(ch.milG){ch.body.remove(ch.milG);ch.milG=null}
  const on=!!title;(ch.hw||[]).forEach(m=>m.visible=!on);(ch.fh||[]).forEach(m=>m.visible=!on);
- if(ch.robe){if(ch.robe0===undefined)ch.robe0=ch.robe.color.getHex();ch.robe.color.setHex(on&&!ch.F?0x5b6440:ch.robe0)}if(ch.bisht&&!ch.F)ch.bisht.visible=!on;
+ if(ch.robe){if(ch.robe0===undefined)ch.robe0=ch.robe.color.getHex();ch.robe.color.setHex(on&&!ch.F?(o.police?0x1d2c4f:0x5b6440):ch.robe0)}if(ch.bisht&&!ch.F)ch.bisht.visible=!on;
  if(!on)return;const R=milRank(title);const G=new THREE.Group();ch.body.add(G);ch.milG=G;
- const gold=M(0xe0b44a,{metalness:.7,roughness:.3,emissive:0x3a2808}),dark=M(R.ber,{roughness:.8}),hair=M(0x22170e,{roughness:.6});
+ const gold=M(0xe0b44a,{metalness:.7,roughness:.3,emissive:0x3a2808}),dark=M(o.police?0x16223f:R.ber,{roughness:.8}),hair=M(0x22170e,{roughness:.6});
  const a=(geo,m,x,y,z,par=G)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);par.add(o);return o};
  if(!ch.F){// شعر قصير + بريهة مايلة بشعار ذهبي
   const hc=a(new THREE.SphereGeometry(.378,24,14,0,Math.PI*2,0,Math.PI*.36),hair,0,1.8,-.01);hc.rotation.x=-.5;
@@ -1767,14 +1760,16 @@ function dressMil(ch,title){if(!ch||!ch.body)return;if(ch.milT===title)return;ch
    else if(it==='c'){a(new THREE.CylinderGeometry(.04,.035,.03,8),gold,0,.032,z,e);for(let q=-1;q<=1;q++)a(new THREE.ConeGeometry(.012,.035,5),gold,q*.026,.06,z,e)}
    else if(it==='s'){[-1,1].forEach(d=>{const b=a(new THREE.BoxGeometry(.012,.01,.11),M(0xdfe3e8,{metalness:.8,roughness:.25}),0,.03,z,e);b.rotation.y=d*.7})}
    else{[-1,1].forEach(d=>{const v=a(new THREE.BoxGeometry(.055,.012,.014),gold,d*.024,.028,z,e);v.rotation.y=d*.6})}})});dressUniform(ch);}
-function dressUniform(ch){const G=ch.milG;if(!G||ch.F)return;
- const blk=M(0x141414,{roughness:.35,metalness:.2}),olive=M(0x4c5434,{roughness:.8}),brass=M(0xd4a640,{metalness:.8,roughness:.3}),a=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;G.add(o);return o};
+function dressUniform(ch){const G=ch.milG;if(!G||ch.F)return;const o=ch.milO||{};
+ const blk=M(0x141414,{roughness:.35,metalness:.2}),olive=M(o.police?0x1a2846:0x4c5434,{roughness:.8}),belt=o.police?M(0xf2f2f0,{roughness:.4}):blk,brass=M(0xd4a640,{metalness:.8,roughness:.3}),a=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;G.add(o);return o};
  // شنب عسكري: قصير كثيف مقصوص مستقيم فوق الشفة، بدون لحية
  const hm=M(0x1e140c,{roughness:.7});const ms=a(new THREE.SphereGeometry(.1,18,10),hm,0,1.708,.352);ms.scale.set(1,.28,.34);a(new THREE.BoxGeometry(.17,.022,.05),hm,0,1.692,.352);
  // النطاق (حزام عسكري) بإبزيم نحاسي
- a(new THREE.CylinderGeometry(.355,.37,.1,20,1,true),blk,0,.98,0);a(new THREE.BoxGeometry(.13,.1,.03),brass,0,.98,.37);a(new THREE.BoxGeometry(.07,.05,.035),blk,0,.98,.38);
+ a(new THREE.CylinderGeometry(.355,.37,.1,20,1,true),belt,0,.98,0);a(new THREE.BoxGeometry(.13,.1,.03),brass,0,.98,.37);a(new THREE.BoxGeometry(.07,.05,.035),blk,0,.98,.38);
  // حمّالة الكتف المايلة
- const st=a(new THREE.BoxGeometry(.06,.78,.02),blk,0,1.3,.315);st.rotation.z=.62;const st2=a(new THREE.BoxGeometry(.06,.78,.02),blk,0,1.3,-.315);st2.rotation.z=-.62;
+ const st=a(new THREE.BoxGeometry(.06,.78,.02),belt,0,1.3,.315);st.rotation.z=.62;const st2=a(new THREE.BoxGeometry(.06,.78,.02),belt,0,1.3,-.315);st2.rotation.z=-.62;
+ if(o.police){const bd=a(new THREE.CylinderGeometry(.05,.05,.015,6),M(0xdfe3e8,{metalness:.85,roughness:.2}),-.15,1.33,.34);bd.rotation.x=Math.PI/2;a(new THREE.TorusGeometry(.06,.008,6,16),brass,-.15,1.33,.345);a(new THREE.BoxGeometry(.5,.025,.02),M(0xc9d2e6),0,1.0,.372)}
+ if(o.shades){const gl=M(0x0b0b0d,{roughness:.1,metalness:.4});[-1,1].forEach(d=>{const l=a(new THREE.SphereGeometry(.085,14,10),gl,d*.135,1.83,.36);l.scale.set(1.1,.75,.35)});a(new THREE.BoxGeometry(.1,.018,.02),gl,0,1.855,.385);[-1,1].forEach(d=>a(new THREE.BoxGeometry(.015,.018,.26),gl,d*.27,1.845,.22))}
  // جيوب الصدر بأزرار
  [-1,1].forEach(d=>{a(new THREE.BoxGeometry(.15,.13,.025),olive,d*.14,1.2,.325);a(new THREE.BoxGeometry(.16,.04,.03),olive,d*.14,1.27,.33);a(new THREE.SphereGeometry(.014,6,4),brass,d*.14,1.265,.35)});
  // أزرار القميص
@@ -2044,7 +2039,7 @@ function setWeapon(ch,id,shield){if(ch.wpn){ch.arms[1].remove(ch.wpn);ch.wpn=nul
  for(let k=-2;k<=2;k++){const bar=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.8,6),dk);bar.position.set(x+k*1.05,1.9,z+d/2+.1);bar.castShadow=true;scene.add(bar)}
  const el=document.createElement('div');el.className='lb';el.innerHTML='<b>🚔 سجن المدينة</b><i>صاحب الشرطة</i>';document.getElementById('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(x,6,z)})}
 const COP={g:null,on:false,t0:0,p:new THREE.Vector3(),jailUntil:0};
-function makeCop(){const c=makeChar(0x14284a);c.robeCol=0x14284a;setWeapon(c,'spear',false);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.3,.34,.22,12),M(0x0e1a30));cap.position.y=2.12;c.body.add(cap);const st=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.04),M(0xd4a640,{metalness:.8}));st.position.set(0,2.12,.33);c.body.add(st);return c}
+function makeCop(){const c=makeChar(0x14284a);c.robeCol=0x14284a;setWeapon(c,'spear',false);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.3,.34,.22,12),M(0x0e1a30));cap.position.y=2.12;c.body.add(cap);cap.visible=false;const st=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.04),M(0xd4a640,{metalness:.8}));st.position.set(0,2.12,.33);c.body.add(st);st.visible=false;dressMil(c,'شرطي',{police:1,shades:1});c.g.scale.setScalar(1.12);return c}
 function crime(victim){if(COP.on||Date.now()<COP.jailUntil)return;HOMEF.crimes=(HOMEF.crimes||0)+1;homeSave();
  toast('🚨 اعتديت على '+victim+'… الشرطة جاية! اركض (Shift / ادفع الجويستك للآخر) 🏃',3200);if(game.fly)setFly(false,true);
  if(!COP.g)COP.g=makeCop();const P=game.p;const a=Math.random()*Math.PI*2;COP.p.set(P.x+Math.cos(a)*14,groundY(P.x,P.z),P.z+Math.sin(a)*14);COP.g.g.position.copy(COP.p);COP.g.g.visible=true;COP.on=true;COP.t0=performance.now();
@@ -2526,7 +2521,7 @@ function siegeTick(dt){const w=siegeWindow();if(w!==SIEGE.start)siegeBuild(w);if
  if(game.on&&!GM.mode&&!DLV.on)gameBar('⚔️ غزاة: '+AR(alive)+' · قتلت '+AR(SIEGE.kills)+' · باقي '+AR(Math.ceil((SIEGE.start+SIEGE.len-now)/60000))+'د')}
 // جيش المدينة يتحرك للدفاع وقت الغزو
 const DEF={list:[],on:false};
-function defendersBuild(on){for(const d of DEF.list)scene.remove(d.ch.g);DEF.list=[];DEF.on=on;if(!on)return;for(let i=0;i<14;i++){const ch=warriorMesh({tab:i%2?0x4a1440:0x1f3a6b,plume:0xd4a640,flag:i%7===0});scene.add(ch.g);DEF.list.push({ch,x:-6+(i%4)*4,z:30+Math.floor(i/4)*3,last:0,i})}}
+function defendersBuild(on){for(const d of DEF.list)scene.remove(d.ch.g);DEF.list=[];DEF.on=on;if(!on)return;for(let i=0;i<14;i++){const ch=makeChar(0x5b6440);dressMil(ch,i%7===0?'قائد':'جندي في حُماة الحكايا',{shades:1});setWeapon(ch,'spear',true);ch.g.visible=true;ch.g.scale.setScalar(1.12);ch.legs=[{rotation:{x:0}},{rotation:{x:0}}];scene.add(ch.g);DEF.list.push({ch,x:-6+(i%4)*4,z:30+Math.floor(i/4)*3,last:0,i})}}
 function defendersTick(dt){const want=!!SIEGE.start;if(want!==DEF.on)defendersBuild(want);if(!DEF.on)return;const now=Date.now();
  for(const d of DEF.list){let best=null,bd=1e9;for(const e of SIEGE.en){if(!e.ch.g.visible)continue;const dd=Math.hypot(e.x-d.x,e.z-d.z);if(dd<bd){bd=dd;best=e}}
   let tx=-8+(d.i%5)*4,tz=62+Math.floor(d.i/5)*2;if(best&&bd<40&&!(best.z>74.5&&best.z<97.5&&Math.abs(best.x)>3)){tx=best.x;tz=best.z}
@@ -2584,6 +2579,62 @@ const DESTS=[
  {n:'ديوان الاقتصاد',e:'💼',p:[-16.2,0,2.8]},{n:'خزانة الكتب',e:'📚',p:[2.4,0,-38.6]},{n:'معهد الإيمان',e:'📖',p:[-97,0,11]},{n:'دار العمدة',e:'🎖️',p:[10,0,45.8]},
  {n:'ديوان البريد',e:'🕊️',p:[-84,0,39]},{n:'البوابة والقنطرة',e:'🌉',p:[0,0,64]},{n:'السور الجنوبي',e:'🏹',p:[-10.5,7,56.6]},{n:'معسكر الجيش',e:'🛡️',p:[-74,0,-15]},
  {n:'برج القنّاص',e:'🎯',p:[-70,0,-30.5]},{n:'إمبراطورية فولكانور',e:'🌋',p:[76,2.4,-18]},{n:'حصن الثغر',e:'🏯',p:[-91,0,-55]},{n:'سجن المدينة',e:'🚔',p:[78,0,30.5]},{n:'حلبة النزال',e:'🤺',p:[30,0,56.6]},{n:'دار الشفاء',e:'🩺',p:[-73,0,11]},{n:'ساحة الدواوين',e:'⛲',p:[-85,0,25]},{n:'خان القوافل',e:'🐪',p:[86,0,50]},{n:'خيمة الجنرال قصي',e:'🎖️',p:[-56.5,0,-27]},{n:'حي البردوعي (أراضي البناء)',e:'🏗️',p:[60,0,-44]},{n:'ديوان الدفاع',e:'🛡️',p:[-96,0,36]},{n:'ساحة الألعاب',e:'🎮',p:[0,0,104]},{n:'برج التحدي',e:'🧗',p:[-14,0,124]},{n:'الإسطبل',e:'🐎',p:[-18,0,69.5]},{n:'سوق اللاعبين',e:'🏷️',p:[-37,0,3]},{n:'شيخ القبائل',e:'🏳️',p:[-80,0,24]},{n:'دار الجباية',e:'💰',p:[-72,0,28]}];
+// ===== حي الوزارات والمرافق العامة (شرق المدينة) =====
+{const AVX=136;const G={st:M(0xd9c9a8),wood:M(0x4a2e1a),gold:M(0xd4a640,{metalness:.6,roughness:.3}),glass:M(0x7fb2cf,{roughness:.15,metalness:.2}),white:M(0xf7f4ee),lamp:M(0x2a2a2a)};
+ box(7,.1,112,mat.street,AVX,.1,13).castShadow=false;
+ // بوابة الحي
+ [-1,1].forEach(d=>{box(1.4,8,1.4,G.st,AVX+d*5,4,-42);box(1.8,.6,1.8,G.gold,AVX+d*5,8.3,-42)});box(11.4,1.4,1.4,G.st,AVX,8.2,-42);
+ {const pl=new THREE.Mesh(new THREE.PlaneGeometry(8,1.3),new THREE.MeshBasicMaterial({map:plaqueTex('حي الوزارات')}));pl.position.set(AVX,8.2,-41.25);scene.add(pl);const pl2=pl.clone();pl2.rotation.y=Math.PI;pl2.position.z=-42.75;scene.add(pl2)}
+ for(let z=-34;z<=64;z+=14)[-1,1].forEach(d=>{box(.16,4.2,.16,G.lamp,AVX+d*4.2,2.1,z);const lb=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),new THREE.MeshBasicMaterial({color:0xffe2a0}));lb.position.set(AVX+d*4.2,4.35,z);scene.add(lb)});
+ const GOV=[];
+ function govB(o){const {x,z,dir}=o;const h=o.h||7,ac=M(o.ac),wall=M(o.wall||0xf4efe4);const fx=x+dir*4.5,ry=dir>0?Math.PI/2:-Math.PI/2;
+  box(10.4,.5,13.4,G.st,x,.25,z);const b=box(9,h,12,wall,x,.5+h/2,z);b.userData.info=[o.e+' '+o.n,o.sub];clickables.push(b);
+  box(9.4,.45,12.4,ac,x,.5+h+.22,z);
+  for(const cz of[-4.4,-1.6,1.6,4.4]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.3,.34,h-.2,12),G.white);c.position.set(x+dir*5.4,.5+(h-.2)/2,z+cz);c.castShadow=true;scene.add(c)}
+  box(1.8,.6,10.6,ac,x+dir*5.4,.5+h-.1,z);box(2.4,.3,7,G.st,x+dir*5.9,.15,z);
+  box(.2,3.2,2.2,G.wood,fx+dir*.06,2.1,z);box(.24,.35,2.7,G.gold,fx+dir*.08,3.85,z);
+  for(const wz of[-3.6,3.6])for(let fl=0;fl<(h>8?2:1);fl++){box(.12,1.5,1.3,G.glass,fx+dir*.05,2.6+fl*3.4,z+wz);box(.16,.14,1.5,ac,fx+dir*.07,1.82+fl*3.4,z+wz)}
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.6),new THREE.MeshBasicMaterial({map:plaqueTex(o.n)}));pl.position.set(fx+dir*1.05,.5+h-1.2,z);pl.rotation.y=ry;scene.add(pl);
+  if(o.roof==='dome'){const dm=new THREE.Mesh(new THREE.SphereGeometry(3.1,22,12,0,Math.PI*2,0,Math.PI/2),M(o.dome||0xd4a640,{metalness:.5,roughness:.3}));dm.position.set(x,.5+h+.45,z);dm.castShadow=true;scene.add(dm);box(.12,1.4,.12,G.gold,x,.5+h+4.2,z)}
+  else for(let k=-2;k<=2;k++)for(const sd of[-1,1]){box(.6,.7,.5,wall,x+k*1.9,.5+h+.8,z+sd*6);box(.5,.7,.6,wall,x+sd*4.4,.5+h+.8,z+k*2.5)}
+  const fp=x-dir*3;box(.1,5,.1,G.lamp,fp,.5+h+2.5,z-5);const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1),new TM({color:o.flag||o.ac,side:THREE.DoubleSide}));fl.position.set(fp,.5+h+4.4,z-5.8);fl.rotation.y=Math.PI/2;scene.add(fl);
+  if(o.extra)o.extra({x,z,dir,h,fx,ac});
+  const el=document.createElement('div');el.className='lb';el.innerHTML='<b></b><i></i>';el.firstChild.textContent=o.e+' '+o.n;el.lastChild.textContent=o.sub;$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(x,.5+h+(o.roof==='dome'?5.6:2.6),z)});
+  const vac=!o.user;NPCS.push({id:o.id,name:o.who+(o.e?' '+o.e:''),pos:[x+dir*7.6,0,z+2.6],user:o.user||undefined,lines:n=>vac?[`حيّاك يا ${n} في ${o.n} ${o.e}`,'المنصب هنا للحين شاغر… والمدينة تدوّر على اللي يمسكه 👀','تبي تصير '+o.who+'؟ اكتب في تعليقات @8istory «أبي أكون '+o.who+'» 📜']:(o.lines?o.lines(n):[`حيّاك يا ${n} في ${o.n} ${o.e}`,o.sub,'أي طلب؟ اكتبه في تعليقات @8istory 📜'])});
+  const ch=npcSpawn(o.id,o.c||0x3a3a40,[x+dir*20,0,z+2.6]);if(ch){if(o.police)dressMil(ch,o.rank||'نقيب',{police:1,shades:1});else if(o.mil)dressMil(ch,o.rank||'قائد',{shades:1});if(o.police||o.mil)ch.g.scale.setScalar(1.12);if(o.wpn)setWeapon(ch,o.wpn,false)}
+  if(o.guards)[-1,1].forEach(d=>{const gd=makeChar(0x5b6440);dressMil(gd,'جندي',{police:o.guards==='police',shades:1});setWeapon(gd,'spear',false);gd.g.visible=true;gd.g.scale.setScalar(1.12);gd.g.position.set(fx+dir*2.4,0,z+d*2.1);gd.g.rotation.y=ry;scene.add(gd.g)});
+  GOV.push({n:o.n,e:o.e,p:[x+dir*9,0,z]})}
+ const W=118,E=154;
+ govB({id:'police',n:'مركز شرطة الحكايا',e:'🚓',sub:'الأمن والأمان لأهل المدينة',x:W,z:-32,dir:1,ac:0x1d2c4f,wall:0xf3f1ec,flag:0x1d2c4f,who:'مدير مركز الشرطة',police:1,rank:'قائد',guards:'police',
+  extra:({x,z,dir,h,fx})=>{const bl=M(0x1f5bd6,{emissive:0x0a2a80,emissiveIntensity:.6}),rd=M(0xd61f1f,{emissive:0x800a0a,emissiveIntensity:.6});box(.6,.35,1.4,bl,x,.5+h+.95,z-.8);box(.6,.35,1.4,rd,x,.5+h+.95,z+.8);box(.14,.45,12.2,M(0x1d2c4f),fx+dir*.03,1.2,z);box(.16,.2,12.2,M(0xf2f2f0),fx+dir*.05,1.55,z)}});
+ govB({id:'hospital',n:'مستشفى الحكايا',e:'🏥',sub:'علاج ورعاية لكل أهل المدينة',x:W,z:-17,dir:1,ac:0xc0282d,wall:0xfbfbf8,flag:0xc0282d,h:9,who:'مديرة المستشفى',user:'zahara____wra',c:0xf6f2ea,
+  lines:n=>[`أهلًا يا ${n} 🩺 أنا الطبيبة زهرة`,'المستشفى مفتوح ليل ونهار… وأي لاعب يتعوّر يجيني ❤️‍🩹','وفي قرطبة كان الزهراوي أبو الجراحة، وكتابه «التصريف» درسوه في أوروبا قرون 📖'],
+  extra:({x,z,dir,h,fx})=>{const r=M(0xd01f26,{emissive:0x500a0a,emissiveIntensity:.4});const cr=new THREE.Mesh(new THREE.TorusGeometry(.9,.25,10,24,Math.PI*1.3),r);cr.position.set(fx+dir*.15,.5+h+.2,z-3.6);cr.rotation.y=dir>0?Math.PI/2:-Math.PI/2;cr.rotation.x=0;cr.rotation.z=-.6;scene.add(cr);
+   box(.2,1.8,.55,r,fx+dir*.15,.5+h+.4,z+3.6);box(.2,.55,1.8,r,fx+dir*.15,.5+h+.4,z+3.6)}});
+ govB({id:'school',n:'مدرسة الحكايا',e:'🏫',sub:'العلم نور… من هنا تبدأ الحكاية',x:W,z:-2,dir:1,ac:0x2f6a9a,wall:0xf2deb0,flag:0x2f6a9a,who:'مدير المدرسة',
+  extra:({x,z,dir,h,fx})=>{const ck=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.15,24),G.white);ck.rotation.z=Math.PI/2;ck.position.set(fx+dir*.15,.5+h+1.6,z);scene.add(ck);box(.2,2.6,2.6,M(0x2f6a9a),fx-dir*.1,.5+h+1.5,z);box(.05,.7,.08,M(0x111111),fx+dir*.25,.5+h+1.85,z);box(.05,.08,.55,M(0x111111),fx+dir*.25,.5+h+1.6,z+.25);
+   [[-1,0],[1,0]].forEach(([d])=>{box(.1,2.2,.1,G.lamp,x+dir*9,1.1,z+d*4.5+1)});box(.1,.1,2.4,G.lamp,x+dir*9,2.2,z+5.5);const sw=new THREE.Mesh(new THREE.BoxGeometry(.6,.06,.4),G.wood);sw.position.set(x+dir*9,.8,z+5.5);scene.add(sw)}});
+ govB({id:'bank',n:'بنك الحكايا',e:'🏦',sub:'بيت مال المدينة… أموالك في أمان',x:W,z:13,dir:1,ac:0xb8933f,wall:0xece5d6,flag:0xb8933f,roof:'dome',dome:0xd4a640,who:'مدير البنك',user:'moh_2008_amed',
+  lines:n=>[`حيّاك يا ${n} 🏦 أنا أمين بيت المال`,'الرواتب كل أسبوعين تطلع من هنا… ودنانير المدينة كلها محفوظة','وفي الأندلس سكّ عبد الرحمن الناصر الدينار الذهبي في قرطبة 🪙'],
+  extra:({x,z,dir,fx})=>{for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.08,16),G.gold);c.position.set(fx+dir*2.2,.6+k*.09,z-5.2);scene.add(c)}box(.9,.9,.9,G.wood,fx+dir*2.2,.45,z+5.2);box(.95,.12,.95,G.gold,fx+dir*2.2,.95,z+5.2)}});
+ govB({id:'m_interior',n:'وزارة الداخلية',e:'🛡️',sub:'الأمن الداخلي وشؤون المواطنين',x:W,z:28,dir:1,ac:0x1d2c4f,flag:0x1d2c4f,roof:'dome',dome:0x2a4a7a,who:'وزير الداخلية',police:1,rank:'وزير الدفاع',guards:'police'});
+ govB({id:'m_defense',n:'وزارة الدفاع',e:'⚔️',sub:'جيش حُماة الحكايا وحماية الأسوار',x:W,z:43,dir:1,ac:0x4c5434,flag:0x4c5434,roof:'dome',dome:0x5b6440,who:'وزير الدفاع',user:'5t_r39a__',mil:1,rank:'وزير الدفاع',guards:'army',
+  lines:n=>[`تحية يا ${n} 🫡 أنا وزير الدفاع علي`,'جيش حُماة الحكايا جاهز… والغزاة يرجعون كل جمعة الساعة ٩ مساءً','كل عسكري لابس رتبته على كتفه… والرتبة تنكسب بالميدان ⚔️']});
+ govB({id:'m_foreign',n:'وزارة الخارجية',e:'🌍',sub:'التحالفات والسفارات… وعلى رأسها فولكانور',x:W,z:58,dir:1,ac:0x1f5a5a,flag:0x1f5a5a,roof:'dome',dome:0x2f7a7a,who:'وزير الخارجية'});
+ govB({id:'m_education',n:'وزارة التعليم',e:'📚',sub:'المدارس والمعاهد وخزانة الكتب',x:E,z:-32,dir:-1,ac:0x2f6a9a,flag:0x2f6a9a,roof:'dome',dome:0x3a7ab0,who:'وزير التعليم'});
+ govB({id:'m_housing',n:'وزارة الإسكان',e:'🏘️',sub:'الأراضي والبيوت وحي البردوعي',x:E,z:-17,dir:-1,ac:0x8a5a2b,flag:0x8a5a2b,roof:'dome',dome:0xb5603a,who:'وزير الإسكان'});
+ govB({id:'m_media',n:'وزارة الإعلام',e:'📺',sub:'أخبار المدينة وحكاياتها على 8istory',x:E,z:-2,dir:-1,ac:0x6a2a6a,flag:0x6a2a6a,roof:'flat',who:'وزير الإعلام',
+  extra:({x,z,h})=>{box(.2,6,.2,G.lamp,x,.5+h+3,z);const d=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,8,0,Math.PI*2,0,Math.PI/2.4),G.white);d.position.set(x+1.5,.5+h+1.3,z+2);d.rotation.z=1.1;scene.add(d)}});
+ govB({id:'m_agri',n:'وزارة الثروة الزراعية',e:'🌾',sub:'المزارع والنخيل والماء',x:E,z:13,dir:-1,ac:0x3a7a2a,flag:0x3a7a2a,roof:'dome',dome:0x4a8a3a,who:'وزير الثروة الزراعية',
+  extra:({x,z,dir})=>{for(let k=-1;k<=1;k++){box(1.8,.4,1.8,M(0x6b4a2e),x+dir*9,.2,z+k*3.6);const pl=new THREE.Mesh(new THREE.ConeGeometry(.7,1.4,7),M(0x4f8f3a));pl.position.set(x+dir*9,1.1,z+k*3.6);scene.add(pl)}}});
+ govB({id:'m_culture',n:'وزارة الثقافة',e:'🎭',sub:'تراث الأندلس وفنونها وحكاياتها',x:E,z:28,dir:-1,ac:0x8e1b1b,flag:0x8e1b1b,roof:'dome',dome:0x1f5a8a,who:'وزير الثقافة'});
+ govB({id:'m_economy',n:'وزارة الاقتصاد',e:'💼',sub:'التجارة والأسواق والقوافل',x:E,z:43,dir:-1,ac:0x2f6a3a,flag:0x2f6a3a,roof:'dome',dome:0xd4a640,who:'وزير الاقتصاد',user:'almhmdylyhsynmhmd',
+  lines:n=>[`حيّاك يا ${n} 💼 أنا وزير الاقتصاد أحمد`,'القوافل تجي من قرطبة لخان القوافل… والتجارة شريان المدينة','وبنيت بيتي في حي البردوعي، والحرس عليه ليل ونهار 🛡️']});
+ // حديقة في آخر الحي
+ {const gx=E,gz=58;box(11,.2,12,M(0x5a8a3a),gx,.1,gz);const fo=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.6,.8,24),G.st);fo.position.set(gx,.4,gz);scene.add(fo);const wa=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.1,.1,24),M(0x5aa8d0,{roughness:.1}));wa.position.set(gx,.82,gz);scene.add(wa);box(.4,1.8,.4,G.st,gx,1.2,gz)}
+ DESTS.push({n:'حي الوزارات',e:'🏛️',p:[AVX,0,-36]},...GOV);
+}
+
 {const st=document.createElement('style');st.textContent=`#gMapUI{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:rgba(6,8,14,.78);font-family:'Amiri',serif}
 #gMapUI .pn{width:min(560px,96vw);max-height:94vh;display:flex;flex-direction:column;background:#152238;border:2px solid #C9A45C;border-radius:18px;padding:12px;color:#F3EAD8;gap:10px}
 #gMapUI h3{margin:0;font-family:'Aref Ruqaa',serif;color:#E6C98A;font-size:24px;display:flex;justify-content:space-between;align-items:center}
@@ -2595,7 +2646,7 @@ const DESTS=[
 #gMapB{font-size:15px;padding:8px 12px;border-radius:10px;border:1px solid #C9A45C;background:rgba(201,164,92,.9);color:#1a1208;font-weight:700}`;document.head.appendChild(st);
  const d=document.createElement('div');d.innerHTML=`<div id="gMapUI" role="dialog"><div class="pn"><h3><span>🧭 وين تبي تروح؟</span><button class="x" id="gMapX">✕</button></h3><canvas id="gMapC" width="720" height="720"></canvas><div class="ch" id="gMapL"></div></div></div><div id="gFade"></div>`;document.body.appendChild(d);
  const b=document.createElement('button');b.id='gMapB';b.textContent='🧭 الخريطة';$('gTop').insertBefore(b,$('gCoins')||$('gMap'));$('gMap').textContent='🚪 خروج'}
-const MAPV={x0:-125,x1:125,z0:-118,z1:132};
+const MAPV={x0:-128,x1:170,z0:-122,z1:176};
 const m2c=(x,z)=>[(x-MAPV.x0)/(MAPV.x1-MAPV.x0)*720,(z-MAPV.z0)/(MAPV.z1-MAPV.z0)*720];
 const c2m=(u,v)=>[MAPV.x0+u/720*(MAPV.x1-MAPV.x0),MAPV.z0+v/720*(MAPV.z1-MAPV.z0)];
 function destPos(d){if(d.home){const h=myHouse();const i=h?names.indexOf(h):-1;if(i<0)return null;const p=houseDoor(i);return[p.x,0,p.z]}return d.p}
