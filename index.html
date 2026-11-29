@@ -1787,10 +1787,10 @@ function houseDoor(i){const h=houses[i];const p=h.grp.position,pr=h.body.geometr
 function groundY(x,z){const d=Math.hypot(x-84,z+18);if(d<5.6)return 4.6;if(d<7.6)return 2.4+(7.6-d)/2*2.2;if(d<16)return 2.4;if(d<19)return 2.4*(19-d)/3;return 0}
 const WALLH=7;
 function onWall(x,z){const r=Math.hypot(x,z);return r>55.4&&r<60&&!(Math.abs(x)<3.4&&z>0)}
-function blocked(x,z,y=0){const r=Math.hypot(x,z);if(r>175&&!(typeof acadZone==='function'&&acadZone(x,z)))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk()&&y<6)return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>3.2)return true;
+function blocked(x,z,y=0){const r=Math.hypot(x,z);if(r>175&&!(typeof acadZone==='function'&&acadZone(x,z))&&!(typeof polZone==='function'&&polZone(x,z)))return true;if(typeof polBlk==='function'&&polBlk(x,z,y))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk()&&y<6)return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>3.2)return true;
  for(const b of game.obs)if(y+.45<b[4]&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;return false}
 function floorAt(x,z,y){let f=groundY(x,z);if(onWall(x,z)&&y>=WALLH-.6)f=Math.max(f,WALLH);
- for(const b of game.obs)if(b[4]<=y+.6&&b[4]>f&&x>b[0]+.3&&x<b[1]-.3&&z>b[2]+.3&&z<b[3]-.3)f=b[4];if(typeof voxFloor==='function')f=Math.max(f,voxFloor(x,z,y));return f}
+ for(const b of game.obs)if(b[4]<=y+.6&&b[4]>f&&x>b[0]+.3&&x<b[1]-.3&&z>b[2]+.3&&z<b[3]-.3)f=b[4];if(typeof voxFloor==='function')f=Math.max(f,voxFloor(x,z,y));if(typeof PHQ!=='undefined'&&x>190&&x<223&&z>-73&&z<-19)f=Math.max(f,polFloor(x,z,y));return f}
 function enterGame(){let u=$('gUser').value.trim().replace(/^@/,'').toLowerCase();if(!u){$('gMsg').textContent='اكتب يوزرك أول 🙂';return}
  try{localStorage.setItem('hakaya-user',u)}catch(e){}
  const info=USERS[u];let spawn,disp,title='زائر للمدينة',hi;
@@ -2760,7 +2760,7 @@ function courtNew(){const B=popOpen('📜 شكوى جديدة');const me=game.us
   if(o.guards)[-1,1].forEach(d=>{const gd=makeChar(0x5b6440);dressMil(gd,'جندي',{police:o.guards==='police',shades:1});setWeapon(gd,o.guards==='police'?'m16':'spear',false);gd.g.visible=true;gd.g.scale.setScalar(1.12);gd.g.position.set(fx+dir*2.4,0,z+d*2.1);gd.g.rotation.y=ry;scene.add(gd.g)});
   GOV.push({n:o.n,e:o.e,p:[x+dir*9,0,z]})}
  const W=118,E=154;
- govB({id:'police',n:'مركز شرطة الحكايا',e:'🚓',sub:'الأمن والأمان لأهل المدينة',x:W,z:-32,dir:1,ac:0x1d2c4f,wall:0xf3f1ec,flag:0x1d2c4f,who:'مدير مركز الشرطة',user:'yka_5',police:1,rank:'مدير مركز الشرطة',guards:'police',hollow:1,wpn:'beretta',
+ govB({id:'polpost',n:'نقطة شرطة حي الوزارات',e:'🚓',sub:'المقر الرئيسي شرق الحي ←',x:W,z:-32,dir:1,ac:0x1d2c4f,wall:0xf3f1ec,flag:0x1d2c4f,who:'ضابط النقطة',police:1,rank:'نقيب',guards:'police',hollow:1,wpn:'beretta',act:['🚓 روح المقر الرئيسي',()=>travel([182,0,-46],'مركز شرطة الحكايا')],
   extra:({x,z,dir,h,fx})=>{const bl=M(0x1f5bd6,{emissive:0x0a2a80,emissiveIntensity:.6}),rd=M(0xd61f1f,{emissive:0x800a0a,emissiveIntensity:.6});{const NV=M(0x1d2c4f),WD=M(0x6b4a2e),GL=M(0x9fd0ff,{emissive:0x1a4a8a,emissiveIntensity:.8}),BR=M(0x8a8f96,{metalness:.8,roughness:.3}),LT=M(0xffffff,{emissive:0xffffff,emissiveIntensity:.9}),FL=M(0xd9dde2);
  box(8.4,.06,11.4,FL,x,.53,z).castShadow=false;for(const lz of[-3.5,0,3.5])box(1.6,.06,.5,LT,x,.5+h-.33,lz+z);
  box(.8,1.1,5,NV,x+dir*1.6,1.05,z);box(1,.08,5.2,M(0xf2f2f0),x+dir*1.6,1.64,z);for(const mz of[-1.5,1.5]){box(.08,.5,.7,M(0x111111),x+dir*1.4,1.95,z+mz);box(.04,.42,.62,GL,x+dir*1.46,1.95,z+mz)}
@@ -2803,6 +2803,91 @@ function courtNew(){const B=popOpen('📜 شكوى جديدة');const me=game.us
  {const gx=E,gz=58;box(11,.2,12,M(0x5a8a3a),gx,.1,gz);const fo=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.6,.8,24),G.st);fo.position.set(gx,.4,gz);scene.add(fo);const wa=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.1,.1,24),M(0x5aa8d0,{roughness:.1}));wa.position.set(gx,.82,gz);scene.add(wa);box(.4,1.8,.4,G.st,gx,1.2,gz)}
  DESTS.push({n:'حي الوزارات',e:'🏛️',p:[AVX,0,-36]},...GOV);
 }
+// ===== مقر مركز شرطة الحكايا 🚓 (٣ طوابق، شرق حي الوزارات) =====
+const PHQ={x0:196,x1:222,z0:-72,z1:-20,L:[0,4.4,8.8],top:13.2,fl:[],ch:[],vis:true};
+function phqTick(){if(!game.on)return;const v=Math.hypot(game.p.x-209,game.p.z+46)<110;if(v!==PHQ.vis){PHQ.vis=v;PHQ.ch.forEach(g=>g.visible=v)}}
+function polZone(x,z){return x>150&&x<236&&z>-86&&z<-6}
+function polBlk(x,z,y){if(y>=PHQ.top-.2)return false;const {x0,x1,z0,z1}=PHQ,e=.45;
+ if(x>x0-e&&x<x1+e&&z>z0-e&&z<z1+e){const nf=Math.abs(x-x0)<e,nb=Math.abs(x-x1)<e,ns=Math.abs(z-z0)<e||Math.abs(z-z1)<e;
+  if(nf&&!(y<3.5&&z>-49&&z<-43))return true;if(nb||ns)return true}
+ if(x>191-e&&x<196&&y<17&&((z>-54-e&&z<-49+e)||(z>-43-e&&z<-38+e)))return true;return false}
+function polFloor(x,z,y){let f=-1;for(const b of PHQ.fl)if(b[4]<=y+.6&&b[4]>f&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])f=b[4];return f}
+{const SD=M(0xe0cfa2,{roughness:.8}),TR=M(0xcbb688,{roughness:.7}),DK=M(0x2b2f36,{metalness:.4,roughness:.2}),TL=M(0xe9e5dc,{roughness:.5}),GD=M(0xd4a640,{metalness:.6,roughness:.3}),NV=M(0x1d2c4f),WD=M(0x5a3a22),
+  GL=M(0x9fd0ff,{emissive:0x1a4a8a,emissiveIntensity:.8}),LT=M(0xffffff,{emissive:0xffffff,emissiveIntensity:.8}),GR=M(0x5e8f3e),PV=M(0xd2c4a2),BR=M(0x8a8f96,{metalness:.8,roughness:.3}),BK=M(0x151515),SE=M(0x3a3f47);
+ const {x0,x1,z0,z1,L,top}=PHQ;const cx=(x0+x1)/2,cz=(z0+z1)/2,W=z1-z0,D=x1-x0;
+ const lab=(t,sub,x,y,z)=>{const el=document.createElement('div');el.className='lb';el.innerHTML='<b></b><i></i>';el.firstChild.textContent=t;el.lastChild.textContent=sub||'';$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(x,y,z)})};
+ const sign=(t,x,y,z,ry,w=4)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:plaqueTex(t)}));p.position.set(x,y,z);p.rotation.y=ry;scene.add(p);return p};
+ // الأرضية والطريق والساحة الأمامية
+ box(84,.06,90,PV,200,.03,-46).castShadow=false;box(52,.1,8,mat.street,166,.08,-46).castShadow=false;box(14,.1,40,mat.street,186,.085,-46).castShadow=false;
+ {const g=new THREE.Mesh(new THREE.CylinderGeometry(5,5,.3,28),GR);g.position.set(176,.15,-46);scene.add(g);const r=new THREE.Mesh(new THREE.CylinderGeometry(5.4,5.4,.2,28),TR);r.position.set(176,.1,-46);scene.add(r);
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.5,.7,4,10),SD);c.position.set(176,2.2,-46);scene.add(c);const e=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.25,6),GD);e.rotation.z=Math.PI/2;e.position.set(176,4.6,-46);scene.add(e)}
+ for(const s of[-1,1]){box(10,.25,14,GR,186,.13,-46+s*16).castShadow=false;for(let k=0;k<3;k++){const pc=patrolMesh(0);pc.position.set(184+k*4.5,0,-46+s*27);scene.add(pc)}}
+ // الهيكل: جدران خارجية بطول ٣ طوابق
+ box(.5,top,W,SD,x1,top/2,cz);box(D,top,.5,SD,cx,top/2,z0);box(D,top,.5,SD,cx,top/2,z1);
+ box(.5,top,22,SD,x0,top/2,-61);box(.5,top,22,SD,x0,top/2,-31);box(.5,top-4,6,SD,x0,4+(top-4)/2,-46);
+ // أحزمة زخرفية + الشرفات المسنّنة
+ for(const y of[L[1],L[2]]){box(.3,.35,W+.6,TR,x0-.25,y,cz);box(.3,.35,W+.6,TR,x1+.25,y,cz);box(D+.6,.35,.3,TR,cx,y,z0-.25);box(D+.6,.35,.3,TR,cx,y,z1+.25)}
+ box(D+1,.6,W+1,TR,cx,top+.3,cz);for(let z=z0;z<=z1;z+=2){box(.6,.9,1,SD,x0-.1,top+1,z);box(.6,.9,1,SD,x1+.1,top+1,z)}for(let x=x0+2;x<x1;x+=2){box(1,.9,.6,SD,x,top+1,z0-.1);box(1,.9,.6,SD,x,top+1,z1+.1)}
+ // نوافذ مقوّسة
+ const win=(x,y,z,ax)=>{const w=new THREE.Mesh(new THREE.BoxGeometry(ax?.12:1.1,1.7,ax?1.1:.12),DK);w.position.set(x,y,z);scene.add(w);const a=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.12,14),DK);a.rotation[ax?'z':'x']=Math.PI/2;a.position.set(x,y+.85,z);scene.add(a);
+  const f=new THREE.Mesh(new THREE.BoxGeometry(ax?.08:1.5,.14,ax?1.5:.08),TR);f.position.set(x+(ax?-Math.sign(x-cx)*.02:0),y-.95,z+(ax?0:-Math.sign(z-cz)*.02));scene.add(f)};
+ for(let f=0;f<3;f++){const y=L[f]+2.1;for(let z=z0+3;z<z1-1;z+=4){if(z>-52&&z<-40)continue;win(x0-.28,y,z,1);win(x1+.28,y,z,1)}for(let x=x0+3;x<x1-1;x+=4){win(x,y,z0-.28,0);win(x,y,z1+.28,0)}}
+ // برج المدخل بقوس مدبّب
+ {const s=new THREE.Shape();s.moveTo(-8,0);s.lineTo(-3,0);s.lineTo(-3,6.2);s.quadraticCurveTo(-3,8.4,0,9.6);s.quadraticCurveTo(3,8.4,3,6.2);s.lineTo(3,0);s.lineTo(8,0);s.lineTo(8,17);s.lineTo(-8,17);s.lineTo(-8,0);
+  const tw=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:8,bevelEnabled:false}),SD);tw.rotation.y=Math.PI/2;tw.position.set(191,0,-46);tw.castShadow=true;scene.add(tw);
+  const s2=new THREE.Shape();s2.moveTo(-3.6,0);s2.lineTo(-3.6,6.2);s2.quadraticCurveTo(-3.6,9,0,10.3);s2.quadraticCurveTo(3.6,9,3.6,6.2);s2.lineTo(3.6,0);s2.lineTo(3,0);s2.lineTo(3,6.2);s2.quadraticCurveTo(3,8.4,0,9.6);s2.quadraticCurveTo(-3,8.4,-3,6.2);s2.lineTo(-3,0);s2.lineTo(-3.6,0);
+  const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(s2,{depth:.3,bevelEnabled:false}),TR);fr.rotation.y=Math.PI/2;fr.position.set(190.8,0,-46);scene.add(fr);
+  box(8.6,.6,16.6,TR,195,17.3,-46);for(let z=-53.5;z<=-38.5;z+=2)box(.6,1,1,SD,190.9,18.1,z);box(.1,1.4,16,TR,190.95,13.6,-46);
+  sign('مركز شرطة الحكايا',190.85,12.2,-46,-Math.PI/2,9);{const e=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.2,20),GD);e.rotation.z=Math.PI/2;e.position.set(190.8,15,-46);scene.add(e);const e2=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,.25,6),NV);e2.rotation.z=Math.PI/2;e2.position.set(190.7,15,-46);scene.add(e2)}
+  for(const [z,c] of[[-49,0x1d2c4f],[-43,0xd4a640]]){box(.12,8,.12,M(0xcfcfcf,{metalness:.8}),195,21.6,z);const f=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.5),new TM({color:c,side:THREE.DoubleSide}));f.position.set(195,24.6,z+1.25);f.rotation.y=Math.PI/2;scene.add(f)}
+  box(.15,3.2,.2,BR,196,1.6,-49);box(.15,3.2,.2,BR,196,1.6,-43);box(.15,.2,6,BR,196,3.2,-46);box(.08,3,2.6,M(0x9fc6e0,{transparent:true,opacity:.35}),196,1.5,-47.6);
+  for(const z of[-50.5,-41.5])box(.5,.5,.5,M(0xffffff,{emissive:0xffffaa,emissiveIntensity:.8}),190.7,4,z);
+  box(6,.3,12,TR,188,.15,-46).castShadow=false;box(.2,.4,12,M(0xf2c200),190.4,.2,-46)}
+ // البلاطات: أرضيات الطوابق + الدرج
+ const slab=(a,b,c,d,y)=>{box(b-a,.3,d-c,TL,(a+b)/2,y-.15,(c+d)/2).castShadow=false;PHQ.fl.push([a,b,c,d,y])};
+ const SX0=213.5,SX1=219.5;
+ box(D-.5,.06,W-.5,TL,cx,.05,cz).castShadow=false;
+ const holeSlab=(y,hz0,hz1)=>{slab(x0+.25,x1-.25,z0+.25,hz0,y);slab(x0+.25,x1-.25,hz1,z1-.25,y);slab(x0+.25,SX0,hz0,hz1,y);slab(SX1,x1-.25,hz0,hz1,y)};
+ holeSlab(L[1],-47,-38);holeSlab(L[2],-34,-25);PHQ.fl.push([x0,x1,z0,z1,top]);box(D,.3,W,TR,cx,top-.15,cz);
+ const stair=(y0,zs)=>{for(let k=0;k<9;k++){const t=y0+(k+1)*4.4/9;box(SX1-SX0,.25,1,TR,(SX0+SX1)/2,t-.12,zs+k+.5);box(SX1-SX0,t-y0,.1,SE,(SX0+SX1)/2,y0+(t-y0)/2,zs+k+.05);PHQ.fl.push([SX0,SX1,zs+k,zs+k+1,t])}
+  box(.08,1,9,BR,SX0,y0+2.7,zs+4.5);for(let k=0;k<=9;k+=3)box(.06,1+k*.49,.06,BR,SX0,y0+(1+k*.49)/2,zs+k)};
+ stair(0,-47);stair(L[1],-34);
+ for(const [y,hz0,hz1] of[[L[1],-47,-38],[L[2],-34,-25]]){box(.06,1,hz1-hz0,BR,SX1+.05,y+.5,(hz0+hz1)/2);box(SX1-SX0,1,.06,BR,(SX0+SX1)/2,y+.5,hz0-.05)}
+ sign('الدرج ⬆️',216.5,3.4,-47.6,0,2.4);
+ for(let f=0;f<3;f++){const yc=(f<2?L[f+1]:top)-.36;for(let x=x0+4;x<x1-2;x+=7)for(let z=z0+5;z<z1-3;z+=8)box(1.8,.06,.6,LT,x,yc,z)}
+ // أشخاص: شرطة على الأجهزة ومراجعين
+ const cop=(x,y,z,ry,rk,fem)=>{const c=makeChar(0x1d2c4f,fem?{female:true}:{});dressMil(c,rk||'شرطي',{police:1});c.g.position.set(x,y,z);c.g.rotation.y=ry;c.g.visible=true;scene.add(c.g);PHQ.ch.push(c.g);return c};
+ const civ=(x,y,z,ry)=>{const c=makeChar([0xf4f1ea,0x6b4a2e,0x2a3a5a,0x8e1b1b][Math.floor(Math.random()*4)]);c.g.position.set(x,y,z);c.g.rotation.y=ry;c.g.visible=true;scene.add(c.g);PHQ.ch.push(c.g)};
+ const desk=(x,y,z)=>{box(1.2,1.05,2.4,NV,x,y+.53,z);box(1.4,.07,2.6,M(0xf2f2f0),x,y+1.08,z);box(.06,.5,.75,BK,x+.25,y+1.4,z);box(.03,.42,.67,GL,x+.21,y+1.4,z);box(.25,.03,.5,M(0x333333),x-.1,y+1.13,z)};
+ const counters=(y,zs,title,n)=>{zs.forEach((z,i)=>{desk(206,y,z);cop(207.6,y,z,-Math.PI/2,i%2?'شرطي':'عريف',(i===1&&n));box(.5,.5,.5,WD,204,y+.25,z);if(i<1)civ(203.4,y,z,Math.PI/2);box(.05,.6,1.2,NV,206,y+2.7,z);const tb=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.5),new THREE.MeshBasicMaterial({map:tex(256,128,(g,w,h)=>{g.fillStyle='#1d2c4f';g.fillRect(0,0,w,h);g.fillStyle='#ffd36a';g.font='bold 70px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(i+1),w/2,h/2)})}));tb.position.set(205.95,y+2.7,z);tb.rotation.y=-Math.PI/2;scene.add(tb)});
+  sign(title,206,y+3.6,(zs[0]+zs[zs.length-1])/2,-Math.PI/2,5.2)};
+ // ── الطابق الأرضي: خدمة المواطنين
+ counters(0,[-66,-61,-56],'المرور والترخيص',1);counters(0,[-36,-31,-26],'البلاغات وخدمة المواطنين',1);
+ {const sc=new THREE.Mesh(new THREE.PlaneGeometry(4,1.6),new THREE.MeshBasicMaterial({map:tex(512,200,(g,w,h)=>{g.fillStyle='#0b1d3a';g.fillRect(0,0,w,h);g.fillStyle='#7fd0ff';g.font='bold 46px sans-serif';g.textAlign='center';g.fillText('الرقم الحالي',w/2,60);g.fillStyle='#ffd36a';g.font='bold 92px sans-serif';g.fillText('A 023 ← ٣',w/2,165)})}));sc.position.set(212.9,3,-56);sc.rotation.y=-Math.PI/2;scene.add(sc);box(.2,1.8,4.2,BK,213,3,-56)}
+ for(let r=0;r<3;r++)for(const s of[-1,1]){box(.6,.45,5,M(0x2a4a7a),200+r*2.2,.35,-46+s*4.5);box(.12,.5,5,M(0x2a4a7a),200.3+r*2.2,.7,-46+s*4.5)}
+ civ(200,0,-50,Math.PI/2);civ(202.2,0,-41,Math.PI/2);
+ {const em=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,.04,32),GD);em.position.set(201,.08,-46);scene.add(em);const em2=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,.05,6),NV);em2.position.set(201,.1,-46);scene.add(em2)}
+ desk(206,0,-46);cop(207.6,0,-45.4,-Math.PI/2,'رقيب');sign('الاستقبال',206,3.3,-46,-Math.PI/2,3.4);
+ box(7,.06,11,M(0xb9b2a2),217.5,.08,-65.5);box(.1,3.6,11,BR,214,1.8,-65.5);for(let k=0;k<26;k++)box(.07,3.6,.07,BR,214,1.8,-71+k*.42);box(2.4,.45,1,M(0x7a7a7a),219.5,.3,-70.5);sign('غرفة التوقيف',213.9,3.9,-65.5,-Math.PI/2,3);
+ // ── الطابق الأول: التحريات + الأحوال المدنية
+ const y1=L[1];counters(y1,[-68,-63,-58],'الأحوال المدنية والجوازات',0);
+ for(let r=0;r<1;r++)for(let k=0;k<3;k++){const x=200+k*4,z=-27;desk(x,y1,z);cop(x+1.5,y1,z,-Math.PI/2,k===1&&r===0?'نقيب':'شرطي')}sign('إدارة التحريات والبحث الجنائي',203,y1+3.6,-20.6,Math.PI,7);
+ box(.1,2.2,6,M(0x24364f),221.7,y1+2,-62);box(.06,1.8,5.6,M(0xf4efe4),221.6,y1+2,-62);for(let k=0;k<6;k++)box(.04,.5,.4,[M(0xd61f1f),M(0xffd36a),M(0x7fd0ff)][k%3],221.55,y1+1.6+(k%2)*.8,-64.3+k*.9);
+ // ── الطابق الثاني: غرفة العمليات + مكتب المدير
+ const y2=L[2];box(.2,3.2,12,BK,221.6,y2+2.1,-60);for(let r=0;r<3;r++)for(let k=0;k<6;k++){box(.05,.95,1.85,M([0x1a4a8a,0x0f5a3a,0x5a1a1a,0x1a4a8a][(r+k)%4],{emissive:[0x123a7a,0x0c4a30,0x4a1010,0x123a7a][(r+k)%4],emissiveIntensity:.9}),221.45,y2+1.05+r*1,-65+k*2)}
+ for(let k=0;k<4;k++){desk(215,y2,-67+k*3.2);cop(216.6,y2,-67+k*3.2,-Math.PI/2+.0001,'شرطي',k===2)}sign('غرفة العمليات',214,y2+3.7,-71.6,0,5);
+ {const ox=203,oz=-28;box(12,.06,12,M(0x7a2a2a),ox+2,y2+.04,oz+1).castShadow=false;box(1.6,.9,4,WD,ox+3,y2+.45,oz);box(1.8,.08,4.2,M(0x3a2414),ox+3,y2+.92,oz);box(.06,.45,.7,BK,ox+3.5,y2+1.2,oz+1);box(.03,.38,.62,GL,ox+3.46,y2+1.2,oz+1);
+  box(.8,1.4,.8,BK,ox+5,y2+.7,oz);box(.15,1.2,.8,BK,ox+5.45,y2+1.4,oz);box(.1,1.6,1.6,NV,ox+8.7,y2+3,oz);box(.06,1.1,1.1,GD,ox+8.6,y2+3,oz);
+  for(const z of[oz-2.6,oz+2.6]){box(.05,2.6,.05,M(0xcfcfcf),ox+7.6,y2+1.3,z);box(.02,.7,1,z<oz?M(0x1d2c4f):M(0xd4a640),ox+7.6,y2+2.3,z+.5)}
+  box(1,.55,3.4,M(0x8e1b1b),ox-2.4,y2+.3,oz+3.6);box(.5,.4,1.2,WD,ox-1,y2+.22,oz+3.6);sign('مكتب مدير المركز',ox+2,y2+3.6,-20.6,Math.PI,5);box(.1,3.6,12,TR,ox-4,y2+1.8,oz+1)}
+ for(let k=0;k<5;k++){box(1.2,.05,.6,M(0x5a3a22),206+k*1.4,y2+.95,-46)}box(7.2,.06,2.2,M(0x5a3a22),208.8,y2+.9,-46);for(let k=0;k<5;k++)for(const s of[-1,1])box(.55,.5,.55,BK,206+k*1.4,y2+.4,-46+s*1.5);sign('قاعة الاجتماعات',209,y2+3.4,-49.6,0,4.4);
+ lab('🚓 مركز شرطة الحكايا','المقر الرئيسي · ٣ طوابق',195,21,-46);
+}
+NPCS.push({id:'polhq',name:'مدير مركز الشرطة 🚓',user:'yka_5',pos:[204.6,0,-44.2],act:['🛗 المصعد',()=>polElev()],lines:n=>[`حيّاك يا ${n} في مقر شرطة الحكايا 🚓`,'الطابق الأرضي: الاستقبال، المرور والترخيص، البلاغات وخدمة المواطنين','الأول: الأحوال المدنية والتحريات… والثاني: غرفة العمليات ومكتب المدير 🫡']});
+{const ch=npcSpawn('polhq',0x1d2c4f,[190,0,-46]);if(ch){dressMil(ch,'مدير مركز الشرطة',{police:1,shades:1});setWeapon(ch,'beretta',false);ch.g.scale.setScalar(1.12)}}
+function polElev(){const B=popOpen('🛗 مصعد مركز الشرطة');B.innerHTML='';[['🏢 الطابق الأرضي · الاستقبال وخدمة المواطنين',0,[202,-46]],['1️⃣ الطابق الأول · الأحوال المدنية والتحريات',1,[203,-40]],['2️⃣ الطابق الثاني · العمليات ومكتب المدير',2,[205,-40]]].forEach(([t,f,[x,z]])=>B.appendChild(popBtn(t,()=>{popClose();if(game.fly)setFly(false,true);game.p.set(x,PHQ.L[f]+.05,z);game.vx=game.vz=game.vy=0;toast('🛗 '+t.split('·')[0],1500)})));B.appendChild(popClose2())}
+DESTS.push({n:'مركز شرطة الحكايا (المقر الرئيسي)',e:'🚓',p:[182,0,-46]});
+
 // ===== أكاديمية تدريب الشرطة 🎓 (شمال حي الوزارات) =====
 const ACAD={x:136,z:-66,step:0,t0:0,i:0,hits:0,cones:[],tg:[],mark:null,cad:[]};
 {const X=ACAD.x,Z=ACAD.z;const navy=M(0x1d2c4f),wall=M(0xf1efe8),gold=M(0xd4a640,{metalness:.6,roughness:.3}),st=M(0xd9c9a8),glass=M(0x7fb2cf,{roughness:.15});
@@ -3041,7 +3126,7 @@ function acadEnd(ok){gameStop('');popClose();if(ok<2){toast('📜 جاوبت '+A
 #gMapB{font-size:15px;padding:8px 12px;border-radius:10px;border:1px solid #C9A45C;background:rgba(201,164,92,.9);color:#1a1208;font-weight:700}`;document.head.appendChild(st);
  const d=document.createElement('div');d.innerHTML=`<div id="gMapUI" role="dialog"><div class="pn"><h3><span>🧭 وين تبي تروح؟</span><button class="x" id="gMapX">✕</button></h3><canvas id="gMapC" width="720" height="720"></canvas><div class="ch" id="gMapL"></div></div></div><div id="gFade"></div>`;document.body.appendChild(d);
  const b=document.createElement('button');b.id='gMapB';b.textContent='🧭 الخريطة';$('gTop').insertBefore(b,$('gCoins')||$('gMap'));$('gMap').textContent='🚪 خروج'}
-const MAPV={x0:-128,x1:170,z0:-122,z1:176};
+const MAPV={x0:-128,x1:232,z0:-122,z1:176};
 const m2c=(x,z)=>[(x-MAPV.x0)/(MAPV.x1-MAPV.x0)*720,(z-MAPV.z0)/(MAPV.z1-MAPV.z0)*720];
 const c2m=(u,v)=>[MAPV.x0+u/720*(MAPV.x1-MAPV.x0),MAPV.z0+v/720*(MAPV.z1-MAPV.z0)];
 function destPos(d){if(d.home){const h=myHouse();const i=h?names.indexOf(h):-1;if(i<0)return null;const p=houseDoor(i);return[p.x,0,p.z]}return d.p}
@@ -3114,7 +3199,7 @@ function updateGame(t){const dt=Math.min(.05,(t-(game.last||t))/1000);game.last=
  hero.carpet.visible=game.fly;hero.carpet.rotation.x=game.fly?Math.sin(t/300)*.05:0;hero.carpet.rotation.z=game.fly?Math.sin(t/380)*.04:0;
  hero.body.rotation.x=game.fly?Math.min(.3,hs/60):0;
  const sw=moving&&game.onG?Math.sin(game.step)*.55:0;hero.arms[0].rotation.x=sw;hero.arms[1].rotation.x=-sw;{const k=(performance.now()-ATK.t)/350;if(k<1)hero.arms[1].rotation.x=-2.4+k*2.6}
- updateCop(dt,P);
+ updateCop(dt,P);if(typeof phqTick==='function'&&((updateCop.f|0)%20===0))phqTick();
  const spread=game.fly?1.1:(!game.onG?.5:0);hero.arms[0].rotation.z=-spread;hero.arms[1].rotation.z=spread;
  meTagPos.set(P.x,P.y+2.5+hov,P.z);
  // الكاميرا
