@@ -94,13 +94,13 @@ const DISTRICTS=[
  {name:'حارة العطّارين',job:'العطّار',color:'#D98E5A',sx:-1,sz:-1},
  {name:'حارة الصنّاع',job:'الصانع',color:'#8FB3C9',sx:-1,sz:1},
  {name:'حارة البساتين',job:'صاحب البستان',color:'#7FAE7A',sx:1,sz:1}];
-const SAMPLE='الوليد\nأيوب\njijou\nمحمد فلوس\nحسين وعباس\nأحمد\nعبدالرحمن\nقصي\nشعيل\nقدوري\nعمار\nالشهم\nإبراهيم\n_10_mustafath_9_9\nخطاب\nنضال\nعبدالعليم\nعلي\nفهد\nhusi_351\nrmhlyllwsh\nمحمد\nصبحي\nhamamm_sha_1\nحسين\ncr7_the_best97\nبلال\nتيم\nعبد القادر\nريان\nدار أحمد\nمحمد العدوي\nكرم\nبكور\nعبدالله\nelbardouia\nمحمد الأزرق\nآدم\nap44lq\nsyd48665\nالحوراء\nk_.sd8\nسلوم\nrufa_.3i\nyka_5';
-const NEW_NAMES=['أحمد','عبدالرحمن','قصي','شعيل','قدوري','عمار','الشهم','إبراهيم','_10_mustafath_9_9','خطاب','نضال','عبدالعليم','علي','فهد','husi_351','rmhlyllwsh','محمد','صبحي','hamamm_sha_1','حسين','cr7_the_best97','بلال','تيم','عبد القادر','ريان','دار أحمد','محمد العدوي','كرم','بكور','عبدالله','elbardouia','محمد الأزرق','آدم','ap44lq','syd48665','الحوراء','k_.sd8','سلوم','rufa_.3i','yka_5'];
+const SAMPLE='الوليد\nأيوب\njijou\nمحمد فلوس\nحسين وعباس\nأحمد\nعبدالرحمن\nقصي\nشعيل\nقدوري\nعمار\nالشهم\nإبراهيم\n_10_mustafath_9_9\nخطاب\nنضال\nعبدالعليم\nعلي\nفهد\nhusi_351\nrmhlyllwsh\nمحمد\nصبحي\nhamamm_sha_1\nحسين\ncr7_the_best97\nبلال\nتيم\nعبد القادر\nريان\nدار أحمد\nمحمد العدوي\nكرم\nبكور\nعبدالله\nelbardouia\nمحمد الأزرق\nآدم\nap44lq\nsyd48665\nالحوراء\nk_.sd8\nسلوم\nrufa_.3i\nyka_5\nلجين\nمحمد أحمد\nj8hubyvy';
+const NEW_NAMES=['أحمد','عبدالرحمن','قصي','شعيل','قدوري','عمار','الشهم','إبراهيم','_10_mustafath_9_9','خطاب','نضال','عبدالعليم','علي','فهد','husi_351','rmhlyllwsh','محمد','صبحي','hamamm_sha_1','حسين','cr7_the_best97','بلال','تيم','عبد القادر','ريان','دار أحمد','محمد العدوي','كرم','بكور','عبدالله','elbardouia','محمد الأزرق','آدم','ap44lq','syd48665','الحوراء','k_.sd8','سلوم','rufa_.3i','yka_5','لجين','محمد أحمد','j8hubyvy'];
 const $=id=>document.getElementById(id);
 let names=[];
 try{const s=localStorage.getItem('hakaya-names-v7');names=(s!==null?s:SAMPLE).split('\n')}catch(e){names=SAMPLE.split('\n')}
 names=names.map(s=>s.trim()).filter(Boolean).map(n=>n==='mjhwllhwy.x'?'تيم':n);
-try{if(!localStorage.getItem('hakaya-added-v33')){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)});localStorage.setItem('hakaya-names-v7',names.join('\n'));localStorage.setItem('hakaya-added-v33','1')}}catch(e){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)})}
+try{if(!localStorage.getItem('hakaya-added-v34')){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)});localStorage.setItem('hakaya-names-v7',names.join('\n'));localStorage.setItem('hakaya-added-v34','1')}}catch(e){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)})}
 {const RI=names.indexOf('مطعم قدوري');if(RI!==25){if(RI>=0)names.splice(RI,1);if(names.length>25)names.splice(25,0,'مطعم قدوري')}}
 names=names.slice(0,100);
 // بيوت بمكان محدد (طلبات «جنب فلان»): هيثم مقابل دار أيوب وجيجو عبر الشارع
@@ -1597,11 +1597,11 @@ renderer.domElement.addEventListener('pointerup',e=>{
 
 
 // ================= وضع اللعب: ادخل بشخصيتك =================
-const USERS={'95ql':['الوليد','صاحب المدينة 👑'],'yka_5':['yka_5','مدير مركز الشرطة 🚓','مدير الشرطة'],'2.al_hawraa':['الحوراء'],'k_.sd8':['خوجلي','نائب العمدة 🎖️','نائب العمدة خوجلي'],'saloom8141':['سلوم'],'rufa_.3i':['rufa_.3i','الذراع الأيمن لصاحب المدينة 🤝','الذراع الأيمن'],'ayoub.ba16':['أيوب','صاحب دكان السلاح ⚔️'],'jijou':['jijou','صاحب دكان السلاح ⚔️'],'almhmdylyhsynmhmd':['أحمد','وزير الاقتصاد 💼','أحمد',[-16.2,0,4.2]],'__0_ma_1_':[null,'حاكم الثغر 🏯','حاكم الثغر',[-92,0,-55]],'anoradoan2323':['محمد العدوي'],'karammustafa035':['كرم','قائد الرماة 🏹','كرم'],'ghosts_no1':[null,'وزير البريد والأخبار 🕊️','وزير البريد',[-83.8,0,40]],'abdallha1a':['عبدالله','شيخ معهد الإيمان 📖','الشيخ عبدالله'],'lnstgram_5679':['بكور'],'elbardouia':['elbardouia','صاحب دكان في السوق 🏪'],'zahara____wra':[null,'طبيبة المدينة 🩺','الطبيبة',[-72.6,0,9.4]],'mr.azrak':['محمد الأزرق'],'adam.salem01':['آدم','ولي العهد 👑','ولي العهد آدم'],'haythem_41_':['هيثم','جار أيوب وجيجو 🏠'],'moh_2008_amed':['محمد فلوس','أمين بيت المال 💰','محمد فلوس'],'bsngse':['حسين وعباس','وزير الثقافة وأمين المكتبة 🎭','وزير الثقافة حسين'],'ako__10f':['حسين وعباس','جندي في حُماة الحكايا ⚔️','عباس'],
+const USERS={'95ql':['الوليد','صاحب المدينة 👑'],'yka_5':['yka_5','مدير مركز الشرطة 🚓','مدير الشرطة'],'2.al_hawraa':['الحوراء'],'k_.sd8':['خوجلي','نائب العمدة وقائد الحرس البلدي 🎖️','نائب العمدة خوجلي'],'lujanox43':['لجين','طبيبة في مستشفى الحكايا 🩺','الدكتورة لجين'],'mohamedahmedjarraycj7':['محمد أحمد'],'j8hubyvy':['j8hubyvy','نقيب في وزارة الدفاع ⚔️'],'saloom8141':['سلوم'],'rufa_.3i':['rufa_.3i','الذراع الأيمن لصاحب المدينة 🤝','الذراع الأيمن'],'ayoub.ba16':['أيوب','صاحب دكان السلاح ⚔️'],'jijou':['jijou','صاحب دكان السلاح ⚔️'],'almhmdylyhsynmhmd':['أحمد','وزير الاقتصاد 💼','أحمد',[-16.2,0,4.2]],'__0_ma_1_':[null,'حاكم الثغر 🏯','حاكم الثغر',[-92,0,-55]],'anoradoan2323':['محمد العدوي'],'karammustafa035':['كرم','قائد الرماة 🏹','كرم'],'ghosts_no1':[null,'وزير البريد والأخبار 🕊️','وزير البريد',[-83.8,0,40]],'abdallha1a':['عبدالله','شيخ معهد الإيمان 📖','الشيخ عبدالله'],'lnstgram_5679':['بكور'],'elbardouia':['elbardouia','صاحب دكان في السوق 🏪'],'zahara____wra':[null,'طبيبة المدينة 🩺','الطبيبة',[-72.6,0,9.4]],'mr.azrak':['محمد الأزرق'],'adam.salem01':['آدم','ولي العهد 👑','ولي العهد آدم'],'haythem_41_':['هيثم','جار أيوب وجيجو 🏠'],'moh_2008_amed':['محمد فلوس','أمين بيت المال 💰','محمد فلوس'],'bsngse':['حسين وعباس','وزير الثقافة وأمين المكتبة 🎭','وزير الثقافة حسين'],'ako__10f':['حسين وعباس','جندي في حُماة الحكايا ⚔️','عباس'],
  'abw24085':['أحمد'],'med_abderrahman.314':['عبدالرحمن'],'koussay_bsf':['قصي','الجنرال العسكري لحُماة الحكايا 🎖️','الجنرال قصي'],'57691l':['شعيل'],'abdulqader_bek':['قدوري','صاحب مطعم قدوري ووزير الثروة الزراعية 🌾','الوزير قدوري'],'nhwdgzh':['عمار'],'hamamm_sha_1':['الشهم','إمام الجامع الكبير 🕌','همام'],
  'a________bh511':['إبراهيم'],'_10_mustafath_9_9':['_10_mustafath_9_9'],'_2465885642':['خطاب','قائد المدفعية 💣'],'ne___el0':['نضال','جندي في حُماة الحكايا ⚔️'],'abdelalim12027':['عبدالعليم','قائد حُماة الحكايا 👑'],
  '5t_r39a__':['علي','وزير الدفاع 🛡️','وزير الدفاع علي'],'ap44lq':['ap44lq','محصّل الضرائب 💰','المحصّل'],'syd48665':['syd48665','مساعد وزير الدفاع 🛡️','مساعد الوزير'],'alligator.92267767':['فهد','جندي في حُماة الحكايا ⚔️'],'husi_351':['husi_351','جندي في حُماة الحكايا ⚔️'],'rmhlyllwsh':['rmhlyllwsh','جندي في حُماة الحكايا ⚔️'],
- 'mohamad_al_sbeeh':['محمد','جندي في حُماة الحكايا ⚔️'],'sbhyb.ry':['صبحي','جندي في حُماة الحكايا ⚔️'],'hn_4ll':['حسين'],'cr7_the_best97':['cr7_the_best97','جندي في حُماة الحكايا ⚔️'],'bileljl2008':['بلال','القاضي والمحتسب ⚖️'],
+ 'mohamad_al_sbeeh':['محمد','قائد أكاديمية تدريب الشرطة 🎓','القائد محمد'],'sbhyb.ry':['صبحي','جندي في حُماة الحكايا ⚔️'],'hn_4ll':['حسين'],'cr7_the_best97':['cr7_the_best97','جندي في حُماة الحكايا ⚔️'],'bileljl2008':['بلال','القاضي والمحتسب ⚖️'],
  'mjhwllhwy.x':['تيم','قائد الفرسان 🐎','تيم'],'abdouu_tr_03':['عبد القادر','قنّاص المدينة 🎯'],'ryn__zvr':['ريان','قائد جيش فولكانور ⚔️'],'_ah1md4':['دار أحمد','','أحمد'],
  'ilyaaaa_33':[null,'عمدة مدينة الحكايا 🎖️','العمدة',[13,0,48.6]],'ahmed_o15_1':[null,'إمبراطور فولكانور 🌋','الإمبراطور',[76,2.4,-18]],'yasser__ben4':[null,'جزار السوق 🥩','ياسر',[-22,0,-1]],'ahmad6642691':[null,'صاحب فول أبو أيوب 🫘','أبو أيوب',[-28,0,.5]]};
 const NPCS=[
@@ -1778,7 +1778,7 @@ function dressUniform(ch){const G=ch.milG;if(!G||ch.F)return;const o=ch.milO||{}
  // البسطار (أحذية عسكرية)
  [-1,1].forEach(d=>{a(new THREE.BoxGeometry(.17,.13,.3),blk,d*.15,.065,.3);a(new THREE.SphereGeometry(.09,12,8),blk,d*.15,.08,.42).scale.set(1,.7,.8);a(new THREE.BoxGeometry(.18,.03,.32),M(0x0a0a0a),d*.15,.015,.31)})}
 function milTitle(u){if(u==='95ql')return 'المشير صاحب المدينة';if(typeof RANK_OV!=='undefined'&&RANK_OV[u])return RANK_OV[u];const i=USERS[u];return (typeof isMil==='function'&&isMil(u)&&i)?i[1]:''}
-let hero=makeChar();const FEMALE=['zahara____wra','2.al_hawraa'];
+let hero=makeChar();const FEMALE=['zahara____wra','2.al_hawraa','lujanox43'];
 function mkTag(cls){const e=document.createElement('div');e.className='lb '+(cls||'');e.innerHTML='<em class="bub"></em><b></b><i></i>';$('labels').appendChild(e);return e}
 function bubble(tag,txt){const e=tag.querySelector('.bub');e.textContent=txt;clearTimeout(e._h);e._h=setTimeout(()=>e.textContent='',6500)}
 const meTag=mkTag('me');const meTagPos=new THREE.Vector3();
@@ -1924,9 +1924,9 @@ function homeSave(){HOMEF.ts=Date.now();try{localStorage.setItem(homeKey(),JSON.
 const CLOUD={sub:null,t:null,got:false,base:0,ready:false};
 // رواتب موظفي المدينة: تنصرف من بيت المال كل أسبوعين (أول دفعة ٢٧ نوفمبر ٢٠٢٦)
 const PAY_EPOCH=Date.UTC(2026,10,27),PAY_SPAN=14*864e5;
-const SALARY={'95ql':500,'yka_5':250,'k_.sd8':250,'rufa_.3i':250,'adam.salem01':400,'abdelalim12027':350,'koussay_bsf':320,'almhmdylyhsynmhmd':300,'ghosts_no1':300,'ilyaaaa_33':300,'moh_2008_amed':280,'__0_ma_1_':280,
+const SALARY={'95ql':500,'lujanox43':220,'mohamad_al_sbeeh':320,'yka_5':250,'k_.sd8':250,'rufa_.3i':250,'adam.salem01':400,'abdelalim12027':350,'koussay_bsf':320,'almhmdylyhsynmhmd':300,'ghosts_no1':300,'ilyaaaa_33':300,'moh_2008_amed':280,'__0_ma_1_':280,
  'mjhwllhwy.x':250,'karammustafa035':250,'_2465885642':250,'bileljl2008':320,'hamamm_sha_1':220,'zahara____wra':220,'abdallha1a':200,'bsngse':300,'abdouu_tr_03':180,
- 'ako__10f':120,'ne___el0':120,'5t_r39a__':300,'ap44lq':220,'syd48665':200,'alligator.92267767':120,'husi_351':120,'rmhlyllwsh':120,'mohamad_al_sbeeh':120,'sbhyb.ry':120,'cr7_the_best97':120,
+ 'ako__10f':120,'ne___el0':120,'5t_r39a__':300,'ap44lq':220,'syd48665':200,'alligator.92267767':120,'husi_351':120,'rmhlyllwsh':120,'sbhyb.ry':120,'cr7_the_best97':120,
  'ahmed_o15_1':350,'ryn__zvr':300,
  'abdulqader_bek':300,'ayoub.ba16':100,'jijou':100,'yasser__ben4':100,'ahmad6642691':100,'elbardouia':100};
 function paySalary(){if(!game.user||!CLOUD.ready)return;const amt=SALARY[game.user.u];if(!amt)return;const per=Math.floor((Date.now()-PAY_EPOCH)/PAY_SPAN);if(per<0)return;
@@ -2605,7 +2605,7 @@ const DESTS=[
 const MINP={'almhmdylyhsynmhmd':['💼 وزارة الاقتصاد',['decree','bonus']],'5t_r39a__':['⚔️ وزارة الدفاع',['decree','drill','muster','promote']],'syd48665':['🛡️ مساعد وزير الدفاع',['decree','muster','promote']],
  'koussay_bsf':['🎖️ الجنرال قصي',['decree','drill','muster','promote']],'abdelalim12027':['👑 قائد حُماة الحكايا',['decree','drill','muster','promote']],'mjhwllhwy.x':['🐎 قائد الفرسان',['decree','muster','promote']],'karammustafa035':['🏹 قائد الرماة',['decree','muster','promote']],'_2465885642':['💣 قائد المدفعية',['decree','muster','promote']],'abdouu_tr_03':['🎯 قنّاص المدينة',['decree','muster']],'ryn__zvr':['🌋 قائد جيش فولكانور',['decree','muster']],
  'bsngse':['🎭 وزارة الثقافة',['decree','fest']],'abdulqader_bek':['🌾 وزارة الثروة الزراعية',['decree','harvest']],'yka_5':['🚓 مركز الشرطة',['decree','release','amnesty']],
- 'ghosts_no1':['🕊️ وزارة البريد',['decree']],'ilyaaaa_33':['🎖️ دار العمدة',['decree','fest']],'k_.sd8':['🎖️ نائب العمدة',['decree','fest']],'bileljl2008':['⚖️ دار القضاء',['decree','court']],
+ 'ghosts_no1':['🕊️ وزارة البريد',['decree']],'ilyaaaa_33':['🎖️ دار العمدة',['decree','fest']],'k_.sd8':['🎖️ نائب العمدة وقائد الحرس البلدي',['decree','fest','muster']],'mohamad_al_sbeeh':['🎓 قيادة أكاديمية تدريب الشرطة',['decree','muster']],'bileljl2008':['⚖️ دار القضاء',['decree','court']],
  'moh_2008_amed':['🏦 بنك الحكايا',['decree','grant']],'95ql':['👑 صاحب المدينة',['decree','bonus','drill','fest','harvest','release','amnesty','grant','court','muster','promote']]};
 const RANK_OV={};const RANK_OPTS=[['جندي','🎗️ جندي'],['عريف','🎗️🎗️ عريف'],['رقيب','🎗️🎗️🎗️ رقيب'],['نقيب','⭐⭐ نقيب']];
 function rankRedress(u){const t=milTitle(u);if(game.user&&game.user.u===u)dressMil(hero,t);for(const p of NET.peers.values())if(p.u===u)dressMil(p.c,t)}
@@ -2914,7 +2914,7 @@ NPCS.push({id:'acad',name:'مدرّب الأكاديمية 🎓',pos:[ACAD.x+4,0
 {const ch=npcSpawn('acad',0x1d2c4f,[ACAD.x+4,0,ACAD.z+20]);if(ch){dressMil(ch,'مدير الشرطة',{police:1,shades:1});ch.g.scale.setScalar(1.15)}}
 DESTS.push({n:'ساحة التدريب السريع',e:'🏃',p:[ACAD.x+4,0,ACAD.z+11]});
 // ===== أكاديمية الشرطة الكبرى 🎓 (شمال القصر) =====
-const AC={x0:-224,x1:224,z0:-320,z1:-180,staff:['95ql','yka_5'],permit:{},req:{},cmd:'',last:0,inst:null,plt:[],brk:[],grd:[],said:{},offN:{},warned:0};
+const AC={x0:-224,x1:224,z0:-320,z1:-180,staff:['95ql','yka_5'],permit:{},req:{},cmd:'mohamad_al_sbeeh',last:0,inst:null,plt:[],brk:[],grd:[],said:{},offN:{},warned:0};
 function acadIn(x,z){return x>AC.x0&&x<AC.x1&&z>AC.z0&&z<AC.z1}
 function acadZone(x,z){return (x>AC.x0-3&&x<AC.x1+3&&z>AC.z0-3&&z<AC.z1+3)||(Math.abs(x)<5&&z>-186&&z<-140)}
 function acadStaff(u){return !!u&&(AC.staff.includes(u)||u===AC.cmd)}
