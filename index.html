@@ -1787,7 +1787,7 @@ function houseDoor(i){const h=houses[i];const p=h.grp.position,pr=h.body.geometr
 function groundY(x,z){const d=Math.hypot(x-84,z+18);if(d<5.6)return 4.6;if(d<7.6)return 2.4+(7.6-d)/2*2.2;if(d<16)return 2.4;if(d<19)return 2.4*(19-d)/3;return 0}
 const WALLH=7;
 function onWall(x,z){const r=Math.hypot(x,z);return r>55.4&&r<60&&!(Math.abs(x)<3.4&&z>0)}
-function blocked(x,z,y=0){const r=Math.hypot(x,z);if(r>175&&!(typeof acadZone==='function'&&acadZone(x,z))&&!(typeof polZone==='function'&&polZone(x,z)))return true;if(typeof polBlk==='function'&&polBlk(x,z,y))return true;if(Math.abs(x)>100&&typeof brkBlk==='function'&&brkBlk(x,z,y))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk()&&y<6)return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>3.2)return true;
+function blocked(x,z,y=0){const r=Math.hypot(x,z);if(r>175&&!(typeof acadZone==='function'&&acadZone(x,z))&&!(typeof polZone==='function'&&polZone(x,z)))return true;if(typeof polBlk==='function'&&polBlk(x,z,y))return true;if(Math.abs(x)>100&&typeof brkBlk==='function'&&brkBlk(x,z,y))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk())return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>3.2)return true;
  for(const b of game.obs)if(y+.45<b[4]&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;return false}
 function floorAt(x,z,y){let f=groundY(x,z);if(onWall(x,z)&&y>=WALLH-.6)f=Math.max(f,WALLH);
  for(const b of game.obs)if(b[4]<=y+.6&&b[4]>f&&x>b[0]+.3&&x<b[1]-.3&&z>b[2]+.3&&z<b[3]-.3)f=b[4];if(typeof voxFloor==='function')f=Math.max(f,voxFloor(x,z,y));if(typeof PHQ!=='undefined'&&x>190&&x<223&&z>-73&&z<-19)f=Math.max(f,polFloor(x,z,y));if(Math.abs(x)>100&&z<-170&&typeof brkFloor==='function')f=Math.max(f,brkFloor(x,z,y));return f}
@@ -2929,8 +2929,10 @@ const CAMPS=[{k:'rec',n:'معسكر المستجدين',cx:-52,cz:-213,sx:-1,ep:
  box(8,.08,140,PV,0,.07,-250).castShadow=false;box(200,.08,8,PV,0,.07,-250).castShadow=false;
  // السور الخارجي والأبراج
  const SD=M(0xe2cfa4,{roughness:.75}),SD2=M(0xc9ad78,{roughness:.7}),OC=M(0xc9923e,{roughness:.55}),WT=M(0xf7f5f0,{roughness:.5}),DG=M(0x23303d,{metalness:.5,roughness:.15}),LP=M(0xfff3c8,{emissive:0xffe08a,emissiveIntensity:.9});
- const W=(w,d,x,z)=>{box(w,4.2,d,SD,x,2.1,z);box(w+(w>d?0:.5),.35,d+(d>w?0:.5),SD2,x,4.37,z);box(w+(w>d?0:.1),.5,d+(d>w?0:.1),SD2,x,.25,z);const L=Math.max(w,d),n=Math.floor(L/12);for(let k=0;k<=n;k++){const t=-L/2+k*L/n;const px=w>d?x+t:x,pz=w>d?z:z+t;box(w>d?1:1.8,4.9,w>d?1.8:1,SD2,px,2.45,pz)}};
+ const FEN=[];const W=(w,d,x,z)=>{box(w,6.5,d,SD,x,3.25,z);box(w+(w>d?0:.5),.35,d+(d>w?0:.5),SD2,x,6.67,z);box(w+(w>d?0:.1),.5,d+(d>w?0:.1),SD2,x,.25,z);const L=Math.max(w,d),n=Math.floor(L/12);for(let k=0;k<=n;k++){const t=-L/2+k*L/n;const px=w>d?x+t:x,pz=w>d?z:z+t;box(w>d?1:1.8,7.4,w>d?1.8:1,SD2,px,3.7,pz)}
+  for(let t=-L/2+.6;t<L/2;t+=.9)FEN.push(w>d?[x+t,z]:[x,z+t]);FEN.push([x,z,w>d?L:.1,w>d?.1:L,1])};
  W(200,1.2,0,-320);W(86,1.2,-57,-180);W(86,1.2,57,-180);for(const sx of[-1,1]){W(1.2,40,sx*100,-200);W(1.2,62,sx*100,-259);W(1.2,22,sx*100,-309);W(124,1.2,sx*162,-180);W(124,1.2,sx*162,-320);W(1.2,140,sx*224,-250);box(124,.06,140,M(0xc9b88f),sx*162,.025,-250).castShadow=false}
+ {const bars=FEN.filter(f=>f.length===2),rails=FEN.filter(f=>f.length===5);const UBx=new THREE.BoxGeometry(1,1,1),FM=M(0x22262b,{metalness:.7,roughness:.35});const ib=new THREE.InstancedMesh(UBx,FM,bars.length+rails.length*2+bars.length);const o=new THREE.Object3D();let i=0;bars.forEach(([x,z])=>{o.position.set(x,7.85,z);o.scale.set(.07,2,.07);o.updateMatrix();ib.setMatrixAt(i++,o.matrix);o.position.set(x,8.95,z);o.scale.set(.16,.22,.16);o.updateMatrix();ib.setMatrixAt(i++,o.matrix)});rails.forEach(([x,z,w,d])=>{for(const y of[7.05,8.75]){o.position.set(x,y,z);o.scale.set(w,.08,d);o.updateMatrix();ib.setMatrixAt(i++,o.matrix)}});ib.count=i;scene.add(ib)}
  for(const [x,z] of[[-100,-180],[100,-180],[-100,-320],[100,-320],[-224,-180],[224,-180],[-224,-320],[224,-320]]){box(4,12,4,SD,x,6,z);box(4.6,.4,4.6,SD2,x,12.2,z);box(5,3,5,SD,x,13.9,z);for(const [a,b] of[[0,2.52],[0,-2.52],[2.52,0],[-2.52,0]])box(a?.1:3.4,1.4,a?3.4:.1,DG,x+a,14,z+b);box(5.6,.4,5.6,SD2,x,15.6,z);const dm=new THREE.Mesh(new THREE.SphereGeometry(2,16,8,0,Math.PI*2,0,Math.PI/2),M(0x1f3a6e,{metalness:.3,roughness:.4}));dm.position.set(x,15.8,z);scene.add(dm)}
  // البوابة الرئيسية
  // البوابة الرئيسية: قوس مدبّب ضخم بين برجين مسنّنين + لوحة كحلية + شعار المدينة
@@ -2973,7 +2975,7 @@ const CAMPS=[{k:'rec',n:'معسكر المستجدين',cx:-52,cz:-213,sx:-1,ep:
  // مبنى «الإطار» الأيمن: قاعة المحاضرات الكبرى
  {const fx=19,fz=-191;box(15,8,8,WT,fx,4,fz);for(let k=-3;k<=3;k++){if(Math.abs(k)<2)continue;box(.8,5,.12,DG,fx+k*2.1,4,fz+4.02)}box(8,13,8.6,SD,fx,6.5,fz+.6);box(5.6,10.6,.3,OC,fx,5.8,fz+4.95);box(.5,13,9,SD2,fx-4,6.5,fz+.6);box(.5,13,9,SD2,fx+4,6.5,fz+.6);box(8.4,.5,9,SD2,fx,13.2,fz+.6);plq('القاعة الكبرى',fx,11.6,fz+5.15,0,5)}
  // أبراج الإنارة (كشافات الملاعب)
- for(const [mx,mz] of[[-26,-250],[26,-250],[-60,-250],[60,-250],[-94,-250],[94,-250],[-40,-176],[40,-176]]){const pl=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,20,8),M(0x9aa0a6,{metalness:.7}));pl.position.set(mx,10,mz);scene.add(pl);box(3.2,1.8,.4,M(0x3a3f45),mx,20.4,mz);box(2.9,1.5,.1,LP,mx,20.4,mz+.25)}
+ for(const [mx,mz] of[[-26,-255.6],[26,-255.6],[-60,-255.6],[60,-255.6],[-94,-255.6],[94,-255.6],[-40,-176],[40,-176]]){const pl=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,20,8),M(0x9aa0a6,{metalness:.7}));pl.position.set(mx,10,mz);scene.add(pl);box(3.2,1.8,.4,M(0x3a3f45),mx,20.4,mz);box(2.9,1.5,.1,LP,mx,20.4,mz+.25)}
 
  // بناء مرفق قابل للدخول (باب مفتوح)
  const room=(cx,cz,w,d,h,face,name,col,fill)=>{const fz=cz+face*d/2;box(w,h,.4,col,cx,h/2,cz-face*d/2);box(.4,h,d,col,cx-w/2,h/2,cz);box(.4,h,d,col,cx+w/2,h/2,cz);
@@ -3064,7 +3066,7 @@ function acadDrillTick(){if(!AC.inst||!game.on)return;const P=game.p;const vis=M
   if(po.rf){const r=po.rf;_e.set(r[3]-Math.PI/2,r[4],r[5]);_q.setFromEuler(_e);_RF.compose(_v.set(r[0],r[1],r[2]),_q,_s.set(1.3,1.3,1.3));_RF.premultiply(B);M16P.forEach(([t,d,p,rr],k)=>{_e.set(rr[0],rr[1],rr[2]);_q.setFromEuler(_e);_m.compose(_v.set(p[0],p[1],p[2]),_q,_s.set(1,1,1));_m.premultiply(_RF);I.rp[k].setMatrixAt(i,_m)})}else{_m.makeScale(.001,.001,.001);_m.setPosition(0,-50,0);I.rp.forEach(m=>m.setMatrixAt(i,_m))}}
  Object.values(I).forEach(m=>{if(Array.isArray(m))m.forEach(x=>x.instanceMatrix.needsUpdate=true);else m.instanceMatrix.needsUpdate=true});
  // تصريح الدخول + الهرولة
- if(acadIn(P.x,P.z)&&!acadOk()&&P.y<6){game.p.set(0,0,-172);game.vx=game.vz=0;toast('⛔ الدخول للأكاديمية بتصريح من قائد الأكاديمية… اطلبه من حارس البوابة',3000)}
+ if(acadIn(P.x,P.z)&&!acadOk()){if(game.fly)setFly(false,true);game.p.set(0,0,-172);game.vx=game.vz=0;toast('⛔ الدخول للأكاديمية بتصريح من قائد الأكاديمية… اطلبه من حارس البوابة',3000)}
  if(acadIn(P.x,P.z)&&now-AC.warned>120){AC.warned=now;toast('🏃 الحركة داخل الأكاديمية بالهرولة فقط… يمنع المشي',2600)}
  if(AC.bar){const open=acadOk()&&Math.hypot(P.x,P.z+180)<10;AC.bar.rotation.z+=((open?1.4:0)-AC.bar.rotation.z)*.1}}
 // ---- التصاريح
@@ -3122,6 +3124,22 @@ function brkTick(){if(!game.on)return;const P=game.p;let v=-1;BRK.D.forEach((D,i
   {const el=document.createElement('div');el.className='lb';el.innerHTML='<b></b><i></i>';el.firstChild.textContent='🏢 '+D.n;el.lastChild.textContent='١٢ ثكنة · ٥ طوابق · ١٠ غرف بالطابق · سريرين بكل غرفة';$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(D.gx0+53,TOP+6,D.gz0+23)})}
   BRK.D.push({...D,inG,exG})}
 }
+// ===== شوارع الأكاديمية وأشجارها =====
+{const UB=new THREE.BoxGeometry(1,1,1),TG=new THREE.CylinderGeometry(.16,.22,1,7),CG=new THREE.SphereGeometry(1,10,8);const RD=[],DS=[],TR=[];
+ const road=(x,z,w,d)=>RD.push([w,.1,d,x,.11,z]);const dashX=(x0,x1,z)=>{for(let x=x0;x<x1;x+=6)DS.push([3,.02,.18,x+1.5,.17,z])};const dashZ=(z0,z1,x)=>{for(let z=z0;z<z1;z+=6)DS.push([.18,.02,3,x,.17,z+1.5])};
+ const tree=(x,z,s=1)=>TR.push([x,z,s]);
+ // الشارع الوسطي + الشارع العرضي
+ road(0,-250,7,140);dashZ(-320,-180,0);for(let z=-186;z>-318;z-=10){if(Math.abs(z+250)<7)continue;tree(-5.4,z,.8);tree(5.4,z,.8)}
+ road(0,-250,446,7);dashX(-223,223,-250);for(let x=-220;x<=220;x+=12){if(Math.abs(x)<8)continue;tree(x,-245.3,.75);tree(x,-254.7,.75)}
+ // شوارع مجمعات الثكنات
+ for(const D of BRK.D){const {gx0,gz0}=D;for(const rz of[14,32])road(gx0+53,gz0+rz,112,5);for(const cx of[-3,25,53,81,109])road(gx0+cx,gz0+23,4,58);
+  for(const rz of[14,32])for(let x=gx0+2;x<gx0+105;x+=6){const c=Math.floor((x-gx0+3)/28),dx=x-(gx0+c*28+11);for(const sz of[-1,1]){const row=sz<0?(rz===14?0:1):(rz===14?1:2);if(sz>0&&Math.abs(dx+9.75)<2.2)continue;tree(x,gz0+rz+sz*3.1,.45)}}
+  for(const cx of[-3,109])for(let z=gz0;z<gz0+48;z+=8)tree(gx0+cx+(cx<0?-3:3),z,.7)}
+ const mkI=(L,geo,mat,f)=>{const m=new THREE.InstancedMesh(geo,mat,L.length);const o=new THREE.Object3D();L.forEach((q,i)=>{f(o,q);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.receiveShadow=true;scene.add(m);return m};
+ mkI(RD,UB,mat.street,(o,q)=>{o.position.set(q[3],q[4],q[5]);o.scale.set(q[0],q[1],q[2])});mkI(DS,UB,M(0xf4f4f0),(o,q)=>{o.position.set(q[3],q[4],q[5]);o.scale.set(q[0],q[1],q[2])});
+ mkI(TR,TG,M(0x6b4a2e),(o,q)=>{o.position.set(q[0],1.4*q[2]+.1,q[1]);o.scale.set(q[2],2.8*q[2],q[2])}).castShadow=true;
+ mkI(TR,CG,M(0x3f7a34,{roughness:.9}),(o,q)=>{o.position.set(q[0],3.6*q[2]+.1,q[1]);o.scale.set(1.9*q[2],1.6*q[2],1.9*q[2])}).castShadow=true}
+
 // ===== مروحية الشرطة 🚁: أي متسلل فوق الأكاديمية بدون تصريح =====
 const HELI={g:null,on:false,st:0,t0:0,shots:0,last:0,rot:null,trot:null,warn:0,cool:0};
 function heliBuild(){const g=new THREE.Group();const nv=M(0x1d2c4f,{roughness:.5,metalness:.3}),wh=M(0xf2f2f0),gl=M(0x9fd8f0,{roughness:.1,metalness:.3}),bk=M(0x151515),rd=M(0xd61f1f,{emissive:0x800a0a,emissiveIntensity:.8}),bl=M(0x1f5bd6,{emissive:0x0a2a80,emissiveIntensity:.8});
