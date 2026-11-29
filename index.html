@@ -1739,7 +1739,7 @@ function milRank(t){t=t||'';
  if(/مساعد/.test(t))return{n:'مساعد',crown:1,st:1,ber:0x6e1020};
  if(/وزير الدفاع/.test(t))return{n:'وزير الدفاع',crown:1,sw:1,st:2,ber:0x151515};
  if(/الجنرال/.test(t))return{n:'جنرال',crown:1,sw:1,st:1,ber:0x151515};
- if(/قائد الحُماة|قائد جيش/.test(t))return{n:'قائد',crown:1,st:2,ber:0x1d1d22};
+ if(/قائد الحُماة|قائد حُماة|قائد جيش/.test(t))return{n:'قائد',crown:1,st:2,ber:0x1d1d22};
  if(/قائد/.test(t))return{n:'قائد',st:3,ber:0x6e1020};
  if(/قنّاص|نقيب/.test(t))return{n:'نقيب',st:2,ber:0x2a3d22};
  if(/رقيب/.test(t))return{n:'رقيب',ch:3,ber:0x6e1020};
