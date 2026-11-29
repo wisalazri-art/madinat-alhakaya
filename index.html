@@ -1787,7 +1787,7 @@ function houseDoor(i){const h=houses[i];const p=h.grp.position,pr=h.body.geometr
 function groundY(x,z){const d=Math.hypot(x-84,z+18);if(d<5.6)return 4.6;if(d<7.6)return 2.4+(7.6-d)/2*2.2;if(d<16)return 2.4;if(d<19)return 2.4*(19-d)/3;return 0}
 const WALLH=7;
 function onWall(x,z){const r=Math.hypot(x,z);return r>55.4&&r<60&&!(Math.abs(x)<3.4&&z>0)}
-function blocked(x,z,y=0){const r=Math.hypot(x,z);if(r>175&&!(typeof acadZone==='function'&&acadZone(x,z)))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk())return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>3.2)return true;
+function blocked(x,z,y=0){const r=Math.hypot(x,z);if(r>175&&!(typeof acadZone==='function'&&acadZone(x,z)))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk()&&y<6)return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>3.2)return true;
  for(const b of game.obs)if(y+.45<b[4]&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;return false}
 function floorAt(x,z,y){let f=groundY(x,z);if(onWall(x,z)&&y>=WALLH-.6)f=Math.max(f,WALLH);
  for(const b of game.obs)if(b[4]<=y+.6&&b[4]>f&&x>b[0]+.3&&x<b[1]-.3&&z>b[2]+.3&&z<b[3]-.3)f=b[4];if(typeof voxFloor==='function')f=Math.max(f,voxFloor(x,z,y));return f}
@@ -2889,7 +2889,7 @@ function acadDrillTick(){if(!AC.inst||!game.on)return;const P=game.p;const vis=M
   if(po.rf){const r=po.rf;_e.set(r[3]-Math.PI/2,r[4],r[5]);_q.setFromEuler(_e);_RF.compose(_v.set(r[0],r[1],r[2]),_q,_s.set(1.3,1.3,1.3));_RF.premultiply(B);M16P.forEach(([t,d,p,rr],k)=>{_e.set(rr[0],rr[1],rr[2]);_q.setFromEuler(_e);_m.compose(_v.set(p[0],p[1],p[2]),_q,_s.set(1,1,1));_m.premultiply(_RF);I.rp[k].setMatrixAt(i,_m)})}else{_m.makeScale(.001,.001,.001);_m.setPosition(0,-50,0);I.rp.forEach(m=>m.setMatrixAt(i,_m))}}
  Object.values(I).forEach(m=>{if(Array.isArray(m))m.forEach(x=>x.instanceMatrix.needsUpdate=true);else m.instanceMatrix.needsUpdate=true});
  // تصريح الدخول + الهرولة
- if(acadIn(P.x,P.z)&&!acadOk()){game.p.set(0,0,-172);game.vx=game.vz=0;toast('⛔ الدخول للأكاديمية بتصريح من قائد الأكاديمية… اطلبه من حارس البوابة',3000)}
+ if(acadIn(P.x,P.z)&&!acadOk()&&P.y<6){game.p.set(0,0,-172);game.vx=game.vz=0;toast('⛔ الدخول للأكاديمية بتصريح من قائد الأكاديمية… اطلبه من حارس البوابة',3000)}
  if(acadIn(P.x,P.z)&&now-AC.warned>120){AC.warned=now;toast('🏃 الحركة داخل الأكاديمية بالهرولة فقط… يمنع المشي',2600)}
  if(AC.bar){const open=acadOk()&&Math.hypot(P.x,P.z+180)<10;AC.bar.rotation.z+=((open?1.4:0)-AC.bar.rotation.z)*.1}}
 // ---- التصاريح
@@ -2906,6 +2906,38 @@ function acadPermits(){const B=popOpen('🎓 تصاريح أكاديمية ال�
  B.appendChild(popBtn('🎫 اعطِ تصريح',()=>{const u=inp.value.trim().replace(/^@/,'').toLowerCase();if(!/^[a-z0-9_.]{2,30}$/.test(u))return;NET.c.publish(NET.T+'acad/permit/'+u,JSON.stringify({ok:1,by:game.user.u,d:game.user.disp,ts:Date.now()}),{retain:true,qos:1});AC.permit[u]=true;toast('🎫 انعطى التصريح',1500)}));B.appendChild(popClose2())}
 NPCS.push({id:'acadgate',name:'ضابط بوابة الأكاديمية 🎓',pos:[3.2,0,-174.5],act:['🎫 تصريح الدخول',()=>acadGate()],lines:n=>[`قف! 🫡 هنا أكاديمية الشرطة يا ${n}`,'الدخول بتصريح من قائد الأكاديمية… والحركة بالداخل بالهرولة','داخل الأكاديمية ٤ معسكرات: الضباط، الرتب الأخرى، المستجدين، والشرطة النسائية']});
 {const ch=npcSpawn('acadgate',0x1d2c4f,[3.2,0,-160]);if(ch){dressMil(ch,'نقيب',{police:1,shades:1});setWeapon(ch,'m16',false);ch.g.scale.setScalar(1.15)}}
+// ===== مروحية الشرطة 🚁: أي متسلل فوق الأكاديمية بدون تصريح =====
+const HELI={g:null,on:false,st:0,t0:0,shots:0,last:0,rot:null,trot:null,warn:0,cool:0};
+function heliBuild(){const g=new THREE.Group();const nv=M(0x1d2c4f,{roughness:.5,metalness:.3}),wh=M(0xf2f2f0),gl=M(0x9fd8f0,{roughness:.1,metalness:.3}),bk=M(0x151515),rd=M(0xd61f1f,{emissive:0x800a0a,emissiveIntensity:.8}),bl=M(0x1f5bd6,{emissive:0x0a2a80,emissiveIntensity:.8});
+ const a=(geo,m,x,y,z,par=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;par.add(o);return o};
+ a(new THREE.SphereGeometry(1.6,18,14),nv,0,0,0).scale.set(1,.85,1.6);a(new THREE.SphereGeometry(1.25,16,12,0,Math.PI*2,0,Math.PI*.45),gl,0,.15,1.15).scale.set(1,.9,1.1);
+ a(new THREE.BoxGeometry(3.25,.35,4.6),wh,0,-.35,0).scale.set(1,1,1);const tb=a(new THREE.CylinderGeometry(.28,.18,4.4,10),nv,0,.25,-3.6);tb.rotation.x=Math.PI/2;a(new THREE.BoxGeometry(.12,1.2,.8),nv,0,.8,-5.6);
+ const tr=new THREE.Group();tr.position.set(.18,.8,-5.7);g.add(tr);a(new THREE.BoxGeometry(.04,1.5,.12),bk,0,0,0,tr);HELI.trot=tr;
+ const mr=new THREE.Group();mr.position.set(0,1.55,0);g.add(mr);a(new THREE.CylinderGeometry(.12,.12,.5,8),bk,0,-.2,0,mr);[0,Math.PI/2].forEach(r=>{a(new THREE.BoxGeometry(9,.05,.28),bk,0,0,0,mr).rotation.y=r});HELI.rot=mr;
+ [-1,1].forEach(d=>{a(new THREE.BoxGeometry(.1,.1,3.6),bk,d*1.1,-1.6,0);a(new THREE.BoxGeometry(.08,.6,.08),bk,d*1.1,-1.3,.8);a(new THREE.BoxGeometry(.08,.6,.08),bk,d*1.1,-1.3,-.8)});
+ a(new THREE.BoxGeometry(.35,.15,.25),rd,-.4,1.3,.4);a(new THREE.BoxGeometry(.35,.15,.25),bl,.4,1.3,.4);
+ const sp=new THREE.SpotLight(0xffffff,2,60,.35,.5,1);sp.position.set(0,-1,1.8);sp.target.position.set(0,-20,12);g.add(sp);g.add(sp.target);
+ // الشرطي القنّاص عند الباب المفتوح
+ const c=makeChar(0x1d2c4f);dressMil(c,'شرطي',{police:1,shades:1});setWeapon(c,'m16',false);c.g.visible=true;c.g.position.set(1.35,-1.35,.2);c.g.rotation.y=Math.PI/2;c.g.scale.setScalar(.85);scene.remove(c.g);g.add(c.g);c.arms[1].rotation.x=-1.5;HELI.cop=c;
+ {const cv=document.createElement('canvas');cv.width=256;cv.height=64;const x=cv.getContext('2d');x.fillStyle='#fff';x.font='bold 44px Amiri,serif';x.textAlign='center';x.fillText('شرطة',128,48);const tx=new THREE.CanvasTexture(cv);[-1,1].forEach(d=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.4),new THREE.MeshBasicMaterial({map:tx,transparent:true}));p.position.set(d*1.62,-.05,-.2);p.rotation.y=d*Math.PI/2;g.add(p)})}
+ g.visible=false;scene.add(g);HELI.g=g}
+function heliSound(){try{AC_AU=AC_AU||new (window.AudioContext||window.webkitAudioContext)();const a=AC_AU,t=a.currentTime;for(let k=0;k<10;k++){const o=a.createOscillator(),gg=a.createGain();o.type='sawtooth';o.frequency.value=38;gg.gain.setValueAtTime(0,t+k*.11);gg.gain.linearRampToValueAtTime(.18,t+k*.11+.02);gg.gain.exponentialRampToValueAtTime(.001,t+k*.11+.1);o.connect(gg).connect(a.destination);o.start(t+k*.11);o.stop(t+k*.11+.11)}}catch(e){}}
+function heliTick(dt){if(!game.on||!game.user)return;const P=game.p;const now=performance.now();
+ const over=acadIn(P.x,P.z)&&P.y>=6&&!acadOk();const near=!acadOk()&&P.y>=6&&P.x>AC.x0-12&&P.x<AC.x1+12&&P.z>AC.z0-12&&P.z<AC.z1+12;
+ if(near&&!over&&now-HELI.warn>8000&&!HELI.on){HELI.warn=now;toast('🚁 تحذير! مجال جوي محظور فوق أكاديمية الشرطة… ارجع فورًا',3000)}
+ if(over&&!HELI.on&&now>HELI.cool){if(!HELI.g)heliBuild();HELI.on=true;HELI.st=1;HELI.t0=now;HELI.shots=0;HELI.g.position.set(-20,14,-190);HELI.g.visible=true;toast('🚨 اختراق للأكاديمية! مروحية الشرطة في الطريق…',3000);heliSound()}
+ if(!HELI.on)return;const g=HELI.g;HELI.rot.rotation.y+=dt*28;HELI.trot.rotation.x+=dt*40;if(Math.floor(now/900)!==Math.floor((now-dt*1000)/900))heliSound();
+ if(HELI.st===1){// تلاحق المتسلل
+  const tx=P.x+6,ty=P.y+4,tz=P.z+6;const d=Math.hypot(tx-g.position.x,ty-g.position.y,tz-g.position.z);const sp=Math.min(d,dt*38);if(d>.1){g.position.x+=(tx-g.position.x)/d*sp;g.position.y+=(ty-g.position.y)/d*sp;g.position.z+=(tz-g.position.z)/d*sp}
+  g.rotation.y=Math.atan2(P.x-g.position.x,P.z-g.position.z)-Math.PI/2;g.rotation.z=Math.min(.25,d*.01);
+  if(!acadIn(P.x,P.z)||P.y<6){if(now-HELI.t0>4000&&!acadIn(P.x,P.z)){HELI.st=3;HELI.t0=now;toast('🚁 المروحية رجعت… لا تقرّب من الأكاديمية بدون تصريح',2400)}}
+  if(d<9&&now-HELI.last>450){HELI.last=now;HELI.shots++;try{shotSound()}catch(e){}
+   const a=new THREE.Vector3();HELI.cop.g.getWorldPosition(a);a.y+=1.6;const b=new THREE.Vector3(P.x+(Math.random()-.5)*.6,P.y+1.4,P.z+(Math.random()-.5)*.6);const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:0xffe08a}));scene.add(ln);setTimeout(()=>scene.remove(ln),70);
+   const f=$('gHurt');if(f){f.style.opacity=.6;setTimeout(()=>f.style.opacity=0,200)}game.hp=Math.max(0,game.hp-34);game.lastHit=Date.now();hpUI();
+   if(game.hp<=0){HELI.st=2;HELI.t0=now;if(game.fly)setFly(false,true);toast('💀 قنّاص مروحية الشرطة أسقطك! اختراق الأكاديمية ممنوع',3600);
+    NET.ok&&NET.c.publish(NET.T+'chat',JSON.stringify({id:NET.id,u:game.user.u,sys:1,txt:'🚁 مروحية الشرطة أسقطت '+game.user.disp+' بعد ما حاول يخترق أكاديمية الشرطة من الجو'}));
+    setTimeout(()=>{game.hp=100;game.p.set(0,0,-165);game.vx=game.vz=game.vy=0;game.camP=null;hpUI();if(NET.ok)pubPos()},2600)}}}
+ else if(HELI.st===2||HELI.st===3){g.position.y+=dt*8;g.position.x+=dt*10;if(now-HELI.t0>5000){g.visible=false;HELI.on=false;HELI.cool=now+3000}}}
 const ACAD_Q=[['إذا شفت أحد يعتدي على لاعب، وش تسوي؟',['أبلّغ وأرفع شكوى في دار القضاء','أتجاهله','أعتدي عليه'],0],['وين تنرفع الشكاوى في المدينة؟',['سوق اللاعبين','دار القضاء ⚖️','الإسطبل'],1],['متى يهجم الغزاة على المدينة؟',['كل يوم الصبح','كل جمعة الساعة ٩ مساءً','ما يهجمون أبد'],1],['مين القاضي في مدينة الحكايا؟',['القاضي بلال','الإمبراطور','قدوري'],0],['وش أهم صفة في الشرطي؟',['الأمانة والعدل','السرعة بس','القوة بس'],0]];
 function acadMenu(){const B=popOpen('🎓 أكاديمية تدريب الشرطة');if(HOMEF.pol){B.innerHTML='<p>🎓 إنت متخرّج من الأكاديمية يا حضرة الشرطي 🫡</p>';B.appendChild(popBtn('🔁 أعد الدورة للتمرين',()=>{popClose();acadStart()}));B.appendChild(popClose2());return}
  B.innerHTML='<p style="font-size:15px">الدورة ٣ مراحل:<br>١) 🏃 لياقة: مرّ على الأقماع البرتقالية بالترتيب (٦٠ ثانية)<br>٢) 🎯 رماية: اضغط ⚔️ قدّام كل هدف من الأهداف الثلاثة<br>٣) 📜 اختبار قانون: ٣ أسئلة<br>والجائزة: زي الشرطة الكحلي + لقب «شرطي متخرّج» + ٥٠ دينار</p>';B.appendChild(popBtn('🫡 ابدأ الدورة',()=>{popClose();acadStart()}));B.appendChild(popClose2())}
@@ -3068,7 +3100,7 @@ function loop(t){
  if(window.__thFlag)window.__thFlag.rotation.y=Math.sin(t/500)*.25;
  if(window.__cav)window.__cav.arm.rotation.z=Math.sin(t/700)*.25;if(window.__defFlag)window.__defFlag.rotation.y=Math.sin(t/600)*.2;if(window.__qusay)window.__qusay.arm.rotation.x=-.9+Math.sin(t/900)*.25;
  if(window.__saw)window.__saw.m.position.x=window.__saw.x+Math.sin(t/180)*.18;
- caravanTick(t);{const sdt=Math.min(.1,(t-(window.__sgT||t))/1000);window.__sgT=t;siegeTick(sdt)}partyTick(t);autoTick();acadTick();acadDrillTick();{const ddt=Math.min(.1,(t-(window.__dfT||t))/1000);window.__dfT=t;defendersTick(ddt)}if(t-(window.__nT||0)>60000){window.__nT=t;autoNight()}if(game.on){jobTick();landTick();gamesTick();dlvTick();if(t-(window.__trT||0)>3000){window.__trT=t;treRefresh()}if(t-(window.__hpT||0)>1000){window.__hpT=t;if(game.hp>0&&game.hp<100&&Date.now()-(game.lastHit||0)>8000){game.hp=Math.min(100,game.hp+2)}hpUI()}if($('gMapUI').style.display==='flex'&&t-(window.__mapT||0)>700){window.__mapT=t;drawMap()}}
+ caravanTick(t);{const sdt=Math.min(.1,(t-(window.__sgT||t))/1000);window.__sgT=t;siegeTick(sdt)}partyTick(t);autoTick();acadTick();acadDrillTick();{const hdt=Math.min(.1,(t-(window.__hlT||t))/1000);window.__hlT=t;heliTick(hdt)}{const ddt=Math.min(.1,(t-(window.__dfT||t))/1000);window.__dfT=t;defendersTick(ddt)}if(t-(window.__nT||0)>60000){window.__nT=t;autoNight()}if(game.on){jobTick();landTick();gamesTick();dlvTick();if(t-(window.__trT||0)>3000){window.__trT=t;treRefresh()}if(t-(window.__hpT||0)>1000){window.__hpT=t;if(game.hp>0&&game.hp<100&&Date.now()-(game.lastHit||0)>8000){game.hp=Math.min(100,game.hp+2)}hpUI()}if($('gMapUI').style.display==='flex'&&t-(window.__mapT||0)>700){window.__mapT=t;drawMap()}}
  if(window.__coin)window.__coin.position.y=1.05+Math.abs(Math.sin(t/260))*.5;
  if(OUT&&game.on&&!PERF.low){try{OUT.render(inside?inScene:scene,camera)}catch(e){OUT=null;renderer.render(inside?inScene:scene,camera)}}else renderer.render(inside?inScene:scene,camera);
  const W=innerWidth,H=innerHeight;
