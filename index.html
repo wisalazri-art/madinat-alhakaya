@@ -94,13 +94,13 @@ const DISTRICTS=[
  {name:'حارة العطّارين',job:'العطّار',color:'#D98E5A',sx:-1,sz:-1},
  {name:'حارة الصنّاع',job:'الصانع',color:'#8FB3C9',sx:-1,sz:1},
  {name:'حارة البساتين',job:'صاحب البستان',color:'#7FAE7A',sx:1,sz:1}];
-const SAMPLE='الوليد\nأيوب\njijou\nمحمد فلوس\nحسين وعباس\nأحمد\nعبدالرحمن\nقصي\nشعيل\nقدوري\nعمار\nالشهم\nإبراهيم\n_10_mustafath_9_9\nخطاب\nنضال\nعبدالعليم\nعلي\nفهد\nhusi_351\nrmhlyllwsh\nمحمد\nصبحي\nhamamm_sha_1\nحسين\ncr7_the_best97\nبلال\nتيم\nعبد القادر\nريان\nدار أحمد\nمحمد العدوي\nكرم\nبكور\nعبدالله\nelbardouia\nمحمد الأزرق\nآدم\nap44lq\nsyd48665\nالحوراء\nk_.sd8\nسلوم\nrufa_.3i';
-const NEW_NAMES=['أحمد','عبدالرحمن','قصي','شعيل','قدوري','عمار','الشهم','إبراهيم','_10_mustafath_9_9','خطاب','نضال','عبدالعليم','علي','فهد','husi_351','rmhlyllwsh','محمد','صبحي','hamamm_sha_1','حسين','cr7_the_best97','بلال','تيم','عبد القادر','ريان','دار أحمد','محمد العدوي','كرم','بكور','عبدالله','elbardouia','محمد الأزرق','آدم','ap44lq','syd48665','الحوراء','k_.sd8','سلوم','rufa_.3i'];
+const SAMPLE='الوليد\nأيوب\njijou\nمحمد فلوس\nحسين وعباس\nأحمد\nعبدالرحمن\nقصي\nشعيل\nقدوري\nعمار\nالشهم\nإبراهيم\n_10_mustafath_9_9\nخطاب\nنضال\nعبدالعليم\nعلي\nفهد\nhusi_351\nrmhlyllwsh\nمحمد\nصبحي\nhamamm_sha_1\nحسين\ncr7_the_best97\nبلال\nتيم\nعبد القادر\nريان\nدار أحمد\nمحمد العدوي\nكرم\nبكور\nعبدالله\nelbardouia\nمحمد الأزرق\nآدم\nap44lq\nsyd48665\nالحوراء\nk_.sd8\nسلوم\nrufa_.3i\nyka_5';
+const NEW_NAMES=['أحمد','عبدالرحمن','قصي','شعيل','قدوري','عمار','الشهم','إبراهيم','_10_mustafath_9_9','خطاب','نضال','عبدالعليم','علي','فهد','husi_351','rmhlyllwsh','محمد','صبحي','hamamm_sha_1','حسين','cr7_the_best97','بلال','تيم','عبد القادر','ريان','دار أحمد','محمد العدوي','كرم','بكور','عبدالله','elbardouia','محمد الأزرق','آدم','ap44lq','syd48665','الحوراء','k_.sd8','سلوم','rufa_.3i','yka_5'];
 const $=id=>document.getElementById(id);
 let names=[];
 try{const s=localStorage.getItem('hakaya-names-v7');names=(s!==null?s:SAMPLE).split('\n')}catch(e){names=SAMPLE.split('\n')}
 names=names.map(s=>s.trim()).filter(Boolean).map(n=>n==='mjhwllhwy.x'?'تيم':n);
-try{if(!localStorage.getItem('hakaya-added-v31')){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)});localStorage.setItem('hakaya-names-v7',names.join('\n'));localStorage.setItem('hakaya-added-v31','1')}}catch(e){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)})}
+try{if(!localStorage.getItem('hakaya-added-v32')){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)});localStorage.setItem('hakaya-names-v7',names.join('\n'));localStorage.setItem('hakaya-added-v32','1')}}catch(e){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)})}
 {const RI=names.indexOf('مطعم قدوري');if(RI!==25){if(RI>=0)names.splice(RI,1);if(names.length>25)names.splice(25,0,'مطعم قدوري')}}
 names=names.slice(0,100);
 // بيوت بمكان محدد (طلبات «جنب فلان»): هيثم مقابل دار أيوب وجيجو عبر الشارع
@@ -1597,8 +1597,8 @@ renderer.domElement.addEventListener('pointerup',e=>{
 
 
 // ================= وضع اللعب: ادخل بشخصيتك =================
-const USERS={'95ql':['الوليد','صاحب المدينة 👑'],'2.al_hawraa':['الحوراء'],'k_.sd8':['خوجلي','نائب العمدة 🎖️','نائب العمدة خوجلي'],'saloom8141':['سلوم'],'rufa_.3i':['rufa_.3i','الذراع الأيمن لصاحب المدينة 🤝','الذراع الأيمن'],'ayoub.ba16':['أيوب','صاحب دكان السلاح ⚔️'],'jijou':['jijou','صاحب دكان السلاح ⚔️'],'almhmdylyhsynmhmd':['أحمد','وزير الاقتصاد 💼','أحمد',[-16.2,0,4.2]],'__0_ma_1_':[null,'حاكم الثغر 🏯','حاكم الثغر',[-92,0,-55]],'anoradoan2323':['محمد العدوي'],'karammustafa035':['كرم','قائد الرماة 🏹','كرم'],'ghosts_no1':[null,'وزير البريد والأخبار 🕊️','وزير البريد',[-83.8,0,40]],'abdallha1a':['عبدالله','شيخ معهد الإيمان 📖','الشيخ عبدالله'],'lnstgram_5679':['بكور'],'elbardouia':['elbardouia','صاحب دكان في السوق 🏪'],'zahara____wra':[null,'طبيبة المدينة 🩺','الطبيبة',[-72.6,0,9.4]],'mr.azrak':['محمد الأزرق'],'adam.salem01':['آدم','ولي العهد 👑','ولي العهد آدم'],'haythem_41_':['هيثم','جار أيوب وجيجو 🏠'],'moh_2008_amed':['محمد فلوس','أمين بيت المال 💰','محمد فلوس'],'bsngse':['حسين وعباس','أمين المكتبة 📚','حسين'],'ako__10f':['حسين وعباس','جندي في حُماة الحكايا ⚔️','عباس'],
- 'abw24085':['أحمد'],'med_abderrahman.314':['عبدالرحمن'],'koussay_bsf':['قصي','الجنرال العسكري لحُماة الحكايا 🎖️','الجنرال قصي'],'57691l':['شعيل'],'abdulqader_bek':['قدوري','صاحب مطعم قدوري البخاري 🍽️'],'nhwdgzh':['عمار'],'hamamm_sha_1':['الشهم','إمام الجامع الكبير 🕌','همام'],
+const USERS={'95ql':['الوليد','صاحب المدينة 👑'],'yka_5':['yka_5','مدير مركز الشرطة 🚓','مدير الشرطة'],'2.al_hawraa':['الحوراء'],'k_.sd8':['خوجلي','نائب العمدة 🎖️','نائب العمدة خوجلي'],'saloom8141':['سلوم'],'rufa_.3i':['rufa_.3i','الذراع الأيمن لصاحب المدينة 🤝','الذراع الأيمن'],'ayoub.ba16':['أيوب','صاحب دكان السلاح ⚔️'],'jijou':['jijou','صاحب دكان السلاح ⚔️'],'almhmdylyhsynmhmd':['أحمد','وزير الاقتصاد 💼','أحمد',[-16.2,0,4.2]],'__0_ma_1_':[null,'حاكم الثغر 🏯','حاكم الثغر',[-92,0,-55]],'anoradoan2323':['محمد العدوي'],'karammustafa035':['كرم','قائد الرماة 🏹','كرم'],'ghosts_no1':[null,'وزير البريد والأخبار 🕊️','وزير البريد',[-83.8,0,40]],'abdallha1a':['عبدالله','شيخ معهد الإيمان 📖','الشيخ عبدالله'],'lnstgram_5679':['بكور'],'elbardouia':['elbardouia','صاحب دكان في السوق 🏪'],'zahara____wra':[null,'طبيبة المدينة 🩺','الطبيبة',[-72.6,0,9.4]],'mr.azrak':['محمد الأزرق'],'adam.salem01':['آدم','ولي العهد 👑','ولي العهد آدم'],'haythem_41_':['هيثم','جار أيوب وجيجو 🏠'],'moh_2008_amed':['محمد فلوس','أمين بيت المال 💰','محمد فلوس'],'bsngse':['حسين وعباس','وزير الثقافة وأمين المكتبة 🎭','وزير الثقافة حسين'],'ako__10f':['حسين وعباس','جندي في حُماة الحكايا ⚔️','عباس'],
+ 'abw24085':['أحمد'],'med_abderrahman.314':['عبدالرحمن'],'koussay_bsf':['قصي','الجنرال العسكري لحُماة الحكايا 🎖️','الجنرال قصي'],'57691l':['شعيل'],'abdulqader_bek':['قدوري','صاحب مطعم قدوري ووزير الثروة الزراعية 🌾','الوزير قدوري'],'nhwdgzh':['عمار'],'hamamm_sha_1':['الشهم','إمام الجامع الكبير 🕌','همام'],
  'a________bh511':['إبراهيم'],'_10_mustafath_9_9':['_10_mustafath_9_9'],'_2465885642':['خطاب','قائد المدفعية 💣'],'ne___el0':['نضال','جندي في حُماة الحكايا ⚔️'],'abdelalim12027':['عبدالعليم','قائد حُماة الحكايا 👑'],
  '5t_r39a__':['علي','وزير الدفاع 🛡️','وزير الدفاع علي'],'ap44lq':['ap44lq','محصّل الضرائب 💰','المحصّل'],'syd48665':['syd48665','مساعد وزير الدفاع 🛡️','مساعد الوزير'],'alligator.92267767':['فهد','جندي في حُماة الحكايا ⚔️'],'husi_351':['husi_351','جندي في حُماة الحكايا ⚔️'],'rmhlyllwsh':['rmhlyllwsh','جندي في حُماة الحكايا ⚔️'],
  'mohamad_al_sbeeh':['محمد','جندي في حُماة الحكايا ⚔️'],'sbhyb.ry':['صبحي','جندي في حُماة الحكايا ⚔️'],'hn_4ll':['حسين'],'cr7_the_best97':['cr7_the_best97','جندي في حُماة الحكايا ⚔️'],'bileljl2008':['بلال','القاضي والمحتسب ⚖️'],
@@ -1729,6 +1729,7 @@ function makeChar(col,o={}){const F=!!o.female;const g=new THREE.Group();const a
 // ===== البريهة والرتب العسكرية على الكتافيات =====
 function milRank(t){t=t||'';
  if(/المشير/.test(t))return{n:'مشير',crown:1,sw:1,st:3,ber:0x101010};
+ if(/مدير مركز الشرطة|مدير الشرطة/.test(t))return{n:'مدير الشرطة',crown:1,st:2,ber:0x16223f};
  if(/مساعد/.test(t))return{n:'مساعد',crown:1,st:1,ber:0x6e1020};
  if(/وزير الدفاع/.test(t))return{n:'وزير الدفاع',crown:1,sw:1,st:2,ber:0x151515};
  if(/الجنرال/.test(t))return{n:'جنرال',crown:1,sw:1,st:1,ber:0x151515};
@@ -1738,7 +1739,7 @@ function milRank(t){t=t||'';
  if(/رقيب/.test(t))return{n:'رقيب',ch:3,ber:0x6e1020};
  if(/عريف/.test(t))return{n:'عريف',ch:2,ber:0x6e1020};
  return{n:'جندي',ch:1,ber:0x6e1020}}
-function dressMil(ch,title,o){o=o||{};if(!ch||!ch.body)return;const key=title?title+'|'+(o.police?1:0)+(o.shades?1:0):'';if(ch.milT===key)return;ch.milT=key;ch.milO=o;if(ch.milG){ch.body.remove(ch.milG);ch.milG=null}
+function dressMil(ch,title,o){o=Object.assign({},o||{});if(title&&/شرط/.test(title))o.police=1;if(!ch||!ch.body)return;const key=title?title+'|'+(o.police?1:0)+(o.shades?1:0):'';if(ch.milT===key)return;ch.milT=key;ch.milO=o;if(ch.milG){ch.body.remove(ch.milG);ch.milG=null}
  const on=!!title;(ch.hw||[]).forEach(m=>m.visible=!on);(ch.fh||[]).forEach(m=>m.visible=!on);
  if(ch.robe){if(ch.robe0===undefined)ch.robe0=ch.robe.color.getHex();ch.robe.color.setHex(on&&!ch.F?(o.police?0x1d2c4f:0x5b6440):ch.robe0)}if(ch.bisht&&!ch.F)ch.bisht.visible=!on;
  if(!on)return;const R=milRank(title);const G=new THREE.Group();ch.body.add(G);ch.milG=G;
@@ -1923,11 +1924,11 @@ function homeSave(){HOMEF.ts=Date.now();try{localStorage.setItem(homeKey(),JSON.
 const CLOUD={sub:null,t:null,got:false,base:0,ready:false};
 // رواتب موظفي المدينة: تنصرف من بيت المال كل أسبوعين (أول دفعة ٢٧ نوفمبر ٢٠٢٦)
 const PAY_EPOCH=Date.UTC(2026,10,27),PAY_SPAN=14*864e5;
-const SALARY={'95ql':500,'k_.sd8':250,'rufa_.3i':250,'adam.salem01':400,'abdelalim12027':350,'koussay_bsf':320,'almhmdylyhsynmhmd':300,'ghosts_no1':300,'ilyaaaa_33':300,'moh_2008_amed':280,'__0_ma_1_':280,
- 'mjhwllhwy.x':250,'karammustafa035':250,'_2465885642':250,'bileljl2008':320,'hamamm_sha_1':220,'zahara____wra':220,'abdallha1a':200,'bsngse':180,'abdouu_tr_03':180,
+const SALARY={'95ql':500,'yka_5':250,'k_.sd8':250,'rufa_.3i':250,'adam.salem01':400,'abdelalim12027':350,'koussay_bsf':320,'almhmdylyhsynmhmd':300,'ghosts_no1':300,'ilyaaaa_33':300,'moh_2008_amed':280,'__0_ma_1_':280,
+ 'mjhwllhwy.x':250,'karammustafa035':250,'_2465885642':250,'bileljl2008':320,'hamamm_sha_1':220,'zahara____wra':220,'abdallha1a':200,'bsngse':300,'abdouu_tr_03':180,
  'ako__10f':120,'ne___el0':120,'5t_r39a__':300,'ap44lq':220,'syd48665':200,'alligator.92267767':120,'husi_351':120,'rmhlyllwsh':120,'mohamad_al_sbeeh':120,'sbhyb.ry':120,'cr7_the_best97':120,
  'ahmed_o15_1':350,'ryn__zvr':300,
- 'abdulqader_bek':100,'ayoub.ba16':100,'jijou':100,'yasser__ben4':100,'ahmad6642691':100,'elbardouia':100};
+ 'abdulqader_bek':300,'ayoub.ba16':100,'jijou':100,'yasser__ben4':100,'ahmad6642691':100,'elbardouia':100};
 function paySalary(){if(!game.user||!CLOUD.ready)return;const amt=SALARY[game.user.u];if(!amt)return;const per=Math.floor((Date.now()-PAY_EPOCH)/PAY_SPAN);if(per<0)return;
  const last=Number.isInteger(HOMEF.payP)?HOMEF.payP:-1;if(last>=per)return;HOMEF.payP=per;HOMEF.coins+=amt;homeSave();coinsUI();
  const nx=new Date(PAY_EPOCH+(per+1)*PAY_SPAN);setTimeout(()=>toast('💼 راتبك وصل: +'+AR(amt)+' دينار من بيت المال · الراتب الجاي '+AR(nx.getUTCDate())+'/'+AR(nx.getUTCMonth()+1),4200),2600);
@@ -2066,7 +2067,7 @@ function knockout(byId,byName){game.hp=0;hpUI();toast('💫 انهزمت قدّ�
  const ar=inArena(game.p.x,game.p.z);setTimeout(()=>{game.hp=100;let p;if(ar)p=[ARENA.x,0,ARENA.z-ARENA.r-2];else{const h=myHouse();const i=h?names.indexOf(h):-1;const d=i>=0?houseDoor(i):null;p=d?[d.x,0,d.z]:[0,0,66]}
   game.p.set(p[0],0,p[2]);game.vx=game.vz=game.vy=0;game.camP=null;hpUI();toast('❤️ رجعت بكامل صحتك',1600);if(NET.ok)pubPos()},2600)}
 // ===== حُماة الحكايا: اللي يعتدي على جندي يسقط =====
-const isMil=u=>{const i=USERS[u];return !!(i&&i[1]&&/جندي|قائد|قنّاص|مدفعية|فرسان|رماة|حُماة|الدفاع/.test(i[1]))};
+const isMil=u=>{const i=USERS[u];return !!(i&&i[1]&&/جندي|قائد|قنّاص|مدفعية|فرسان|رماة|حُماة|الدفاع|الشرطة|شرطي/.test(i[1]))};
 const MIL_NPC=['sgen','defaide','defense','qusay','commander','sniper','gunner','cavalry','archers','general'];
 const SK={on:false,t0:0,sq:[],name:''};
 function soldierStrike(victim){if(SK.on)return;SK.on=true;SK.t0=performance.now();SK.name=victim;if(game.fly)setFly(false,true);COP.on=false;if(COP.g)COP.g.g.visible=false;
@@ -2661,7 +2662,7 @@ function courtNew(){const B=popOpen('📜 شكوى جديدة');const me=game.us
   if(o.guards)[-1,1].forEach(d=>{const gd=makeChar(0x5b6440);dressMil(gd,'جندي',{police:o.guards==='police',shades:1});setWeapon(gd,'spear',false);gd.g.visible=true;gd.g.scale.setScalar(1.12);gd.g.position.set(fx+dir*2.4,0,z+d*2.1);gd.g.rotation.y=ry;scene.add(gd.g)});
   GOV.push({n:o.n,e:o.e,p:[x+dir*9,0,z]})}
  const W=118,E=154;
- govB({id:'police',n:'مركز شرطة الحكايا',e:'🚓',sub:'الأمن والأمان لأهل المدينة',x:W,z:-32,dir:1,ac:0x1d2c4f,wall:0xf3f1ec,flag:0x1d2c4f,who:'مدير مركز الشرطة',police:1,rank:'قائد',guards:'police',
+ govB({id:'police',n:'مركز شرطة الحكايا',e:'🚓',sub:'الأمن والأمان لأهل المدينة',x:W,z:-32,dir:1,ac:0x1d2c4f,wall:0xf3f1ec,flag:0x1d2c4f,who:'مدير مركز الشرطة',user:'yka_5',police:1,rank:'مدير مركز الشرطة',guards:'police',
   extra:({x,z,dir,h,fx})=>{const bl=M(0x1f5bd6,{emissive:0x0a2a80,emissiveIntensity:.6}),rd=M(0xd61f1f,{emissive:0x800a0a,emissiveIntensity:.6});box(.6,.35,1.4,bl,x,.5+h+.95,z-.8);box(.6,.35,1.4,rd,x,.5+h+.95,z+.8);box(.14,.45,12.2,M(0x1d2c4f),fx+dir*.03,1.2,z);box(.16,.2,12.2,M(0xf2f2f0),fx+dir*.05,1.55,z)}});
  govB({id:'hospital',n:'مستشفى الحكايا',e:'🏥',sub:'علاج ورعاية لكل أهل المدينة',x:W,z:-17,dir:1,ac:0xc0282d,wall:0xfbfbf8,flag:0xc0282d,h:9,who:'مديرة المستشفى',user:'zahara____wra',c:0xf6f2ea,
   lines:n=>[`أهلًا يا ${n} 🩺 أنا الطبيبة زهرة`,'المستشفى مفتوح ليل ونهار… وأي لاعب يتعوّر يجيني ❤️‍🩹','وفي قرطبة كان الزهراوي أبو الجراحة، وكتابه «التصريف» درسوه في أوروبا قرون 📖'],
@@ -2681,9 +2682,9 @@ function courtNew(){const B=popOpen('📜 شكوى جديدة');const me=game.us
  govB({id:'m_housing',n:'وزارة الإسكان',e:'🏘️',sub:'الأراضي والبيوت وحي البردوعي',x:E,z:-17,dir:-1,ac:0x8a5a2b,flag:0x8a5a2b,roof:'dome',dome:0xb5603a,who:'وزير الإسكان'});
  govB({id:'m_media',n:'وزارة الإعلام',e:'📺',sub:'أخبار المدينة وحكاياتها على 8istory',x:E,z:-2,dir:-1,ac:0x6a2a6a,flag:0x6a2a6a,roof:'flat',who:'وزير الإعلام',
   extra:({x,z,h})=>{box(.2,6,.2,G.lamp,x,.5+h+3,z);const d=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,8,0,Math.PI*2,0,Math.PI/2.4),G.white);d.position.set(x+1.5,.5+h+1.3,z+2);d.rotation.z=1.1;scene.add(d)}});
- govB({id:'m_agri',n:'وزارة الثروة الزراعية',e:'🌾',sub:'المزارع والنخيل والماء',x:E,z:13,dir:-1,ac:0x3a7a2a,flag:0x3a7a2a,roof:'dome',dome:0x4a8a3a,who:'وزير الثروة الزراعية',
+ govB({id:'m_agri',n:'وزارة الثروة الزراعية',e:'🌾',sub:'المزارع والنخيل والماء',x:E,z:13,dir:-1,ac:0x3a7a2a,flag:0x3a7a2a,roof:'dome',dome:0x4a8a3a,who:'وزير الثروة الزراعية',user:'abdulqader_bek',
   extra:({x,z,dir})=>{for(let k=-1;k<=1;k++){box(1.8,.4,1.8,M(0x6b4a2e),x+dir*9,.2,z+k*3.6);const pl=new THREE.Mesh(new THREE.ConeGeometry(.7,1.4,7),M(0x4f8f3a));pl.position.set(x+dir*9,1.1,z+k*3.6);scene.add(pl)}}});
- govB({id:'m_culture',n:'وزارة الثقافة',e:'🎭',sub:'تراث الأندلس وفنونها وحكاياتها',x:E,z:28,dir:-1,ac:0x8e1b1b,flag:0x8e1b1b,roof:'dome',dome:0x1f5a8a,who:'وزير الثقافة'});
+ govB({id:'m_culture',n:'وزارة الثقافة',e:'🎭',sub:'تراث الأندلس وفنونها وحكاياتها',x:E,z:28,dir:-1,ac:0x8e1b1b,flag:0x8e1b1b,roof:'dome',dome:0x1f5a8a,who:'وزير الثقافة',user:'bsngse'});
  govB({id:'m_economy',n:'وزارة الاقتصاد',e:'💼',sub:'التجارة والأسواق والقوافل',x:E,z:43,dir:-1,ac:0x2f6a3a,flag:0x2f6a3a,roof:'dome',dome:0xd4a640,who:'وزير الاقتصاد',user:'almhmdylyhsynmhmd',
   lines:n=>[`حيّاك يا ${n} 💼 أنا وزير الاقتصاد أحمد`,'القوافل تجي من قرطبة لخان القوافل… والتجارة شريان المدينة','وبنيت بيتي في حي البردوعي، والحرس عليه ليل ونهار 🛡️']});
  govB({id:'court',n:'دار القضاء',e:'⚖️',sub:'الشكاوى والمحاكمات المدنية والعسكرية',x:W,z:73,dir:1,ac:0x3a2a1a,wall:0xefe6d2,flag:0x3a2a1a,roof:'dome',dome:0x8a6a3a,h:8,who:'القاضي بلال',user:'bileljl2008',act:['⚖️ دار القضاء',()=>courtMenu()],
