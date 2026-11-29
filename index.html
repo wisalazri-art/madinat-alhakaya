@@ -3107,7 +3107,7 @@ function parState(){const t=(Date.now()/1000)%PAR.TOTAL;let p=PAR.ph[0];for(cons
     if(occ){set(tor,j,x,y+.85,z-.08);set(thi,j,x,y+.6,z+.16);set(shin,j,x,y+.3,z+.4);set(shoe,j,x,y+.05,z+.46);set(hd,j,x,y+1.32,z-.06);set(cap,j,x,y+1.48,z-.06);set(vis,j,x,y+1.42,z+.1,-.2);set(bnd,j,x,y+1.42,z-.06);j++}});
    [seatB,backB,frm,tor,thi,shin,shoe,hd,cap,vis,bnd].forEach(m=>m.instanceMatrix.needsUpdate=true)}
   // راعي الطابور واقف أمام الطاولة
-  PAR.vip=[];{const c=makeChar(0x1d2c4f);dressMil(c,'المشير',{});c.g.position.set(0,1.26,-461.6);c.g.rotation.y=0;c.g.scale.setScalar(1.08);c.g.visible=true;scene.add(c.g);PAR.vip.push(c)}
+  PAR.vip=[];{const c=makeChar(0x1d2c4f);dressMil(c,milTitle('95ql')||'المشير',{});{const el=document.createElement('div');el.className='lb';el.innerHTML='<b>👑 المشير الوليد</b><i>راعي الطابور</i>';$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(0,4.4,-461.6)})}c.g.position.set(0,1.26,-461.6);c.g.rotation.y=0;c.g.scale.setScalar(1.08);c.g.visible=true;scene.add(c.g);PAR.vip.push(c)}
  }
  for(const [x,c] of[[-17.5,0x1d2c4f],[17.5,0xd4a640]]){box(.14,12,.14,M(0xcfcfcf,{metalness:.8}),x,6,-466);const f=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.5),new TM({color:c,side:THREE.DoubleSide}));f.position.set(x+1.35,11,-466);scene.add(f)}
  const lab=(t,sub,x,y,z)=>{const el=document.createElement('div');el.className='lb';el.innerHTML='<b></b><i></i>';el.firstChild.textContent=t;el.lastChild.textContent=sub;$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(x,y,z)})};
