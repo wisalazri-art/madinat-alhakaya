@@ -3021,6 +3021,24 @@ const CAMPS=[{k:'rec',n:'معسكر المستجدين',cx:-52,cz:-213,sx:-1,ep:
   AC.plt.forEach(p=>{const yaw=p.C.sx>0?-Math.PI/2:Math.PI/2,fx=Math.sin(yaw),fz=Math.cos(yaw);const G=new THREE.Group();for(let c=0;c<6;c++){const lx=(c-2.5)*1.25,cs=Math.cos(yaw),sn=Math.sin(yaw);const x=p.x+lx*cs+fx*15,z=p.z-lx*sn+fz*15;const b=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.35),tm);b.position.set(x,1.1,z);b.rotation.y=yaw+Math.PI;G.add(b);const st=new THREE.Mesh(new THREE.BoxGeometry(.08,.5,.08),M(0x5a3a22));st.position.set(x,.25,z);G.add(st)}G.visible=false;scene.add(G);p.tg=G})}
  {const el=document.createElement('div');el.className='lb';el.innerHTML='<b></b><i></i>';$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(0,12,-214)});AC.progEl=el}
  }
+// ===== متدربين يهرولون في شوارع الأكاديمية بشكل دائم =====
+const JOG={pts:[[1.8,-188],[1.8,-248.2],[212,-248.2],[212,-251.8],[-212,-251.8],[-212,-248.2],[-1.8,-248.2],[-1.8,-188]],seg:[],L:0,sq:3,rows:6,cols:3,I:null};
+{const P=JOG.pts;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);JOG.seg.push({a,b,l,s0:JOG.L});JOG.L+=l}
+ const N=JOG.sq*(JOG.rows*JOG.cols+1);const mk=(geo,col,n=N)=>{const m=new THREE.InstancedMesh(geo,M(col),n);m.castShadow=true;m.frustumCulled=false;scene.add(m);return m};
+ JOG.I={tor:mk(new THREE.CylinderGeometry(.3,.36,.72,9),0xffffff),leg:mk(new THREE.BoxGeometry(.22,.78,.24),0x1d2c4f,N*2),head:mk(new THREE.SphereGeometry(.33,12,9),0xd9a77e),cap:mk(new THREE.CylinderGeometry(.34,.35,.16,12),0xffffff),arm:mk(new THREE.CylinderGeometry(.08,.07,.6,6),0xd9a77e,N*2),shoe:mk(new THREE.BoxGeometry(.24,.12,.36),0xf2f2f2,N*2)};
+ const c=new THREE.Color();for(let q=0;q<JOG.sq;q++){const i=q*(JOG.rows*JOG.cols+1);c.setHex(0x1d2c4f);JOG.I.tor.setColorAt(i,c);c.setHex(0x16223f);JOG.I.cap.setColorAt(i,c);for(let k=1;k<=JOG.rows*JOG.cols;k++){c.setHex(0xf4f4f2);JOG.I.tor.setColorAt(i+k,c);JOG.I.cap.setColorAt(i+k,c)}}
+ JOG.I.tor.instanceColor.needsUpdate=true;JOG.I.cap.instanceColor.needsUpdate=true}
+const _jm=new THREE.Matrix4(),_jb=new THREE.Matrix4(),_jq=new THREE.Quaternion(),_jv=new THREE.Vector3(),_js=new THREE.Vector3(),_je=new THREE.Euler();
+function jogAt(s){s=((s%JOG.L)+JOG.L)%JOG.L;for(const g of JOG.seg){if(s<=g.s0+g.l){const t=(s-g.s0)/g.l;const dx=(g.b[0]-g.a[0])/g.l,dz=(g.b[1]-g.a[1])/g.l;return[g.a[0]+(g.b[0]-g.a[0])*t,g.a[1]+(g.b[1]-g.a[1])*t,dx,dz]}}return[0,-200,0,1]}
+function jogTick(vis){const I=JOG.I;if(!I)return;if(I.tor.visible!==vis)Object.values(I).forEach(m=>m.visible=vis);if(!vis)return;const now=performance.now()/1000;let i=0;
+ const put=(m,k,x,y,z,rx,sx,sy,sz)=>{_je.set(rx,0,0);_jq.setFromEuler(_je);_jm.compose(_jv.set(x,y,z),_jq,_js.set(sx,sy,sz));_jm.premultiply(_jb);m.setMatrixAt(k,_jm)};
+ for(let q=0;q<JOG.sq;q++){const head=now*2.9+q*JOG.L/JOG.sq;for(let k=0;k<=JOG.rows*JOG.cols;k++){let back,lat;if(k===0){back=-1.6;lat=1.6}else{const r=Math.floor((k-1)/JOG.cols),c=(k-1)%JOG.cols;back=r*1.3;lat=(c-1)*.85}
+   const [x,z,dx,dz]=jogAt(head-back);const ph=now*9+k*.3,sw=Math.sin(ph),bob=Math.abs(sw)*.1;const px=x+dz*lat,pz=z-dx*lat;
+   _jb.compose(_jv.set(px,bob,pz),_jq.setFromEuler(_je.set(0,Math.atan2(dx,dz),0)),_js.set(1.1,1.1,1.1));
+   put(I.tor,i,0,1.2,0,0,1,1,1);put(I.head,i,0,1.82,0,0,1,1,1);put(I.cap,i,0,2.07,.02,-.08,1,1,1);
+   put(I.leg,i*2,-.13,.48,0,sw*.6,1,1,1);put(I.leg,i*2+1,.13,.48,0,-sw*.6,1,1,1);put(I.shoe,i*2,-.13,.06,.06+sw*.18,0,1,1,1);put(I.shoe,i*2+1,.13,.06,.06-sw*.18,0,1,1,1);
+   put(I.arm,i*2,-.38,1.3,-sw*.18,-sw*.9,1,1,1);put(I.arm,i*2+1,.38,1.3,sw*.18,sw*.9,1,1,1);i++}}
+ Object.values(I).forEach(m=>m.instanceMatrix.needsUpdate=true)}
 // ===== البرنامج اليومي للأكاديمية (مستوحى من يوم المتدرب الحقيقي) =====
 const ACP=[[5,7,'run','🏃 جري الصباح'],[7,9,'pt','💪 اللياقة البدنية'],[9,12,'drill','🎖️ المشاة والسلاح'],[12,13,'lunch','🍽️ الغداء والراحة'],[13,15,'shoot','🎯 الرماية'],[15,17,'class','📚 المحاضرات'],[17,18,'swim','🏊 السباحة'],[18,19,'flag','🚩 مراسم إنزال العلم'],[19,29,'night','🛏️ الراحة في الثكنات']];
 function acadMode(){if(AC.prog&&Date.now()<AC.prog.until)return AC.prog.k;let h=(new Date().getUTCHours()+4)%24;if(h<5)h+=24;const r=ACP.find(a=>h>=a[0]&&h<a[1]);return r?r[2]:'drill'}
@@ -3056,7 +3074,7 @@ function acPose(k,t){// يرجّع وضعية الذراعين والسلاح
  case 'jog':{const s=Math.sin(t*9);return{aL:[s*.9,0],aR:[-s*.9,0],rf:null,bob:Math.abs(s)*.15}}
  case 'rest':return{aL:[0,.1],aR:[0,-.1],rf:[.48,.95,.1,0,0,.08],bob:0};
  default:return{aL:[0,0],aR:[0,0],rf:[.48,.78,.1,0,0,0],bob:0}}}
-function acadDrillTick(){if(!AC.inst||!game.on)return;const P=game.p;const vis=Math.hypot(P.x,P.z+250)<=210;if(AC.inst.I.body.visible!==vis)Object.values(AC.inst.I).forEach(m=>{if(Array.isArray(m))m.forEach(x=>x.visible=vis);else m.visible=vis});if(!vis)return;
+function acadDrillTick(){if(!AC.inst||!game.on)return;const P=game.p;const vis=Math.hypot(P.x,P.z+250)<=210;jogTick(Math.abs(P.z+250)<160&&Math.abs(P.x)<300);if(AC.inst.I.body.visible!==vis)Object.values(AC.inst.I).forEach(m=>{if(Array.isArray(m))m.forEach(x=>x.visible=vis);else m.visible=vis});if(!vis)return;
  const now=performance.now()/1000;const mode=acadMode(),sport=mode==='pt',talk=mode==='drill'||mode==='pt';const off=acadOfficer();const {I,N0}=AC.inst;
  if(AC.uniM!==mode){AC.uniM=mode;acadUni(mode);AC.plt.forEach(p=>{if(p.tg)p.tg.visible=mode==='shoot'});if(AC.progEl){AC.progEl.firstChild.textContent='📅 الحين: '+acadModeName(mode);AC.progEl.lastChild.textContent='البرنامج اليومي للأكاديمية'}}
  // منطق كل فصيل
