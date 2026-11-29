@@ -1735,6 +1735,7 @@ function makeChar(col,o={}){const F=!!o.female;const g=new THREE.Group();const a
 
 // ===== البريهة والرتب العسكرية على الكتافيات =====
 function milRank(t){t=t||'';
+ if(/المشير/.test(t))return{n:'مشير',crown:1,sw:1,st:3,ber:0x101010};
  if(/مساعد/.test(t))return{n:'مساعد',crown:1,st:1,ber:0x6e1020};
  if(/وزير الدفاع/.test(t))return{n:'وزير الدفاع',crown:1,sw:1,st:2,ber:0x151515};
  if(/الجنرال/.test(t))return{n:'جنرال',crown:1,sw:1,st:1,ber:0x151515};
@@ -1764,7 +1765,7 @@ function dressMil(ch,title){if(!ch||!ch.body)return;if(ch.milT===title)return;ch
    else if(it==='c'){a(new THREE.CylinderGeometry(.04,.035,.03,8),gold,0,.032,z,e);for(let q=-1;q<=1;q++)a(new THREE.ConeGeometry(.012,.035,5),gold,q*.026,.06,z,e)}
    else if(it==='s'){[-1,1].forEach(d=>{const b=a(new THREE.BoxGeometry(.012,.01,.11),M(0xdfe3e8,{metalness:.8,roughness:.25}),0,.03,z,e);b.rotation.y=d*.7})}
    else{[-1,1].forEach(d=>{const v=a(new THREE.BoxGeometry(.055,.012,.014),gold,d*.024,.028,z,e);v.rotation.y=d*.6})}})});}
-function milTitle(u){const i=USERS[u];return (typeof isMil==='function'&&isMil(u)&&i)?i[1]:''}
+function milTitle(u){if(u==='95ql')return 'المشير صاحب المدينة';const i=USERS[u];return (typeof isMil==='function'&&isMil(u)&&i)?i[1]:''}
 let hero=makeChar();const FEMALE=['zahara____wra','2.al_hawraa'];
 function mkTag(cls){const e=document.createElement('div');e.className='lb '+(cls||'');e.innerHTML='<em class="bub"></em><b></b><i></i>';$('labels').appendChild(e);return e}
 function bubble(tag,txt){const e=tag.querySelector('.bub');e.textContent=txt;clearTimeout(e._h);e._h=setTimeout(()=>e.textContent='',6500)}
