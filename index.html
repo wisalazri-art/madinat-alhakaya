@@ -1693,7 +1693,22 @@ body.game .lb .bub{font-size:13px;max-width:170px;padding:2px 8px;border-radius:
 #gChatBar button{font-size:18px;padding:0 16px;border-radius:12px;border:0;background:#C9A45C;color:#1a1208;font-weight:700;font-family:'Amiri',serif}#gChatX{background:rgba(255,255,255,.12)!important;color:#fff!important}
 #gKeys{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:19;font-size:13px;color:#F3EAD8;background:rgba(8,12,20,.55);padding:5px 12px;border-radius:10px;pointer-events:none;white-space:nowrap;display:none}
 @media (pointer:fine){#joy{display:none}#gKeys{display:block}}
-#gStart .ctl{font-size:14px;opacity:.75;margin-top:14px;line-height:1.7}`;document.head.appendChild(st);
+#gStart .ctl{font-size:14px;opacity:.75;margin-top:14px;line-height:1.7}
+/* ===== ترتيب واجهة اللعب (مريحة للجوال) ===== */
+#gTop{top:max(8px,env(safe-area-inset-top));gap:6px;flex-wrap:nowrap}
+#gWho{max-width:38vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:6px 10px}
+#gOn{white-space:nowrap;font-size:12px;padding:5px 8px}
+#gTopL{display:flex;gap:6px;align-items:center;margin-inline-start:auto}
+#gTopL>button,#gTopL>span{font-size:14px!important;padding:7px 10px!important;border-radius:12px!important;border:1px solid #C9A45C!important;background:rgba(14,26,43,.88)!important;color:#F3EAD8!important;white-space:nowrap;margin:0!important}
+#gMenuB{font-size:18px!important;min-width:44px}
+#gMenu{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 46px);left:10px;right:10px;max-width:460px;margin:auto;display:none;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;background:rgba(10,18,32,.96);border:1px solid #C9A45C;border-radius:18px;z-index:31;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#gMenu.open{display:grid}
+#gMenu button{font-size:14px!important;padding:12px 6px!important;border-radius:14px!important;border:1px solid rgba(201,164,92,.7)!important;background:rgba(30,44,70,.9)!important;color:#F3EAD8!important;margin:0!important;min-height:54px;line-height:1.3;white-space:normal}
+#gToast{top:calc(max(8px,env(safe-area-inset-top)) + 58px);font-size:21px;left:8%;right:8%}
+#gLog{top:calc(max(8px,env(safe-area-inset-top)) + 54px)}
+#gAct{right:auto!important;left:14px;bottom:176px!important;max-width:58vw}
+#gAct button{font-size:16px!important;padding:10px 14px!important;min-width:0!important}
+`;document.head.appendChild(st);
  const d=document.createElement('div');d.innerHTML=`<div id="gStart"><div class="box"><h1>مدينة الحكايا</h1><p>ادخل المدينة بشخصيتك… وامشِ لين بيتك 🏰</p>
  <label for="gUser" style="display:block;margin-bottom:6px">يوزرك في إنستقرام</label><input id="gUser" placeholder="@username" autocomplete="off" autocapitalize="off">
  <div id="gPinBox" style="display:none;margin-top:12px"><label id="gPinL" for="gPin" style="display:block;margin-bottom:6px"></label><input id="gPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="letter-spacing:12px"><button id="gPinGo" style="background:#C9A45C;color:#1a1208;font-weight:700">تأكيد 🔓</button></div><button id="gGo">ادخل المدينة 🎮</button><button id="gView">تفرّج على الخريطة 👀</button><div id="gMsg"></div><div class="ctl">📱 الجويستك للمشي · اسحب الشاشة للنظر · ⤒ قفز · اضغطه مرتين أو 🕊️ للطيران<br>🖥️ WASD · الماوس · مسافة قفز (مرتين = طيران) · Shift ركض/نزول · E كلّم · Enter شات · V المنظور</div></div></div>
@@ -2598,6 +2613,16 @@ npcSpawn('deputy',0x1f3a6b,[10.4,0,60]);npcSpawn('rhand',0x2a2228,[0,0,-70]);
 {const bar=$('gTop');const mk=(id,t,f)=>{const b=document.createElement('button');b.id=id;b.textContent=t;b.onclick=f;b.style.cssText='font-size:14px;padding:6px 10px;border-radius:10px;border:1px solid #C9A45C;background:rgba(14,26,43,.85);color:#F3EAD8;margin-inline:2px';bar.appendChild(b);return b};
  mk('gQB','📋',()=>questMenu());mk('gPmB','💌',()=>pmMenu());{const mb=mk('gMinB','🏛️',()=>minPanel());mb.style.display='none';mb.title='لوحة الوزير'}{const wb=mk('gMwB','🎖️',()=>mwToggle());wb.style.display='none';wb.title='المشي العسكري'}{const cb=mk('gCopB','🚔',()=>polPanel());cb.style.display='none';cb.title='صلاحيات الشرطة'}{const ab=mk('gAcB','🎫',()=>acadPermits());ab.style.display='none';ab.title='تصاريح الأكاديمية'}{const vb=mk('gVisB','📊',()=>visitMenu(0));vb.style.display='none';vb.title='زوار المدينة'}{const L={high:'✨ عالية',mid:'⚖️ متوسطة',low:'🔋 خفيفة'},O=['high','mid','low'];const qb=mk('gQual','⚙️',()=>{const B=popOpen('⚙️ جودة الصورة');B.innerHTML='<p style="font-size:14px">إذا اللعبة ثقيلة اختار «خفيفة» 🔋 · الصفحة بتتحدّث وترجع لك على طول</p>';O.forEach(k=>B.appendChild(popBtn(L[k]+(k===QLV?' ✅ الحالية':'')+(k==='high'?' · أوضح صورة (للكمبيوتر والجوالات القوية)':k==='mid'?' · متوازنة (الأنسب للجوال)':' · أسرع شي للجوالات الضعيفة'),()=>{try{localStorage.setItem('hakaya-q2',k)}catch(e){}if(k===QLV){popClose();return}HOMEF&&homeSave();location.reload()})));B.appendChild(popClose2())});qb.title='الجودة'}const mb=mk('gMailB','🕊️',()=>travel([-83.8,0,44.5],'ديوان البريد 🕊️'));mb.style.display='none';
  const rb=document.createElement('button');rb.className='gb';rb.id='bRide';rb.textContent='🐎';rb.style.opacity=.6;rb.onclick=()=>rideToggle();$('gBtns').appendChild(rb)}
+
+// ===== ترتيب الأزرار: شريط علوي بسيط + قائمة ☰ لكل الأزرار الثانوية =====
+function hudOrganize(){const top=$('gTop');if(!top||$('gMenu'))return;
+ const L=document.createElement('div');L.id='gTopL';const menu=document.createElement('div');menu.id='gMenu';document.body.appendChild(menu);
+ const mb=document.createElement('button');mb.id='gMenuB';mb.textContent='☰';mb.title='القائمة';mb.onclick=e=>{e.stopPropagation();menu.classList.toggle('open')};
+ const keep=['gMapB','gCoins'];keep.forEach(id=>{const e=$(id);if(e)L.appendChild(e)});L.appendChild(mb);top.appendChild(L);
+ const names={gQB:'المهام',gPmB:'الرسائل',gMinB:'لوحة التحكم',gMwB:'المشي العسكري',gCopB:'الشرطة',gAcB:'التصاريح',gVisB:'الزوار',gQual:'الجودة',gMailB:'البريد',gMap:'خروج'};
+ [...top.querySelectorAll('button')].forEach(b=>{if(b.closest('#gTopL'))return;menu.appendChild(b);const t=(b.textContent||'').trim();if(names[b.id]&&[...t].length<=3)b.textContent=t+' '+names[b.id];b.addEventListener('click',()=>menu.classList.remove('open'))});{const ex=$('gMap');if(ex&&ex.parentNode===menu)menu.appendChild(ex)}
+ document.addEventListener('pointerdown',e=>{if(menu.classList.contains('open')&&!menu.contains(e.target)&&e.target!==mb)menu.classList.remove('open')})}
+setTimeout(hudOrganize,800);
 const DESTS=[
  {n:'بيتي',e:'🏠',home:1},{n:'قصر الملك',e:'👑',p:[0,0,-76.5]},{n:'ولي العهد',e:'🤴',p:[10,0,-69.5]},{n:'الجامع الكبير',e:'🕌',p:[0,0,9.2]},{n:'السوق',e:'🛒',p:[-30,0,0]},
  {n:'مطعم قدوري',e:'🍽️',p:[-6,0,-8.6]},{n:'دكان السلاح',e:'⚔️',p:[-34,0,.2]},{n:'محل الأثاث',e:'🪑',p:[-42,0,.2]},{n:'دار الحسبة',e:'⚖️',p:[-16.9,0,-2.8]},
