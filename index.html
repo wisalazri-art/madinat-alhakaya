@@ -3699,7 +3699,7 @@ function makeCrowd(n){const G=new THREE.Group();scene.add(G);const B=new THREE.B
  const m4=new THREE.Matrix4(),t=new THREE.Matrix4(),b=new THREE.Matrix4(),Z=new THREE.Matrix4().makeScale(0,0,0);
  const at=(mesh,i,M)=>mesh.setMatrixAt(i,M);
  const chain=(base,...ms)=>{m4.copy(base);for(const x of ms)m4.multiply(x);return m4};
- const T=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),RX=a=>new THREE.Matrix4().makeRotationX(a),Sc=(x,y,z)=>new THREE.Matrix4().makeScale(x,y,z);
+ const pool=Array.from({length:16},()=>new THREE.Matrix4());let pi=0;const nx=()=>{pi=(pi+1)%16;return pool[pi]};const T=(x,y,z)=>nx().makeTranslation(x,y,z),RX=a=>nx().makeRotationX(a),Sc=(x,y,z)=>nx().makeScale(x,y,z);
  return{G,n,P,setCol(i,hex,parts){c.setHex(hex);for(const k of parts)P[k].setColorAt(i,c)},
   pose(i,p){if(!p||!p.vis){for(const k in P)at(P[k],i,Z);return}b.makeRotationY(p.yaw||0).setPosition(p.x,(p.bob||0),p.z);
    for(const [k,s] of[['legL',-1],['legR',1]]){const a=(p.leg||0)*s;at(P[k],i,chain(b,T(s*.11,.85,0),RX(a),T(0,-.4,0),Sc(.19,.8,.22)));at(P.boot,i,Z)}
@@ -3714,6 +3714,61 @@ function makeFx(nf,ns,smokeCols){const G=new THREE.Group();scene.add(G);const F=
  for(let i=0;i<nf;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.35,1.4,7),i%2?fm2:fm);m.visible=false;G.add(m);F.push(m)}
  for(let i=0;i<ns;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshBasicMaterial({color:smokeCols[i%smokeCols.length],transparent:true,opacity:.35,depthWrite:false}));m.visible=false;G.add(m);Sm.push(m)}return{G,F,Sm}}
 const smW2=(a,b,t)=>{const u=Math.min(1,Math.max(0,(t-a)/(b-a)));return u*u*(3-2*u)};
+// ===== سرية حفظ النظام: ٣٠٠٠ عنصر (٥٠ عمود × ٦٠ صف) + هليكوبتر إنزال =====
+const RF={N:3000,C:50,R:60,SX:1.2,SZ:1.25,DW:8,DH:9,det:150,slotHeli:132,slotRiot:140};
+function rfBlock(t){const s=smW2;let hz,yaw,mv=0,drill=-1,step=0;
+ if(t<18){hz=-415-40*s(0,18,t);yaw=Math.PI;mv=1}
+ else if(t<21){hz=-455;yaw=Math.PI-Math.PI/2*s(18.5,20.5,t)}
+ else if(t<38){hz=-455;yaw=Math.PI/2;drill=Math.floor((t-21)/1.2)%4}
+ else if(t<58){const st=Math.min(8,Math.max(0,Math.floor((t-40)/2))),fr=((t-40)%2)/2;hz=-455+(t<40?0:Math.min(12,st*1.5+(st<8?Math.min(1,fr/.4)*1.5:0)));yaw=Math.PI/2*(1-s(38,40,t));mv=t>40&&t<56&&fr<.4?.7:0;step=1}
+ else if(t<82){hz=-443+17*s(62,78,t);yaw=0;mv=t>62&&t<78&&((t*1.2)%1)<.45?.8:0;step=1}
+ else{hz=-426+11*s(83,96,t);yaw=t<96.5?0:Math.PI*s(96.5,99,t);mv=t<96?1:0}
+ return{hz,yaw,mv,drill,step}}
+function rfPose(col,row,t,B){const x=ROF.cx+(col-24.5)*RF.SX,z=B.hz+row*RF.SZ;const sh=row>=50;const ph=t*2.6*Math.PI+(col%2)*.0;
+ const p={vis:1,x,z,yaw:B.yaw,leg:0,aL:0,aR:-.15,bob:0,shield:sh,helmet:sh,baton:!sh,cap:1};
+ if(B.mv){p.leg=Math.sin(ph)*.95*B.mv;p.bob=Math.abs(Math.sin(ph))*.08*B.mv;p.aL=-Math.sin(ph)*1.1*B.mv;p.aR=Math.sin(ph)*.9*B.mv}
+ if(B.drill>=0){p.aR=[-2.9,-1.6,-.15,-1.1].at(B.drill);p.aL=sh?-1.2:(B.drill===0?-.8:0)}
+ if(B.step||B.drill>=0){if(sh){p.aL=-1.25;p.aR=-.3}else if(B.step)p.aR=-1.4}
+ return p}
+function rfFar(){const G=new THREE.Group();scene.add(G);const N=RF.N;const mk=(geo,col,o={})=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial(Object.assign({color:col,roughness:.8},o)),N);m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);G.add(m);return m};
+ return{G,body:mk(new THREE.BoxGeometry(.5,1.62,.3),0x16181b),head:mk(new THREE.SphereGeometry(.17,8,6),0xc68e62),hat:mk(new THREE.BoxGeometry(.32,.16,.34),0x0c0d0f),shield:(()=>{const m=mk(new THREE.BoxGeometry(.72,1.3,.05),0x3a4048,{transparent:true,opacity:.8});m.count=500;return m})(),
+  put(m,i,x,y,z,c,s,fx,on){const a=m.instanceMatrix.array,o=i*16;if(!on){a.fill(0,o,o+16);return}a[o]=c;a[o+1]=0;a[o+2]=-s;a[o+3]=0;a[o+4]=0;a[o+5]=1;a[o+6]=0;a[o+7]=0;a[o+8]=s;a[o+9]=0;a[o+10]=c;a[o+11]=0;a[o+12]=x+s*fx;a[o+13]=y;a[o+14]=z+c*fx;a[o+15]=1},
+  done(){for(const m of[this.body,this.head,this.hat,this.shield])m.instanceMatrix.needsUpdate=true}}}
+function rfHeli(){const g=new THREE.Group();const M_=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.35},o));const a=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
+ const body=M_(0x1b1e22),stripe=M_(0xd4a640);a(new THREE.BoxGeometry(2.4,2.1,5.2),body,0,0,0);a(new THREE.SphereGeometry(1.25,14,10),M_(0x8fb3d0,{transparent:true,opacity:.7,metalness:.6}),0,.15,2.6).scale.set(.95,.85,.9);
+ a(new THREE.BoxGeometry(2.42,.25,5.22),stripe,0,-.3,0);const tb=a(new THREE.CylinderGeometry(.22,.38,5.5,10),body,0,.4,-5);tb.rotation.x=Math.PI/2;a(new THREE.BoxGeometry(.15,1.6,1),body,0,1.1,-7.6);
+ for(const s of[-1,1]){a(new THREE.BoxGeometry(.12,.12,4.6),M_(0x111111),s*1.1,-1.55,.2);for(const z of[-1.3,1.6])a(new THREE.BoxGeometry(.1,.5,.1),M_(0x111111),s*1.1,-1.3,z)}
+ a(new THREE.CylinderGeometry(.18,.18,.5,8),body,0,1.3,0);const rot=new THREE.Group();rot.position.set(0,1.58,0);g.add(rot);for(const r of[0,Math.PI/2]){const b=new THREE.Mesh(new THREE.BoxGeometry(11,.06,.32),M_(0x2a2d31));b.rotation.y=r;rot.add(b)}
+ const tr=new THREE.Group();tr.position.set(.25,1.1,-7.6);g.add(tr);const tb2=new THREE.Mesh(new THREE.BoxGeometry(.05,1.8,.18),M_(0x2a2d31));tr.add(tb2);
+ const ropes=[];for(const s of[-1,1]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1,5),M_(0x2a2018,{metalness:0}));r.visible=false;scene.add(r);ropes.push(r)}
+ g.visible=false;scene.add(g);return{g,rot,tr,ropes}}
+function rfHeliPos(t){const cx=ROF.cx,H=[cx-12,16,-357];if(t<60||t>86)return null;const s=smW2;let p,yaw=-Math.PI/2,tilt=0;
+ if(t<66){const u=s(60,66,t);p=[cx+140+(H[0]-cx-140)*u,48+(H[1]-48)*u,-330+(H[2]+330)*u];tilt=.25*(1-u)}
+ else if(t<77)p=H;else{const u=s(77,86,t);p=[H[0]-160*u,H[1]+40*u,H[2]+60*u];tilt=-.2*u;yaw=-Math.PI/2+.4*u}
+ return{p,yaw,tilt}}
+function rfRope(k,t){const H=rfHeliPos(t);if(!H||t<66||t>77)return null;const t0=66.5+k*.9;const side=k%2?1:-1;const bx=H.p[0]+side*1.4*0,bz=H.p[2]+side*1.4;const u=smW2(t0,t0+2.4,t);if(t<t0)return{vis:1,x:bx,z:bz,yaw:H.yaw,bob:H.p[1]-2.2,aL:-2.9,aR:-2.9,cap:1,helmet:1,baton:0};
+ const g=Math.min(1,(t-t0-2.4)/1.2);if(u<1)return{vis:1,x:bx,z:bz,yaw:H.yaw,bob:(H.p[1]-2.2)*(1-u),aL:-2.9,aR:-2.9,leg:.4,cap:1,helmet:1};
+ return{vis:1,x:bx+(k-3.5)*.9*Math.max(0,g),z:bz+6*Math.max(0,g),yaw:0,leg:g<1?Math.sin(t*12+k)*.8:0,aL:-1.25,aR:-1.5,baton:1,cap:1,helmet:1}}
+function rfRioter(j,t){const cx=ROF.cx;let x=cx-8+(j%4)*5+Math.sin(t*1.7+j)*.6,z=-345-Math.floor(j/4)*2.4;const vis=t>=58&&t<80;const fl=smW2(74,80,t);z+=fl*14;const up=t>72&&j%3===0;const w=Math.sin(t*6+j);
+ return{vis,x,z,yaw:Math.PI+Math.sin(t+j)*.3,leg:fl>0?Math.sin(t*12+j)*.8:0,aL:up?-2.9:-1.6-w*.9,aR:up?-2.9:-2.2+w*.7,bob:fl>0?Math.abs(Math.sin(t*12+j))*.1:Math.max(0,w)*.15,cap:0}}
+function rfTick(now){const P=game.p;const t=(now/1000)%100;const B=rfBlock(t);const C=ROF.crowd,F=ROF.far;
+ // نافذة التفاصيل حول اللاعب
+ const pc=Math.round((P.x-ROF.cx)/RF.SX+24.5),pr=Math.round((P.z-B.hz)/RF.SZ);const c0=Math.max(0,Math.min(RF.C-RF.DW,pc-4)),r0=Math.max(0,Math.min(RF.R-RF.DH,pr-4));const near=Math.hypot(P.x-ROF.cx,P.z+397)<75;
+ let k=0;if(near)for(let r=r0;r<r0+RF.DH;r++)for(let c=c0;c<c0+RF.DW;c++)C.pose(k++,rfPose(c,r,t,B));for(;k<RF.slotHeli;k++)C.pose(k,null);
+ for(let j=0;j<8;j++)C.pose(RF.slotHeli+j,rfRope(j,t));for(let j=0;j<8;j++)C.pose(RF.slotRiot+j,rfRioter(j,t));C.commit();
+ // البقية: كتل بسيطة كل إطارين
+ ROF.fr=(ROF.fr|0)+1;const bob=B.mv?Math.abs(Math.sin(t*2.6*Math.PI))*.08*B.mv:0;const fk=B.hz.toFixed(2)+'|'+B.yaw.toFixed(3)+'|'+bob.toFixed(2)+'|'+(near?r0+','+c0:'-');if(fk!==ROF.fk&&(ROF.fr%3===0||!ROF.farInit)){ROF.fk=fk;ROF.farInit=1;const cy=Math.cos(B.yaw),sy=Math.sin(B.yaw);
+  for(let r=0;r<RF.R;r++){const sh=r>=50;for(let c=0;c<RF.C;c++){const i=r*RF.C+c;const inD=near&&r>=r0&&r<r0+RF.DH&&c>=c0&&c<c0+RF.DW;const x=ROF.cx+(c-24.5)*RF.SX,z=B.hz+r*RF.SZ;
+   F.put(F.body,i,x,.81+bob,z,cy,sy,0,!inD);F.put(F.head,i,x,1.72+bob,z,cy,sy,0,!inD);F.put(F.hat,i,x,1.86+bob,z,cy,sy,.02,!inD);if(r>=50)F.put(F.shield,i-50*RF.C,x,1.12+bob,z,cy,sy,.42,!inD)}}F.done()}
+ // الهليكوبتر والحبال
+ const H=rfHeliPos(t),h=ROF.heli;h.g.visible=!!H;if(H){h.g.position.set(...H.p);h.g.rotation.set(H.tilt,H.yaw,0);h.rot.rotation.y=now/40;h.tr.rotation.x=now/30;
+  for(let s=0;s<2;s++){const r=h.ropes.at(s);const on=t>=66&&t<76.5;r.visible=on;if(on){const L=H.p[1]-1;r.position.set(H.p[0],L/2,H.p[2]+(s?1.4:-1.4));r.scale.set(1,L,1)}}
+  if(Math.hypot(P.x-H.p[0],P.z-H.p[2])<160&&now-(ROF.hs||0)>700){ROF.hs=now;try{sfxPlay('heel',.25)}catch(e){}}}else h.ropes.forEach(r=>r.visible=false)
+ // النار والدخان والسيارة
+ const Fx=ROF.fx.F,S=ROF.fx.Sm;const fireOn=t>40&&t<56,carOn=t>58&&t<86;for(let q=0;q<Fx.length;q++){const f=Fx.at(q);if(q<20){f.visible=fireOn;f.position.set(ROF.cx-28.5+q*3,.6,-375)}else{f.visible=carOn;f.position.set(ROF.car.position.x+(q-22)*.5,1.9,ROF.car.position.z)}if(f.visible){const s=.7+.5*Math.abs(Math.sin(now/90+q*1.7));f.scale.set(s,s*1.3,s)}}
+ for(let q=0;q<S.length;q++){const s=S.at(q);s.visible=t>58&&t<84;if(s.visible){const u=((now/1000+q*.9)%4)/4;s.position.set(ROF.cx-12+q*2.6,1+u*7,-345+Math.sin(q)*3);const r=1+u*2.2;s.scale.set(r,r,r);s.material.opacity=.4*(1-u)}}
+ if(Math.hypot(P.x-ROF.cx,P.z+397)<90){if(B.drill>=0){const b=Math.floor((t-21)/1.2);if(b!==ROF.lb){ROF.lb=b;try{sfxPlay('heel',.8)}catch(e){}}}else if(B.mv){const b=Math.floor(t*2.6);if(b!==ROF.lb){ROF.lb=b;try{sfxPlay('heel',.45)}catch(e){}}}}}
+
 // ===== الميدان =====
 {const cx=ROF.cx;const Mt=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));const bx=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.receiveShadow=true;scene.add(o);return o};
  bx(62,.1,124,Mt(0x3c4045),cx,.1,-397);for(const z of[-336,-458])bx(62,.02,.4,Mt(0xf0f0f0),cx,.16,z);for(const x of[cx-30.8,cx+30.8])bx(.4,.02,124,Mt(0xf0f0f0),x,.16,-397);bx(62,.02,.3,Mt(0xd4a640),cx,.16,-397);
@@ -3722,11 +3777,11 @@ const smW2=(a,b,t)=>{const u=Math.min(1,Math.max(0,(t-a)/(b-a)));return u*u*(3-2
  bx(.4,3.4,10,ST,cx+31.5,1.7,-332);
  const sg=document.createElement('canvas');sg.width=512;sg.height=96;const g2=sg.getContext('2d');g2.fillStyle='#0f1114';g2.fillRect(0,0,512,96);g2.strokeStyle='#C9A45C';g2.lineWidth=5;g2.strokeRect(4,4,504,88);g2.fillStyle='#F2C46A';g2.font='bold 40px Amiri, serif';g2.textAlign='center';g2.direction='rtl';g2.fillText('ميدان قوات حفظ النظام',256,62);
  const sp=new THREE.Mesh(new THREE.PlaneGeometry(9,1.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sg)}));sp.position.set(cx+31.25,3,-332);sp.rotation.y=-Math.PI/2;scene.add(sp);
- const el=document.createElement('div');el.className='lb';el.innerHTML='<b>🛡️ ميدان قوات حفظ النظام</b><i>استعراض متواصل · الانضمام من القائد</i>';$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(cx,6,-397)});
+ const el=document.createElement('div');el.className='lb';el.innerHTML='<b>🛡️ ميدان سرية حفظ النظام</b><i>٣٠٠٠ عنصر · استعراض متواصل · الانضمام من القائد</i>';$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(cx,6,-397)});
  const cmd=makeChar(0x16181b);cmd.g.position.set(cx-27,0,-340);cmd.g.rotation.y=Math.PI/2;scene.add(cmd.g);try{dressMil(cmd,'قائد قوات حفظ النظام',{rof:1})}catch(e){}
  NPCS.push({id:'rofcmd',name:'🛡️ قائد قوات حفظ النظام',pos:[cx-27,0,-340],act:['🛡️ قوات حفظ النظام',()=>rofMenu()],lines:n=>['انتباه يا '+n+'! 🛡️ هنا قوات حفظ النظام','نحمي المدينة من الشغب… بالدروع والعصي والانضباط','اللي تخرّج من الأكاديمية أو عسكري يقدر ينضم لنا']});
- ROF.crowd=makeCrowd(56);for(let i=48;i<56;i++)ROF.crowd.setCol(i,[0x8a3a2a,0x3a5a8a,0x6b6b3a,0x5a3a6a,0x2a6a5a,0x8a6a2a,0x444444,0x7a2a4a].at(i-48),['torso','armL','armR']);for(let i=48;i<56;i++)ROF.crowd.setCol(i,0x2b3550,['legL','legR']);
- ROF.fx=makeFx(14,10,[0xff5a8a,0x5aff9a,0xcfcfcf,0x8a8a8a]);
+ ROF.crowd=makeCrowd(RF.det);for(let q=0;q<8;q++){ROF.crowd.setCol(RF.slotRiot+q,[0x8a3a2a,0x3a5a8a,0x6b6b3a,0x5a3a6a,0x2a6a5a,0x8a6a2a,0x444444,0x7a2a4a].at(q),['torso','armL','armR']);ROF.crowd.setCol(RF.slotRiot+q,0x2b3550,['legL','legR'])}ROF.far=rfFar();ROF.heli=rfHeli();
+ ROF.fx=makeFx(26,10,[0xff5a8a,0x5aff9a,0xcfcfcf,0x8a8a8a]);
  const car=new THREE.Group();const cm=Mt(0x6a6e74,{metalness:.5});const c1=new THREE.Mesh(new THREE.BoxGeometry(2,.9,4.2),cm);c1.position.y=.75;car.add(c1);const c2=new THREE.Mesh(new THREE.BoxGeometry(1.7,.6,2.1),Mt(0x22262b));c2.position.set(0,1.45,-.2);car.add(c2);car.position.set(cx+9,0,-347);car.rotation.y=.4;scene.add(car);ROF.car=car;
  ROF.cityCrowd=makeCrowd(22);for(let i=0;i<10;i++)ROF.cityCrowd.setCol(i,[0x8a3a2a,0x3a5a8a,0x6b6b3a,0x5a3a6a,0x2a6a5a,0x8a6a2a,0x444444,0x7a2a4a,0x4a6a2a,0x6a4a2a].at(i),['torso','armL','armR']);for(let i=0;i<10;i++)ROF.cityCrowd.setCol(i,0x2b3550,['legL','legR']);
  ROF.cityFx=makeFx(10,8,[0x9a9a9a,0x6a6a6a,0xff5a8a]);ROF.crowd.commit();ROF.cityCrowd.commit()}
@@ -3744,12 +3799,7 @@ function rofTroop(i,t){const cx=ROF.cx,row=Math.floor(i/6),col=i%6;const shieldS
  return{vis:1,x:p.x,z:p.z,yaw,...m,shield:sh,sTilt,baton:!shieldSq||t<18||t>82,helmet:shieldSq,cap:1}}
 function rofRioter(j,t){const cx=ROF.cx;const a=j*0.8;let x=cx-6+(j%4)*3.4+Math.sin(t*1.7+j)*.6,z=-348-Math.floor(j/4)*2.4;let vis=t>=58&&t<84;const fl=smW2(74,80,t);z+=fl*14;const up=t>72&&j%3===0;const w=Math.sin(t*6+j);
  if(t>80)vis=false;return{vis,x,z,yaw:Math.PI+Math.sin(t+j)*.3,leg:fl>0?Math.sin(t*12+j)*.8:0,aL:up?-2.9:-1.6-w*.9,aR:up?-2.9:-2.2+w*.7,bob:fl>0?Math.abs(Math.sin(t*12+j))*.1:Math.max(0,w)*.15,cap:0}}
-function rofTick(){if(!game.on)return;const P=game.p,now=Date.now();const near=Math.hypot(P.x-ROF.cx,P.z+397)<190;if(near!==ROF.vis){ROF.vis=near;ROF.crowd.G.visible=near;ROF.fx.G.visible=near;ROF.car.visible=near}
- if(near){const t=(now/1000)%100;for(let i=0;i<48;i++)ROF.crowd.pose(i,rofTroop(i,t));for(let j=0;j<8;j++)ROF.crowd.pose(48+j,rofRioter(j,t));ROF.crowd.commit();
-  const F=ROF.fx.F,S=ROF.fx.Sm;const fireOn=t>40&&t<56,carOn=t>58&&t<86;for(let k=0;k<F.length;k++){const f=F[k];if(k<9){f.visible=fireOn;f.position.set(ROF.cx+6.5,.6,-399+(k-4)*1.6)}else{f.visible=carOn;f.position.set(ROF.car.position.x+(k-11)*.5,1.9,ROF.car.position.z)}if(f.visible){const s=.7+.5*Math.abs(Math.sin(now/90+k*1.7));f.scale.set(s,s*1.3,s)}}
-  for(let k=0;k<S.length;k++){const s=S[k];s.visible=t>58&&t<84;if(s.visible){const u=((now/1000+k*.9)%4)/4;s.position.set(ROF.cx-8+k*2,1+u*7,-350+Math.sin(k)*3);const r=1+u*2.2;s.scale.set(r,r,r);s.material.opacity=.4*(1-u)}}
-  if(Math.hypot(P.x-ROF.cx,P.z+397)<70){const b=Math.floor(((t-21)/1.2));if(t>21&&t<38&&b!==ROF.lb){ROF.lb=b;try{sfxPlay('heel',.5)}catch(e){}}const st=Math.floor((t-40)/2);if(t>40&&t<56&&st!==ROF.ls){ROF.ls=st;try{sfxPlay('heel',.7)}catch(e){}}}}
- riotTick(now)}
+function rofTick(){if(!game.on)return;const P=game.p,now=Date.now();const near=Math.hypot(P.x-ROF.cx,P.z+397)<260;if(near!==ROF.vis){ROF.vis=near;ROF.crowd.G.visible=near;ROF.fx.G.visible=near;ROF.car.visible=near;ROF.far.G.visible=near;if(!near){ROF.heli.g.visible=false;ROF.heli.ropes.forEach(r=>r.visible=false)}}if(near)rfTick(now);riotTick(now)}
 // ===== الشغب في المدينة =====
 function riotWin(now){const R=ROF.riot;if(R.t0&&now>=R.t0&&now<R.t0+R.len)return R.t0;const d=new Date(now);for(const h of[14,19]){const s=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h,0,0);if(now>=s&&now<s+R.len){if(R.t0!==s){R.t0=s;R.li=(d.getUTCDate()+h)%ROF.RLOC.length;R.hp=100;R.push.clear();R.ended=0}return s}}return 0}
 function riotStart(li){const t0=Date.now()+30e3;const m={t0,li:li%ROF.RLOC.length};if(NET.ok)NET.c.publish(NET.T+'event/riot',JSON.stringify(m),{retain:true,qos:1});onRiotMsg('event/riot',m)}
@@ -3776,7 +3826,7 @@ function rofUI(L){let b=$('gRiotB');if(!b){b=document.createElement('button');b.
  const me=game.user&&game.user.u;const show=!!L&&me&&rofCan(me)&&Math.hypot(game.p.x-L[0],game.p.z-L[1])>25;b.style.display=show?'block':'none';
  const c=$('gClock');if(c&&L){const R=ROF.riot;const s=' · <b style="color:#ff7a5a">🔥 شغب في '+L[2]+' ('+AR(Math.round(R.hp))+'٪)</b>';if(!c.innerHTML.includes('🔥 شغب'))c.innerHTML+=s}}
 function rofMenu(){const B=popOpen('🛡️ قوات حفظ النظام');const me=game.user&&game.user.u;const R=ROF.riot;
- B.innerHTML='<p style="font-size:15px;line-height:1.8">قوات حفظ النظام تتدخّل وقت الشغب في المدينة 🔥<br>🛡️ الدروع والخوذ في الصف الأمامي، والعصي وراهم<br>📡 أول ما يصير شغب يوصل بلاغ لكل المدينة، وزر «تدخّل» يوديك للموقع<br>⏱️ كل ما وقفت قريب من المشاغبين، الشغب يضعف لين ينتهي<br>💰 كل من يشارك في التفريق ياخذ ٨٠ دينار<br>🕰️ الشغب يصير الساعة ٦ المسا و١١ الليل بتوقيت مسقط، وتقدر القيادة تبلّغ عن شغب بأي وقت</p>';
+ B.innerHTML='<p style="font-size:15px;line-height:1.8">قوات حفظ النظام تتدخّل وقت الشغب في المدينة 🔥<br>🛡️ سرية من ٣٠٠٠ عنصر: الدروع والخوذ في الصفوف الأمامية، والعصي وراهم، وإنزال بالهليكوبتر<br>📡 أول ما يصير شغب يوصل بلاغ لكل المدينة، وزر «تدخّل» يوديك للموقع<br>⏱️ كل ما وقفت قريب من المشاغبين، الشغب يضعف لين ينتهي<br>💰 كل من يشارك في التفريق ياخذ ٨٠ دينار<br>🕰️ الشغب يصير الساعة ٦ المسا و١١ الليل بتوقيت مسقط، وتقدر القيادة تبلّغ عن شغب بأي وقت</p>';
  if(me&&!HOMEF.rof&&me!=='95ql')B.appendChild(popBtn('🛡️ انضم لقوات حفظ النظام',()=>{if(!(copOk(me)||(typeof isMil==='function'&&isMil(me)))){toast('🎓 لازم تكون شرطي أو عسكري… تخرّج من الأكاديمية أول',2600);return}HOMEF.rof=1;homeSave();try{dressMil(hero,'قوات حفظ النظام',{rof:1})}catch(e){}popClose();toast('🛡️ صرت من قوات حفظ النظام! لبسك الأسود جاهز',3000);sysMsg('🛡️ '+(game.user.disp||me)+' انضم لقوات حفظ النظام')}));
  else if(me)B.appendChild(Object.assign(document.createElement('p'),{textContent:'✅ إنت من قوات حفظ النظام 🫡'}));
  if(me&&rofCmd(me))ROF.RLOC.forEach((L,i)=>B.appendChild(popBtn('🚨 بلاغ شغب في '+L[2]+' (بعد ٣٠ ثانية)',()=>{riotStart(i);popClose()})));
