@@ -94,13 +94,13 @@ const DISTRICTS=[
  {name:'حارة العطّارين',job:'العطّار',color:'#D98E5A',sx:-1,sz:-1},
  {name:'حارة الصنّاع',job:'الصانع',color:'#8FB3C9',sx:-1,sz:1},
  {name:'حارة البساتين',job:'صاحب البستان',color:'#7FAE7A',sx:1,sz:1}];
-const SAMPLE='الوليد\nأيوب\njijou\nمحمد فلوس\nحسين وعباس\nأحمد\nعبدالرحمن\nقصي\nشعيل\nقدوري\nعمار\nالشهم\nإبراهيم\n_10_mustafath_9_9\nخطاب\nنضال\nعبدالعليم\nعلي\nفهد\nhusi_351\nrmhlyllwsh\nمحمد\nصبحي\nhamamm_sha_1\nحسين\ncr7_the_best97\nبلال\nتيم\nعبد القادر\nريان\nدار أحمد\nمحمد العدوي\nكرم\nبكور\nعبدالله\nelbardouia\nمحمد الأزرق\nآدم\nap44lq\nsyd48665\nالحوراء\nk_.sd8\nسلوم\nrufa_.3i\nyka_5\nلجين\nمحمد أحمد\nj8hubyvy';
-const NEW_NAMES=['أحمد','عبدالرحمن','قصي','شعيل','قدوري','عمار','الشهم','إبراهيم','_10_mustafath_9_9','خطاب','نضال','عبدالعليم','علي','فهد','husi_351','rmhlyllwsh','محمد','صبحي','hamamm_sha_1','حسين','cr7_the_best97','بلال','تيم','عبد القادر','ريان','دار أحمد','محمد العدوي','كرم','بكور','عبدالله','elbardouia','محمد الأزرق','آدم','ap44lq','syd48665','الحوراء','k_.sd8','سلوم','rufa_.3i','yka_5','لجين','محمد أحمد','j8hubyvy'];
+const SAMPLE='الوليد\nأيوب\njijou\nمحمد فلوس\nحسين وعباس\nأحمد\nعبدالرحمن\nقصي\nشعيل\nقدوري\nعمار\nالشهم\nإبراهيم\n_10_mustafath_9_9\nخطاب\nنضال\nعبدالعليم\nعلي\nفهد\nhusi_351\nrmhlyllwsh\nمحمد\nصبحي\nhamamm_sha_1\nحسين\ncr7_the_best97\nبلال\nتيم\nعبد القادر\nريان\nدار أحمد\nمحمد العدوي\nكرم\nبكور\nعبدالله\nelbardouia\nمحمد الأزرق\nآدم\nap44lq\nsyd48665\nالحوراء\nk_.sd8\nسلوم\nrufa_.3i\nyka_5\nلجين\nمحمد أحمد\nj8hubyvy\nابن القفيش';
+const NEW_NAMES=['أحمد','عبدالرحمن','قصي','شعيل','قدوري','عمار','الشهم','إبراهيم','_10_mustafath_9_9','خطاب','نضال','عبدالعليم','علي','فهد','husi_351','rmhlyllwsh','محمد','صبحي','hamamm_sha_1','حسين','cr7_the_best97','بلال','تيم','عبد القادر','ريان','دار أحمد','محمد العدوي','كرم','بكور','عبدالله','elbardouia','محمد الأزرق','آدم','ap44lq','syd48665','الحوراء','k_.sd8','سلوم','rufa_.3i','yka_5','لجين','محمد أحمد','j8hubyvy','ابن القفيش'];
 const $=id=>document.getElementById(id);
 let names=[];
 try{const s=localStorage.getItem('hakaya-names-v7');names=(s!==null?s:SAMPLE).split('\n')}catch(e){names=SAMPLE.split('\n')}
 names=names.map(s=>s.trim()).filter(Boolean).map(n=>n==='mjhwllhwy.x'?'تيم':n);
-try{if(!localStorage.getItem('hakaya-added-v34')){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)});localStorage.setItem('hakaya-names-v7',names.join('\n'));localStorage.setItem('hakaya-added-v34','1')}}catch(e){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)})}
+try{if(!localStorage.getItem('hakaya-added-v35')){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)});localStorage.setItem('hakaya-names-v7',names.join('\n'));localStorage.setItem('hakaya-added-v35','1')}}catch(e){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)})}
 {const RI=names.indexOf('مطعم قدوري');if(RI!==25){if(RI>=0)names.splice(RI,1);if(names.length>25)names.splice(25,0,'مطعم قدوري')}}
 names=names.slice(0,100);
 // بيوت بمكان محدد (طلبات «جنب فلان»): هيثم مقابل دار أيوب وجيجو عبر الشارع
@@ -1601,7 +1601,7 @@ const USERS={'95ql':['الوليد','صاحب المدينة 👑'],'yka_5':['yk
  'abw24085':['أحمد'],'med_abderrahman.314':['عبدالرحمن'],'koussay_bsf':['قصي','الجنرال العسكري لحُماة الحكايا 🎖️','الجنرال قصي'],'57691l':['شعيل'],'abdulqader_bek':['قدوري','صاحب مطعم قدوري ووزير الثروة الزراعية 🌾','الوزير قدوري'],'nhwdgzh':['عمار'],'hamamm_sha_1':['الشهم','إمام الجامع الكبير 🕌','همام'],
  'a________bh511':['إبراهيم'],'_10_mustafath_9_9':['_10_mustafath_9_9'],'_2465885642':['خطاب','قائد المدفعية 💣'],'ne___el0':['نضال','جندي في حُماة الحكايا ⚔️'],'abdelalim12027':['عبدالعليم','قائد حُماة الحكايا 👑'],
  '5t_r39a__':['علي','وزير الدفاع 🛡️','وزير الدفاع علي'],'ap44lq':['ap44lq','محصّل الضرائب 💰','المحصّل'],'syd48665':['syd48665','مساعد وزير الدفاع 🛡️','مساعد الوزير'],'alligator.92267767':['فهد','جندي في حُماة الحكايا ⚔️'],'husi_351':['husi_351','جندي في حُماة الحكايا ⚔️'],'rmhlyllwsh':['rmhlyllwsh','جندي في حُماة الحكايا ⚔️'],
- 'mohamad_al_sbeeh':['محمد','قائد أكاديمية تدريب الشرطة 🎓','القائد محمد'],'sbhyb.ry':['صبحي','جندي في حُماة الحكايا ⚔️'],'hn_4ll':['حسين'],'cr7_the_best97':['cr7_the_best97','جندي في حُماة الحكايا ⚔️'],'bileljl2008':['بلال','القاضي والمحتسب ⚖️'],
+ 'mohamad_al_sbeeh':['محمد','قائد أكاديمية تدريب الشرطة 🎓','القائد محمد'],'sbhyb.ry':['صبحي','جندي في حُماة الحكايا ⚔️'],'hn_4ll':['حسين'],'cr7_the_best97':['cr7_the_best97','جندي في حُماة الحكايا ⚔️'],'bileljl2008':['بلال','وزير الداخلية والقاضي 🛡️⚖️','الوزير بلال'],'ibn_alqafish':['ابن القفيش','أمير من الأسرة المالكة 👑'],
  'mjhwllhwy.x':['تيم','قائد الفرسان 🐎','تيم'],'abdouu_tr_03':['عبد القادر','قنّاص المدينة 🎯'],'ryn__zvr':['ريان','قائد جيش فولكانور ⚔️'],'_ah1md4':['دار أحمد','','أحمد'],
  'ilyaaaa_33':[null,'عمدة مدينة الحكايا 🎖️','العمدة',[13,0,48.6]],'ahmed_o15_1':[null,'إمبراطور فولكانور 🌋','الإمبراطور',[76,2.4,-18]],'yasser__ben4':[null,'جزار السوق 🥩','ياسر',[-22,0,-1]],'ahmad6642691':[null,'صاحب فول أبو أيوب 🫘','أبو أيوب',[-28,0,.5]]};
 const NPCS=[
@@ -2633,7 +2633,7 @@ const DESTS=[
 const MINP={'almhmdylyhsynmhmd':['💼 وزارة الاقتصاد',['decree','bonus']],'5t_r39a__':['⚔️ وزارة الدفاع',['decree','drill','muster','promote']],'syd48665':['🛡️ مساعد وزير الدفاع',['decree','muster','promote']],
  'koussay_bsf':['🎖️ الجنرال قصي',['decree','drill','muster','promote']],'abdelalim12027':['👑 قائد حُماة الحكايا',['decree','drill','muster','promote']],'mjhwllhwy.x':['🐎 قائد الفرسان',['decree','muster','promote']],'karammustafa035':['🏹 قائد الرماة',['decree','muster','promote']],'_2465885642':['💣 قائد المدفعية',['decree','muster','promote']],'abdouu_tr_03':['🎯 قنّاص المدينة',['decree','muster']],'ryn__zvr':['🌋 قائد جيش فولكانور',['decree','muster']],
  'bsngse':['🎭 وزارة الثقافة',['decree','fest']],'abdulqader_bek':['🌾 وزارة الثروة الزراعية',['decree','harvest']],'yka_5':['🚓 مركز الشرطة',['decree','release','amnesty']],
- 'ghosts_no1':['🕊️ وزارة البريد',['decree']],'ilyaaaa_33':['🎖️ دار العمدة',['decree','fest']],'k_.sd8':['🎖️ نائب العمدة وقائد الحرس البلدي',['decree','fest','muster']],'mohamad_al_sbeeh':['🎓 قيادة أكاديمية تدريب الشرطة',['decree','muster']],'bileljl2008':['⚖️ دار القضاء',['decree','court']],
+ 'ghosts_no1':['🕊️ وزارة البريد',['decree']],'ilyaaaa_33':['🎖️ دار العمدة',['decree','fest']],'k_.sd8':['🎖️ نائب العمدة وقائد الحرس البلدي',['decree','fest','muster']],'mohamad_al_sbeeh':['🎓 قيادة أكاديمية تدريب الشرطة',['decree','muster']],'bileljl2008':['🛡️ وزارة الداخلية · ⚖️ دار القضاء',['decree','court','amnesty']],
  'moh_2008_amed':['🏦 بنك الحكايا',['decree','grant']],'95ql':['👑 صاحب المدينة',['decree','bonus','drill','fest','harvest','release','amnesty','grant','court','muster','promote']]};
 const RANK_OV={};const RANK_OPTS=[['جندي','🎗️ جندي'],['عريف','🎗️🎗️ عريف'],['رقيب','🎗️🎗️🎗️ رقيب'],['نقيب','⭐⭐ نقيب']];
 function rankRedress(u){const t=milTitle(u);if(game.user&&game.user.u===u)dressMil(hero,t);for(const p of NET.peers.values())if(p.u===u)dressMil(p.c,t)}
@@ -2811,7 +2811,7 @@ function courtNew(){const B=popOpen('📜 شكوى جديدة');const me=game.us
  govB({id:'bank',n:'بنك الحكايا',e:'🏦',sub:'بيت مال المدينة… أموالك في أمان',x:W,z:13,dir:1,ac:0xb8933f,wall:0xece5d6,flag:0xb8933f,roof:'dome',dome:0xd4a640,who:'مدير البنك',user:'moh_2008_amed',
   lines:n=>[`حيّاك يا ${n} 🏦 أنا أمين بيت المال`,'الرواتب كل أسبوعين تطلع من هنا… ودنانير المدينة كلها محفوظة','وفي الأندلس سكّ عبد الرحمن الناصر الدينار الذهبي في قرطبة 🪙'],
   extra:({x,z,dir,fx})=>{for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.08,16),G.gold);c.position.set(fx+dir*2.2,.6+k*.09,z-5.2);scene.add(c)}box(.9,.9,.9,G.wood,fx+dir*2.2,.45,z+5.2);box(.95,.12,.95,G.gold,fx+dir*2.2,.95,z+5.2)}});
- govB({id:'m_interior',n:'وزارة الداخلية',e:'🛡️',sub:'الأمن الداخلي وشؤون المواطنين',x:W,z:28,dir:1,ac:0x1d2c4f,flag:0x1d2c4f,roof:'dome',dome:0x2a4a7a,who:'وزير الداخلية',police:1,rank:'وزير الدفاع',guards:'police'});
+ govB({id:'m_interior',n:'وزارة الداخلية',e:'🛡️',sub:'الأمن الداخلي وشؤون المواطنين',x:W,z:28,dir:1,ac:0x1d2c4f,flag:0x1d2c4f,roof:'dome',dome:0x2a4a7a,who:'وزير الداخلية بلال',user:'bileljl2008',police:1,rank:'وزير الدفاع',guards:'police'});
  govB({id:'m_defense',n:'وزارة الدفاع',e:'⚔️',sub:'جيش حُماة الحكايا وحماية الأسوار',x:W,z:43,dir:1,ac:0x4c5434,flag:0x4c5434,roof:'dome',dome:0x5b6440,who:'وزير الدفاع',user:'5t_r39a__',mil:1,rank:'وزير الدفاع',guards:'army',
   lines:n=>[`تحية يا ${n} 🫡 أنا وزير الدفاع علي`,'جيش حُماة الحكايا جاهز… والغزاة يرجعون كل جمعة الساعة ٩ مساءً','كل عسكري لابس رتبته على كتفه… والرتبة تنكسب بالميدان ⚔️']});
  govB({id:'m_foreign',n:'وزارة الخارجية',e:'🌍',sub:'التحالفات والسفارات… وعلى رأسها فولكانور',x:W,z:58,dir:1,ac:0x1f5a5a,flag:0x1f5a5a,roof:'dome',dome:0x2f7a7a,who:'وزير الخارجية'});
