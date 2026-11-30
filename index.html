@@ -94,13 +94,13 @@ const DISTRICTS=[
  {name:'حارة العطّارين',job:'العطّار',color:'#D98E5A',sx:-1,sz:-1},
  {name:'حارة الصنّاع',job:'الصانع',color:'#8FB3C9',sx:-1,sz:1},
  {name:'حارة البساتين',job:'صاحب البستان',color:'#7FAE7A',sx:1,sz:1}];
-const SAMPLE='الوليد\nأيوب\njijou\nمحمد فلوس\nحسين وعباس\nأحمد\nعبدالرحمن\nقصي\nشعيل\nقدوري\nعمار\nالشهم\nإبراهيم\n_10_mustafath_9_9\nخطاب\nنضال\nعبدالعليم\nعلي\nفهد\nhusi_351\nrmhlyllwsh\nمحمد\nصبحي\nhamamm_sha_1\nحسين\ncr7_the_best97\nبلال\nتيم\nعبد القادر\nريان\nدار أحمد\nمحمد العدوي\nكرم\nبكور\nعبدالله\nelbardouia\nمحمد الأزرق\nآدم\nap44lq\nsyd48665\nالحوراء\nk_.sd8\nسلوم\nrufa_.3i\nyka_5\nلجين\nمحمد أحمد\nj8hubyvy\nابن القفيش\nkl._2i';
-const NEW_NAMES=['أحمد','عبدالرحمن','قصي','شعيل','قدوري','عمار','الشهم','إبراهيم','_10_mustafath_9_9','خطاب','نضال','عبدالعليم','علي','فهد','husi_351','rmhlyllwsh','محمد','صبحي','hamamm_sha_1','حسين','cr7_the_best97','بلال','تيم','عبد القادر','ريان','دار أحمد','محمد العدوي','كرم','بكور','عبدالله','elbardouia','محمد الأزرق','آدم','ap44lq','syd48665','الحوراء','k_.sd8','سلوم','rufa_.3i','yka_5','لجين','محمد أحمد','j8hubyvy','ابن القفيش','kl._2i'];
+const SAMPLE='الوليد\nأيوب\njijou\nمحمد فلوس\nحسين وعباس\nأحمد\nعبدالرحمن\nقصي\nشعيل\nقدوري\nعمار\nالشهم\nإبراهيم\n_10_mustafath_9_9\nخطاب\nنضال\nعبدالعليم\nعلي\nفهد\nhusi_351\nrmhlyllwsh\nمحمد\nصبحي\nhamamm_sha_1\nحسين\ncr7_the_best97\nبلال\nتيم\nعبد القادر\nريان\nدار أحمد\nمحمد العدوي\nكرم\nبكور\nعبدالله\nelbardouia\nمحمد الأزرق\nآدم\nap44lq\nsyd48665\nالحوراء\nk_.sd8\nسلوم\nrufa_.3i\nyka_5\nلجين\nمحمد أحمد\nj8hubyvy\nابن القفيش\nkl._2i\nanas.lux_\n70_zzv';
+const NEW_NAMES=['أحمد','عبدالرحمن','قصي','شعيل','قدوري','عمار','الشهم','إبراهيم','_10_mustafath_9_9','خطاب','نضال','عبدالعليم','علي','فهد','husi_351','rmhlyllwsh','محمد','صبحي','hamamm_sha_1','حسين','cr7_the_best97','بلال','تيم','عبد القادر','ريان','دار أحمد','محمد العدوي','كرم','بكور','عبدالله','elbardouia','محمد الأزرق','آدم','ap44lq','syd48665','الحوراء','k_.sd8','سلوم','rufa_.3i','yka_5','لجين','محمد أحمد','j8hubyvy','ابن القفيش','kl._2i','anas.lux_','70_zzv'];
 const $=id=>document.getElementById(id);
 let names=[];
 try{const s=localStorage.getItem('hakaya-names-v7');names=(s!==null?s:SAMPLE).split('\n')}catch(e){names=SAMPLE.split('\n')}
 names=names.map(s=>s.trim()).filter(Boolean).map(n=>n==='mjhwllhwy.x'?'تيم':n);
-try{if(!localStorage.getItem('hakaya-added-v36')){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)});localStorage.setItem('hakaya-names-v7',names.join('\n'));localStorage.setItem('hakaya-added-v36','1')}}catch(e){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)})}
+try{if(!localStorage.getItem('hakaya-added-v37')){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)});localStorage.setItem('hakaya-names-v7',names.join('\n'));localStorage.setItem('hakaya-added-v37','1')}}catch(e){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)})}
 {const RI=names.indexOf('مطعم قدوري');if(RI!==25){if(RI>=0)names.splice(RI,1);if(names.length>25)names.splice(25,0,'مطعم قدوري')}}
 names=names.slice(0,100);
 // بيوت بمكان محدد (طلبات «جنب فلان»): هيثم مقابل دار أيوب وجيجو عبر الشارع
@@ -472,7 +472,7 @@ const royal={};
 
 // ===== حُماة الحكايا: جنود المتابعين بأسمائهم في معسكر الجيش =====
 // أضف كل جندي جديد هنا بالترتيب (أول ٥٠ يحملون لقب حُماة الحكايا)
-const SOLDIERS=['حسين','عباس','نضال','أحمد','فهد','husi_351','rmhlyllwsh','محمد','صبحي','cr7_the_best97','عبد القادر|قنّاص'];const COMMANDER='عبدالعليم';
+const SOLDIERS=['anas.lux_','70_zzv','حسين','عباس','نضال','أحمد','فهد','husi_351','rmhlyllwsh','محمد','صبحي','cr7_the_best97','عبد القادر|قنّاص'];const COMMANDER='عبدالعليم';
 {
  const RANKS=['فارس','رامٍ','حارس أسوار','حامل راية'];
  const P={robe:M(0x4a1440),mail:M(0x8a8f96,{metalness:.6,roughness:.4}),skin:M(0xb07d52),gold:M(0xd4af37,{metalness:.8,roughness:.3,emissive:0x3a2808,emissiveIntensity:.3}),wood:M(0x5a3a22),steel:M(0xc9ccd1,{metalness:.8,roughness:.3}),flag:M(0x4a1440,{side:THREE.DoubleSide}),beard:M(0x2a1c10)};
@@ -1601,7 +1601,7 @@ const USERS={'95ql':['الوليد','صاحب المدينة 👑'],'yka_5':['yk
  'abw24085':['أحمد'],'med_abderrahman.314':['عبدالرحمن'],'koussay_bsf':['قصي','الجنرال العسكري لحُماة الحكايا 🎖️','الجنرال قصي'],'57691l':['شعيل'],'abdulqader_bek':['قدوري','صاحب مطعم قدوري ووزير الثروة الزراعية 🌾','الوزير قدوري'],'nhwdgzh':['عمار'],'hamamm_sha_1':['الشهم','إمام الجامع الكبير 🕌','همام'],
  'a________bh511':['إبراهيم'],'_10_mustafath_9_9':['_10_mustafath_9_9'],'_2465885642':['خطاب','قائد المدفعية 💣'],'ne___el0':['نضال','جندي في حُماة الحكايا ⚔️'],'abdelalim12027':['عبدالعليم','قائد حُماة الحكايا 👑'],
  '5t_r39a__':['علي','وزير الدفاع 🛡️','وزير الدفاع علي'],'ap44lq':['ap44lq','محصّل الضرائب 💰','المحصّل'],'syd48665':['syd48665','مساعد وزير الدفاع 🛡️','مساعد الوزير'],'alligator.92267767':['فهد','جندي في حُماة الحكايا ⚔️'],'husi_351':['husi_351','جندي في حُماة الحكايا ⚔️'],'rmhlyllwsh':['rmhlyllwsh','جندي في حُماة الحكايا ⚔️'],
- 'mohamad_al_sbeeh':['محمد','قائد أكاديمية تدريب الشرطة 🎓','القائد محمد'],'sbhyb.ry':['صبحي','جندي في حُماة الحكايا ⚔️'],'hn_4ll':['حسين'],'cr7_the_best97':['cr7_the_best97','جندي في حُماة الحكايا ⚔️'],'bileljl2008':['بلال','وزير الداخلية والقاضي 🛡️⚖️','الوزير بلال'],'ibn_alqafish':['ابن القفيش','أمير من الأسرة المالكة 👑'],'kl._2i':['kl._2i','قائد فرقة الصاعقة ⚡'],
+ 'mohamad_al_sbeeh':['محمد','قائد أكاديمية تدريب الشرطة 🎓','القائد محمد'],'sbhyb.ry':['صبحي','جندي في حُماة الحكايا ⚔️'],'hn_4ll':['حسين'],'cr7_the_best97':['cr7_the_best97','جندي في حُماة الحكايا ⚔️'],'bileljl2008':['بلال','وزير الداخلية والقاضي 🛡️⚖️','الوزير بلال'],'ibn_alqafish':['ابن القفيش','أمير من الأسرة المالكة 👑'],'kl._2i':['kl._2i','قائد فرقة الصاعقة ⚡'],'anas.lux_':['anas.lux_','جندي في فرقة الصاعقة ⚡'],'70_zzv':['70_zzv','جندي في فرقة الصاعقة ⚡'],
  'mjhwllhwy.x':['تيم','قائد الفرسان 🐎','تيم'],'abdouu_tr_03':['عبد القادر','قنّاص المدينة 🎯'],'ryn__zvr':['ريان','قائد جيش فولكانور ⚔️'],'_ah1md4':['دار أحمد','','أحمد'],
  'ilyaaaa_33':[null,'عمدة مدينة الحكايا 🎖️','العمدة',[13,0,48.6]],'ahmed_o15_1':[null,'إمبراطور فولكانور 🌋','الإمبراطور',[76,2.4,-18]],'yasser__ben4':[null,'جزار السوق 🥩','ياسر',[-22,0,-1]],'ahmad6642691':[null,'صاحب فول أبو أيوب 🫘','أبو أيوب',[-28,0,.5]]};
 const NPCS=[
