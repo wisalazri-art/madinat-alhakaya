@@ -100,7 +100,7 @@ const $=id=>document.getElementById(id);
 let names=[];
 try{const s=localStorage.getItem('hakaya-names-v7');names=(s!==null?s:SAMPLE).split('\n')}catch(e){names=SAMPLE.split('\n')}
 names=names.map(s=>s.trim()).filter(Boolean).map(n=>n==='mjhwllhwy.x'?'تيم':n);
-try{if(!localStorage.getItem('hakaya-added-v40')){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)});localStorage.setItem('hakaya-names-v7',names.join('\n'));localStorage.setItem('hakaya-added-v39','1')}}catch(e){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)})}
+try{if(!localStorage.getItem('hakaya-added-v41')){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)});localStorage.setItem('hakaya-names-v7',names.join('\n'));localStorage.setItem('hakaya-added-v39','1')}}catch(e){NEW_NAMES.forEach(n=>{if(!names.includes(n))names.push(n)})}
 {const RI=names.indexOf('مطعم قدوري');if(RI!==25){if(RI>=0)names.splice(RI,1);if(names.length>25)names.splice(25,0,'مطعم قدوري')}}
 names=names.slice(0,100);
 // بيوت بمكان محدد (طلبات «جنب فلان»): هيثم مقابل دار أيوب وجيجو عبر الشارع
@@ -149,10 +149,10 @@ const box=(w,h,d,m,x,y,z)=>{const o=shadowy(new THREE.Mesh(new THREE.BoxGeometry
 const cyl=(r1,r2,h,m,x,y,z,seg=16)=>{const o=shadowy(new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m));o.position.set(x,y,z);scene.add(o);return o};
 
 // الأرض والنهر
-const g=new THREE.Mesh(new THREE.PlaneGeometry(900,900),mat.ground);g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500),mat.ground);g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
 const pave=new THREE.Mesh(new THREE.CircleGeometry(57,10),mat.pave);pave.rotation.x=-Math.PI/2;pave.position.y=.05;pave.receiveShadow=true;scene.add(pave);
 box(5.5,.1,112,mat.street,0,.1,-2).castShadow=false;box(5.5,.1,20,mat.street,0,.1,65.5).castShadow=false;box(112,.1,5.5,mat.street,0,.1,0).castShadow=false;
-const river=new THREE.Mesh(new THREE.PlaneGeometry(900,22),mat.water);river.rotation.x=-Math.PI/2;river.position.set(0,.15,86);scene.add(river);
+const river=new THREE.Mesh(new THREE.PlaneGeometry(330,22),mat.water);river.rotation.x=-Math.PI/2;river.position.set(0,.15,86);scene.add(river);
 // القنطرة
 box(7,1.2,30,mat.wall,0,2.2,86);
 for(let i=-1;i<=1;i++){box(7,2.2,2,mat.tower,0,1.1,86+i*9)}
@@ -1804,7 +1804,7 @@ const WALLH=7;
 function onWall(x,z){const r=Math.hypot(x,z);return r>55.4&&r<60&&!(Math.abs(x)<3.4&&z>0)}
 function parCarZone(x,z){return x>-153&&x<153&&z>-473&&z<-328}
 function carWarn(){const n=performance.now();if(n-(carWarn.t||0)<4000)return;carWarn.t=n;toast('🚫 ممنوع منعًا باتًا دخول السيارات إلى ميدان الاستعراض العسكري… انزل من الدورية وادخل مشيًا',3500)}
-function blocked(x,z,y=0){if(typeof RIDE!=='undefined'&&RIDE.on&&(RIDE.k==='patrol'||(MOUNTS[RIDE.k]&&MOUNTS[RIDE.k].car))&&parCarZone(x,z)){carWarn();return true}if(typeof darBlk==='function'&&darBlk(x,z))return true;const r=Math.hypot(x,z);if(r>175&&!(typeof acadZone==='function'&&acadZone(x,z))&&!(typeof polZone==='function'&&polZone(x,z))&&!(typeof embZone==='function'&&embZone(x,z))&&!(typeof darZone==='function'&&darZone(x,z)))return true;if(typeof embBlk==='function'&&x<-170&&embBlk(x,z,y))return true;if(typeof polBlk==='function'&&polBlk(x,z,y))return true;if(Math.abs(x)>100&&typeof brkBlk==='function'&&brkBlk(x,z,y))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk())return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>3.2)return true;
+function blocked(x,z,y=0){if(typeof RIDE!=='undefined'&&RIDE.on&&(RIDE.k==='patrol'||(MOUNTS[RIDE.k]&&MOUNTS[RIDE.k].car))&&parCarZone(x,z)){carWarn();return true}if(typeof darBlk==='function'&&darBlk(x,z))return true;const r=Math.hypot(x,z);if(r>250&&!(typeof acadZone==='function'&&acadZone(x,z))&&!(typeof polZone==='function'&&polZone(x,z))&&!(typeof embZone==='function'&&embZone(x,z))&&!(typeof darZone==='function'&&darZone(x,z)))return true;if(typeof embBlk==='function'&&x<-170&&embBlk(x,z,y))return true;if(typeof polBlk==='function'&&polBlk(x,z,y))return true;if(Math.abs(x)>100&&typeof brkBlk==='function'&&brkBlk(x,z,y))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk())return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>3.2)return true;
  for(const b of game.obs)if(y+.45<b[4]&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;return false}
 function floorAt(x,z,y){let f=groundY(x,z);if(onWall(x,z)&&y>=WALLH-.6)f=Math.max(f,WALLH);
  for(const b of game.obs)if(b[4]<=y+.6&&b[4]>f&&x>b[0]+.3&&x<b[1]-.3&&z>b[2]+.3&&z<b[3]-.3)f=b[4];if(typeof voxFloor==='function')f=Math.max(f,voxFloor(x,z,y));if(typeof PHQ!=='undefined'&&x>190&&x<223&&z>-73&&z<-19)f=Math.max(f,polFloor(x,z,y));if(Math.abs(x)>100&&z<-170&&typeof brkFloor==='function')f=Math.max(f,brkFloor(x,z,y));return f}
@@ -3891,6 +3891,29 @@ function tailorMenu(){const B=popOpen('🧵 خيّاط الحكايا');HOMEF.ou
  OUTFITS.forEach(([n,h,pr],i)=>{const own=HOMEF.outfits.includes(i);B.appendChild(popBtn('👘 '+n+' · '+(own?(HOMEF.outfit===i?'✅ لابسه':'البسه'):AR(pr)+' دينار'),()=>{if(!own){if(HOMEF.coins<pr){toast('💰 تحتاج '+AR(pr)+' دينار',1800);return}HOMEF.coins-=pr;HOMEF.outfits.push(i);coinsUI()}HOMEF.outfit=i;homeSave();outfitApply();popClose();toast('👘 لبست الثوب '+n,2000)}))});B.appendChild(popClose2())}
 setTimeout(()=>{try{const m=$('gMenu')||$('gTop');if(!$('gDarB')){const b=document.createElement('button');b.id='gDarB';b.textContent='🏠 داري';b.onclick=()=>{m.classList&&m.classList.remove('open');darMenu()};m.insertBefore(b,$('gMap')&&$('gMap').parentNode===m?$('gMap'):null)}}catch(e){}},2600);
 setInterval(()=>{try{if(!game.on||!game.user)return;carBtn();outfitApply();const P=game.p;const v=Math.hypot(P.x-290,P.z-116)<330;if(v!==DAR.vis){DAR.vis=v;DAR.G.visible=v;DAR.show.forEach(m=>m.visible=v)}if(!DAR.asked&&!myHouse()&&darMine()<0&&CLOUD.ready&&NET.ok&&$('gPop').style.display!=='flex'&&(performance.now()-(DAR.t0||(DAR.t0=performance.now())))>12000)darAsk()}catch(e){}},1000);
+
+// ===== توسعة المدينة: الطريق الدائري والشوارع الشعاعية والإنارة والنخيل =====
+var CITYR=250;
+function inZoneAny(x,z){return (typeof acadZone==='function'&&acadZone(x,z))||(typeof embZone==='function'&&embZone(x,z))||(typeof polZone==='function'&&polZone(x,z))||(typeof darZone==='function'&&darZone(x,z))}
+{const segs=[],lamps=[],palms=[];const RR=230;
+ const addSeg=(x1,z1,x2,z2,w)=>{const mx=(x1+x2)/2,mz=(z1+z2)/2;if(inZoneAny(mx,mz)||(Math.abs(mz-86)<13&&Math.abs(mx)<170))return false;segs.push({mx,mz,len:Math.hypot(x2-x1,z2-z1)+.6,ang:Math.atan2(x2-x1,z2-z1),w});return true};
+ const n=150;for(let i=0;i<n;i++){const a1=i/n*Math.PI*2,a2=(i+1)/n*Math.PI*2;const ok=addSeg(Math.cos(a1)*RR,Math.sin(a1)*RR,Math.cos(a2)*RR,Math.sin(a2)*RR,9);if(ok&&i%3===0){for(const s of[-1,1]){const rr=RR+s*6;const x=Math.cos(a1)*rr,z=Math.sin(a1)*rr;if(!inZoneAny(x,z))(i%6===0?lamps:palms).push([x,z])}}}
+ for(let k=0;k<12;k++){const a=k/12*Math.PI*2;for(let r=64;r<RR-5;r+=8){const x1=Math.cos(a)*r,z1=Math.sin(a)*r,x2=Math.cos(a)*(r+8),z2=Math.sin(a)*(r+8);if(Math.hypot(x1,z1)<60)continue;const ok=addSeg(x1,z1,x2,z2,7);if(ok&&(r/8)%3===0){const px=-Math.sin(a)*5.5,pz=Math.cos(a)*5.5;for(const s of[-1,1]){const x=x1+s*px,z=z1+s*pz;if(!inZoneAny(x,z))((r/8)%6===0?lamps:palms).push([x,z])}}}}
+ const G=new THREE.Group();scene.add(G);const B=new THREE.BoxGeometry(1,1,1);const o=new THREE.Object3D();
+ const road=new THREE.InstancedMesh(B,new THREE.MeshStandardMaterial({color:0x4a4e54,roughness:.95}),segs.length);const dash=new THREE.InstancedMesh(B,new THREE.MeshBasicMaterial({color:0xf2e6c4}),segs.length);const curb=new THREE.InstancedMesh(B,new THREE.MeshStandardMaterial({color:0xd9cfb8,roughness:.9}),segs.length*2);
+ segs.forEach((s,i)=>{o.position.set(s.mx,.07,s.mz);o.rotation.set(0,s.ang,0);o.scale.set(s.w,.1,s.len);o.updateMatrix();road.setMatrixAt(i,o.matrix);o.position.y=.13;o.scale.set(.25,.02,s.len*.5);o.updateMatrix();dash.setMatrixAt(i,o.matrix);
+  for(const q of[-1,1]){o.position.set(s.mx+Math.cos(s.ang)*q*(s.w/2+.2),.14,s.mz-Math.sin(s.ang)*q*(s.w/2+.2));o.scale.set(.4,.2,s.len);o.updateMatrix();curb.setMatrixAt(i*2+(q>0?1:0),o.matrix)}});
+ road.receiveShadow=true;G.add(road,dash,curb);
+ const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.12,.18,6.5,6),new THREE.MeshStandardMaterial({color:0x2a2d31,metalness:.6}),lamps.length),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.42,8,6),new THREE.MeshStandardMaterial({color:0xfff3c8,emissive:0xffd27a,emissiveIntensity:1}),lamps.length);
+ lamps.forEach(([x,z],i)=>{o.rotation.set(0,0,0);o.scale.set(1,1,1);o.position.set(x,3.25,z);o.updateMatrix();pole.setMatrixAt(i,o.matrix);o.position.set(x,6.7,z);o.updateMatrix();head.setMatrixAt(i,o.matrix)});G.add(pole,head);
+ const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.32,5,6),new THREE.MeshStandardMaterial({color:0x7a5a3a}),palms.length),leaf=new THREE.InstancedMesh(new THREE.ConeGeometry(2.2,1.6,7),new THREE.MeshStandardMaterial({color:0x2f6a2a}),palms.length);
+ palms.forEach(([x,z],i)=>{o.scale.set(1,1,1);o.rotation.set(0,i,0);o.position.set(x,2.5,z);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);o.position.set(x,5.4,z);o.rotation.set(Math.PI,i,0);o.updateMatrix();leaf.setMatrixAt(i,o.matrix)});G.add(trunk,leaf);
+ // دوّارات بنوافير عند التقاء الطريق الدائري بالشوارع الرئيسية
+ const fM=new THREE.MeshStandardMaterial({color:0xe2cfa4,roughness:.8}),wM=new THREE.MeshStandardMaterial({color:0x3a7ab0,roughness:.2,metalness:.3});
+ for(const [x,z,nm] of[[0,RR,'دوّار الجنوب'],[-RR,0,'دوّار السفارات'],[RR*Math.cos(-.62),RR*Math.sin(-.62),'دوّار الشرطة'],[RR*Math.cos(2.4),RR*Math.sin(2.4),'دوّار الغرب']]){if(inZoneAny(x,z))continue;const c=new THREE.Mesh(new THREE.CylinderGeometry(7,7.4,.6,24),fM);c.position.set(x,.3,z);G.add(c);const w=new THREE.Mesh(new THREE.CylinderGeometry(5.6,5.6,.2,24),wM);w.position.set(x,.62,z);G.add(w);const t=new THREE.Mesh(new THREE.CylinderGeometry(.6,1,3,10),fM);t.position.set(x,1.5,z);G.add(t);
+  const el=document.createElement('div');el.className='lb';el.innerHTML='<b></b><i>الطريق الدائري</i>';el.firstChild.textContent='⛲ '+nm;$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(x,5,z)})}
+ ROADS={G,segs:segs.length,lamps:lamps.length,palms:palms.length}}
+var ROADS;
 
 function loop(t){
  {const ft=t-(PERF.lt||t);PERF.lt=t;if(ft>0&&ft<250){PERF.acc+=ft;PERF.n++}
