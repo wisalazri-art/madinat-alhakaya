@@ -112,8 +112,11 @@ if(!window.THREE){$('loading').textContent='تعذّر تحميل المحرّك
 else{
 const host=$('scene');
 const TOUCH=matchMedia('(pointer: coarse)').matches;
-const QLV=(()=>{let q='';try{q=localStorage.getItem('hakaya-q2')||''}catch(e){}return ['high','mid','low'].includes(q)?q:(TOUCH?'mid':'high')})();
-const renderer=new THREE.WebGLRenderer({antialias:QLV==='high',powerPreference:'high-performance'});
+// حماية الأجهزة الضعيفة: لو الجلسة السابقة انقطعت فجأة (كراش) أو الجهاز ذاكرته قليلة ← جودة خفيفة تلقائيًا
+const QLV=(()=>{let q='';try{q=localStorage.getItem('hakaya-q2')||'';const crashed=localStorage.getItem('hakaya-alive');if(crashed&&q!=='low'&&!localStorage.getItem('hakaya-qman')){q='low';localStorage.setItem('hakaya-q2','low');window.__autoLow=1}
+ localStorage.setItem('hakaya-alive','1');addEventListener('pagehide',()=>{try{localStorage.removeItem('hakaya-alive')}catch(e){}});addEventListener('pageshow',()=>{try{localStorage.setItem('hakaya-alive','1')}catch(e){}});}catch(e){}
+ if(['high','mid','low'].includes(q))return q;const mem=navigator.deviceMemory||0,ios=/iPhone|iPad|iPod/.test(navigator.userAgent);if(TOUCH&&((mem&&mem<=4)||ios))return 'low';return TOUCH?'mid':'high'})();
+const renderer=new THREE.WebGLRenderer({antialias:QLV==='high',powerPreference:'high-performance'});renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{localStorage.setItem('hakaya-q2','low')}catch(_){}const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(10,18,32,.92);color:#F3EAD8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Amiri,serif;font-size:18px;text-align:center;padding:20px';d.innerHTML='<div style="font-size:42px">📱</div><div>جهازك ضغط من رسومات المدينة…<br>حوّلنا اللعبة للجودة الخفيفة عشان تشتغل معك بسلاسة</div><button style="padding:10px 22px;border-radius:12px;border:2px solid #C9A45C;background:#C9A45C;color:#14284a;font-weight:700;font-size:17px">🔄 ادخل من جديد</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)},false);
 const QSET={high:{max:TOUCH?1.75:2,min:1,sh:TOUCH?6:3},mid:{max:1.25,min:.75,sh:12},low:{max:.9,min:.55,sh:30}};
 const PERF={max:Math.min(devicePixelRatio,QSET[QLV].max),min:QSET[QLV].min,sh:QSET[QLV].sh,q:QLV,pr:0,acc:0,n:0,t0:0,fr:0,low:false};PERF.pr=PERF.max;
 renderer.setPixelRatio(PERF.pr);
