@@ -4164,7 +4164,69 @@ function drvHud(dt){if(!DRV.ui)return;const kmh=Math.round(Math.abs(DRV.v)*3.6);
 {const _rt=rideToggle;rideToggle=function(force,kind){const k=kind||(RIDE.on&&RIDE.k)||HOMEF.mount;const wantOn=force!==undefined?force:!(RIDE.on&&RIDE.k===k);
  if(wantOn&&isCarKind(k)){if(HOMEF.lsus&&Date.now()<HOMEF.lsus){toast('🪪 رخصتك مسحوبة… باقي '+AR(Math.ceil((HOMEF.lsus-Date.now())/60000))+' دقيقة',2600);return}if(((HOMEF.cdmg||{})[k]|0)>=100){toast('🚫 سيارتك معطّلة… روح وكالة السيارات للصيانة 🔧',2600);return}}
  _rt(force,kind);const on=drvActive();if(on!==DRV.on){DRV.on=on;drvShow(on);if(on)toast('🚗 القيادة: الستيرنج يسار، البنزين والفرامل يمين · الكيبورد: W بنزين · S فرامل/خلفي · A D ستيرنج',4200)}else if(on)drvShow(true)}}
-function drvTick(dt){const on=drvActive();if(on!==DRV.on){DRV.on=on;drvShow(on)}drvSmoke(dt);if(!on)return;drvLaw(dt);drvHud(dt);if(DRV.shake>0){DRV.shake=Math.max(0,DRV.shake-dt*2.5);camera.position.x+=(Math.random()-.5)*DRV.shake*.5;camera.position.y+=(Math.random()-.5)*DRV.shake*.4}}
+function drvTick(dt){const on=drvActive();if(on!==DRV.on){DRV.on=on;drvShow(on)}drvSmoke(dt);if(!on)return;carWheelSpin(dt);drvLaw(dt);drvHud(dt);if(DRV.shake>0){DRV.shake=Math.max(0,DRV.shake-dt*2.5);camera.position.x+=(Math.random()-.5)*DRV.shake*.5;camera.position.y+=(Math.random()-.5)*DRV.shake*.4}}
+// ===== 🚘 سيارات واقعية: هيكل منحني (Extrude بحواف ناعمة) + زجاج + جنوط + أنوار + مرايا + لوحات (تحل محل الصناديق القديمة) =====
+var CARG={geo:{},mat:{}};
+function carMat(k,make){if(!CARG)CARG={geo:{},mat:{}};return CARG.mat[k]||(CARG.mat[k]=make())}
+function carPaint(c){return carMat('p'+c,()=>new THREE.MeshPhysicalMaterial({color:c,metalness:.3,roughness:.38,clearcoat:1,clearcoatRoughness:.12,envMap:carEnv(),envMapIntensity:.42}))}
+function carExtrude(key,pts,width,bev,arch){if(!CARG)CARG={geo:{},mat:{}};if(CARG.geo[key])return CARG.geo[key];const s=new THREE.Shape();pts.forEach(([u,v],i)=>i?s.lineTo(u,v):s.moveTo(u,v));
+ if(arch){const [wb,r]=arch,ra=r+.09,last=pts[pts.length-1],first=pts[0];s.lineTo(Math.min(last[0],wb+ra+.25),r*.9);s.lineTo(wb+ra,r*.9);s.absarc(wb,r*.9,ra,0,Math.PI,false);s.lineTo(-wb+ra,r*.9);s.absarc(-wb,r*.9,ra,0,Math.PI,false);s.lineTo(Math.max(first[0],-wb-ra-.25),r*.9)}
+ s.closePath();
+ const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.05,width-bev*2),bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:4,curveSegments:14,steps:1});g.translate(0,0,-(width-bev*2)/2);g.rotateY(Math.PI/2);g.computeVertexNormals();return CARG.geo[key]=g}
+function carEnv(){if(CARG.env!==undefined)return CARG.env;try{const pm=new THREE.PMREMGenerator(renderer);const sc=new THREE.Scene();const geo=new THREE.SphereGeometry(50,32,16);const cv=document.createElement('canvas');cv.width=8;cv.height=256;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#cfe3ff');gr.addColorStop(.48,'#ffffff');gr.addColorStop(.52,'#bfa47a');gr.addColorStop(1,'#5a4a36');g.fillStyle=gr;g.fillRect(0,0,8,256);
+ const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.BackSide});sc.add(new THREE.Mesh(geo,m));CARG.env=pm.fromScene(sc,.02).texture;pm.dispose()}catch(e){CARG.env=null}return CARG.env}
+// u: من الأمام (سالب) للخلف (موجب)، v: الارتفاع
+var CAR_SPEC;function carInit(){if(CAR_SPEC)return;if(!CARG)CARG={geo:{},mat:{}};CAR_SPEC={
+ sedan:{L:4.6,W:1.86,r:.36,wb:1.42,body:[[-2.3,.34],[-2.38,.52],[-2.33,.74],[-2.18,.86],[-1.2,.96],[-.85,1.0],[1.3,1.0],[2.08,.98],[2.3,.86],[2.36,.58],[2.28,.36]],cab:[[-.86,.98],[-.18,1.42],[.86,1.44],[1.36,1.0]],roof:[[-.2,1.4],[.88,1.42],[.84,1.47],[-.12,1.46]]},
+ lux:{L:5.2,W:1.95,r:.38,wb:1.7,body:[[-2.6,.34],[-2.66,.55],[-2.6,.8],[-2.42,.9],[-1.35,1.0],[-.95,1.04],[1.5,1.04],[2.35,1.0],[2.58,.88],[2.64,.58],[2.55,.36]],cab:[[-.96,1.02],[-.22,1.5],[1.05,1.52],[1.56,1.04]],roof:[[-.24,1.48],[1.06,1.5],[1.0,1.55],[-.16,1.54]]},
+ taxi:null,patrol:null,
+ suv:{L:4.85,W:1.98,r:.45,wb:1.5,body:[[-2.38,.46],[-2.45,.7],[-2.4,1.02],[-2.2,1.18],[-1.15,1.26],[-.95,1.28],[1.95,1.28],[2.4,1.24],[2.45,.95],[2.42,.5],[2.3,.44]],cab:[[-.96,1.26],[-.45,1.86],[2.2,1.88],[2.36,1.28]],roof:[[-.45,1.84],[2.2,1.86],[2.18,1.94],[-.38,1.92]]},
+ sport:{L:4.5,W:1.95,r:.36,wb:1.38,body:[[-2.25,.28],[-2.32,.42],[-2.2,.62],[-1.0,.8],[-.6,.84],[1.2,.86],[2.05,.86],[2.25,.8],[2.3,.52],[2.22,.3]],cab:[[-.62,.82],[.1,1.16],[.85,1.17],[1.55,.86]],roof:[[.08,1.14],[.86,1.15],[.82,1.19],[.14,1.19]]},
+ pickup:{L:5.25,W:1.95,r:.43,wb:1.65,body:[[-2.6,.46],[-2.66,.7],[-2.6,.98],[-2.4,1.1],[-1.4,1.18],[-1.2,1.2],[2.62,1.2],[2.66,.96],[2.62,.5],[2.5,.44]],cab:[[-1.2,1.18],[-.6,1.82],[.55,1.84],[.62,1.2]],roof:[[-.6,1.8],[.56,1.82],[.54,1.9],[-.54,1.88]]}};
+CAR_SPEC.taxi=CAR_SPEC.sedan;CAR_SPEC.patrol=CAR_SPEC.sedan;}
+function carTextTex(t,bg,fg,w=256,h=64,fs=40){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle='#222';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font='bold '+fs+'px Amiri, "Noto Naskh Arabic", sans-serif';g.fillText(t,w/2,h/2+2);return new THREE.CanvasTexture(c)}
+function realCar(kind,opt={}){carInit();const S=CAR_SPEC[kind]||CAR_SPEC.sedan;const col=opt.color!==undefined?opt.color:(MOUNTS[kind]?MOUNTS[kind].c:0x888888);const g=new THREE.Group();
+ const add=(geo,m,x=0,y=0,z=0,sh=true)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;g.add(o);return o};
+ const base=kind==='taxi'||kind==='patrol'?'sedan':kind;
+ const body=add(carExtrude('b'+base,S.body,S.W,.12,[S.wb,S.r]),kind==='patrol'?carPaint(0xf4f6f8):carPaint(col));
+ const glass=carMat('glass',()=>new THREE.MeshPhysicalMaterial({color:0x101820,metalness:.5,roughness:.04,clearcoat:1,transparent:true,opacity:.9,envMap:carEnv(),envMapIntensity:.8}));
+ add(carExtrude('c'+base,S.cab,S.W-.3,.08),glass);
+ add(carExtrude('r'+base,S.roof,S.W-.36,.06),kind==='patrol'?carPaint(0xf4f6f8):kind==='taxi'?carPaint(0xf2c21a):carPaint(col));
+ const dk=carMat('dk',()=>new THREE.MeshStandardMaterial({color:0x16181b,roughness:.7})),chrome=carMat('cr',()=>new THREE.MeshStandardMaterial({color:0xd8dce2,metalness:1,roughness:.12,envMap:carEnv()}));
+ const BX=CARG.geo.box||(CARG.geo.box=new THREE.BoxGeometry(1,1,1));const bx=(m,sx,sy,sz,x,y,z)=>{const o=add(BX,m,x,y,z,false);o.scale.set(sx,sy,sz);return o};
+ const fz=-S.body[0][0]+.04,rz=-S.body[S.body.length-1][0]-.04;// مقدمة السيارة +z
+ const fr=Math.max(...S.body.map(p=>-p[0]));const rr=Math.min(...S.body.map(p=>-p[0]));
+ // المصدّات السفلية والجوانب
+ bx(dk,S.W+.03,.12,S.wb*2-S.r*2-.3,0,S.r*.95+.06,0);bx(dk,S.W*.92,.18,.12,0,S.body[0][1]+.06,fr-.02);bx(dk,S.W*.92,.18,.12,0,S.body[S.body.length-1][1]+.06,rr+.02);
+ // شبك أمامي + أنوار LED
+ const hl=carMat('hl',()=>new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff4d6,emissiveIntensity:1.2})),tl=carMat('tl',()=>new THREE.MeshStandardMaterial({color:0xd01010,emissive:0xa00000,emissiveIntensity:.9}));
+ const hy=(S.body[2][1]+S.body[3][1])/2;bx(kind==='lux'?chrome:dk,S.W*.42,.2,.05,0,hy-.06,fr+.01);if(kind==='lux')for(let i=-3;i<=3;i++)bx(dk,.03,.18,.06,i*.1,hy-.06,fr+.02);
+ for(const s of[-1,1]){bx(hl,.42,.09,.05,s*(S.W/2-.32),hy+.04,fr-.01);bx(chrome,.44,.02,.055,s*(S.W/2-.32),hy-.02,fr-.01);
+  const ty=(S.body[S.body.length-3][1]+S.body[S.body.length-4][1])/2;bx(tl,.46,.11,.05,s*(S.W/2-.3),ty-.04,rr-.01)}
+ bx(tl,S.W*.5,.03,.05,0,(S.body[S.body.length-3][1]+S.body[S.body.length-4][1])/2-.04,rr-.01);
+ // مرايا ومقابض وخط الأبواب
+ const mz=-S.cab[0][0]-.08,my=S.cab[0][1]+.12;for(const s of[-1,1]){bx(body.material,.22,.12,.16,s*(S.W/2+.08),my,mz);bx(dk,.02,.6,.02,s*(S.W/2+.005),(S.body[4][1]+S.r)/2+.2,mz-.95);for(const dz of[-.35,-1.25])bx(chrome,.03,.04,.16,s*(S.W/2+.01),S.cab[0][1]-.12,mz+dz)}
+ // اللوحات
+ const plT=opt.plate||(kind==='patrol'?'شرطة':'الحكايا '+(100+((kind.length*37)%900)));const pm=new THREE.MeshBasicMaterial({map:carTextTex(plT,kind==='patrol'?'#1f4fbf':'#f7f7f2',kind==='patrol'?'#fff':'#1a2a44')});
+ const pg=new THREE.PlaneGeometry(.52,.13);const p1=new THREE.Mesh(pg,pm);p1.position.set(0,S.body[0][1]+.12,fr+.075);g.add(p1);const p2=new THREE.Mesh(pg,pm);p2.position.set(0,S.body[S.body.length-1][1]+.2,rr-.075);p2.rotation.y=Math.PI;g.add(p2);
+ // الجنوط والكفرات
+ const tyre=carMat('ty',()=>new THREE.MeshStandardMaterial({color:0x111214,roughness:.92})),rim=carMat('rim'+(kind==='sport'||kind==='lux'?1:0),()=>new THREE.MeshStandardMaterial({color:kind==='sport'?0x2a2c30:0x9aa0a8,metalness:.9,roughness:.3,envMap:carEnv(),envMapIntensity:.6}));
+ const tg=CARG.geo['t'+S.r]||(CARG.geo['t'+S.r]=new THREE.CylinderGeometry(S.r,S.r,.28,26)),rg=CARG.geo['rm'+S.r]||(CARG.geo['rm'+S.r]=new THREE.CylinderGeometry(S.r*.66,S.r*.66,.3,20)),sg=CARG.geo['sp'+S.r]||(CARG.geo['sp'+S.r]=new THREE.BoxGeometry(.06,S.r*1.15,.32));
+ const wheels=[];for(const s of[-1,1])for(const wz of[S.wb,-S.wb]){const w=new THREE.Group();w.position.set(s*(S.W/2-.2),S.r,wz);const t=new THREE.Mesh(tg,tyre);t.rotation.z=Math.PI/2;t.castShadow=true;w.add(t);const r=new THREE.Mesh(rg,rim);r.rotation.z=Math.PI/2;w.add(r);for(let k=0;k<5;k++){const sp=new THREE.Mesh(sg,rim);sp.rotation.x=k/5*Math.PI*2;sp.position.x=s*.02;w.add(sp)}g.add(w);wheels.push(w)}
+ // إضافات حسب النوع
+ if(kind==='sport'){bx(body.material,S.W*.9,.05,.36,0,1.02,rr+.18);for(const s of[-1,1])bx(dk,.05,.2,.08,s*.6,.92,rr+.18)}
+ if(kind==='suv'){for(const s of[-1,1])bx(chrome,.05,.05,2.4,s*(S.W/2-.25),1.97,.9);bx(dk,S.W*.96,.06,.14,0,.62,fr+.06)}
+ if(kind==='pickup'){bx(dk,S.W-.3,.06,1.85,0,1.0,1.65);bx(body.material,.08,.4,1.95,S.W/2-.1,1.22,1.65);bx(body.material,.08,.4,1.95,-S.W/2+.1,1.22,1.65);bx(body.material,S.W-.2,.4,.08,0,1.22,2.6);bx(dk,S.W-.3,.05,.1,0,1.42,.72)}
+ if(kind==='taxi'){const st=new THREE.Mesh(new THREE.PlaneGeometry(.7,.2),new THREE.MeshBasicMaterial({map:carTextTex('تاكسي','#111','#f2c21a',256,72,46),side:THREE.DoubleSide}));bx(carPaint(0x111111),.75,.24,.3,0,1.6,-.35);st.position.set(0,1.6,-.19);g.add(st);const s2=st.clone();s2.position.z=-.51;g.add(s2);bx(carPaint(0x111111),.03,.18,S.L*.5,S.W/2+.005,.78,0);bx(carPaint(0x111111),.03,.18,S.L*.5,-S.W/2-.005,.78,0)}
+ if(kind==='patrol'){const P=patMats();bx(P.bl,.02,.2,S.L*.9,S.W/2+.01,.86,0);bx(P.bl,.02,.2,S.L*.9,-S.W/2-.01,.86,0);bx(P.rd,.02,.06,S.L*.9,S.W/2+.012,.73,0);bx(P.rd,.02,.06,S.L*.9,-S.W/2-.012,.73,0);
+  bx(P.dk,1.25,.12,.3,0,1.52,-.3);bx(P.lr,.5,.13,.28,.32,1.62,-.3);bx(P.lb,.5,.13,.28,-.32,1.62,-.3);const dm=new THREE.MeshBasicMaterial({map:carTextTex('شرطة','#ffffff','#1f4fbf',256,64,44),transparent:true});for(const s of[-1,1]){const d=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.27),dm);d.position.set(s*(S.W/2+.03),.88,-.35);d.rotation.y=s*Math.PI/2;g.add(d)}
+  if(opt.drv){const nv=P.nv;bx(nv,.46,.4,.34,.4,1.12,-.1);const hd=new THREE.Mesh(new THREE.SphereGeometry(.15,12,10),P.sk);hd.position.set(.4,1.4,-.08);g.add(hd);bx(nv,.3,.06,.3,.4,1.52,-.08)}}
+ g.userData.legs=[];g.userData.wheels=wheels;return g}
+function carMesh(kind){return realCar(kind)}
+function patrolMesh(drv){return realCar('patrol',{drv:!!drv})}
+// دوران الكفرات أثناء القيادة
+function carWheelSpin(dt){if(typeof DRV==='undefined'||!drvActive()||!hero.mt||!hero.mt.userData.wheels)return;const w=hero.mt.userData.wheels;const a=DRV.v*dt/((CAR_SPEC[RIDE.k]||CAR_SPEC.sedan).r);for(let i=0;i<w.length;i++){const wh=w[i];wh.children.forEach(c=>{if(c.geometry&&c.geometry.type==='BoxGeometry')c.rotation.x+=a});if(i===0||i===2)wh.rotation.y=(DRV.st||0)*.45}}
+
 // ===== 🏢 وكالة الحكايا للسيارات (على الطريق الدائري الجنوبي الغربي) =====
 {const X=-120,Z=131;const S=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o));const B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o};
  B(38,.2,30,S(0xeeeae2,{roughness:.4}),X,.1,Z);B(10,.2,4,S(0x2c3035),X,.1,Z-16);
