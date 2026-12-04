@@ -157,7 +157,7 @@ const pave=new THREE.Mesh(new THREE.CircleGeometry(57,10),mat.pave);pave.rotatio
 box(5.5,.1,112,mat.street,0,.1,-2).castShadow=false;box(5.5,.1,20,mat.street,0,.1,65.5).castShadow=false;box(112,.1,5.5,mat.street,0,.1,0).castShadow=false;
 const river=new THREE.Mesh(new THREE.PlaneGeometry(330,22),mat.water);river.rotation.x=-Math.PI/2;river.position.set(0,.15,86);scene.add(river);
 // القنطرة انشالت بطلب الوليد (٤ ديسمبر) ← ممر حجري مستوي بمستوى الأرض فوق النهر
-box(7,.12,23,mat.street,0,.2,86).castShadow=false;
+
 
 // السور والأبراج
 const R=58,N=10,pts=[];
@@ -1805,7 +1805,7 @@ const WALLH=7;
 function onWall(x,z){const r=Math.hypot(x,z);return r>55.4&&r<60&&!(Math.abs(x)<3.4&&z>0)}
 function parCarZone(x,z){return x>-153&&x<153&&z>-473&&z<-328}
 function carWarn(){const n=performance.now();if(n-(carWarn.t||0)<4000)return;carWarn.t=n;toast('🚫 ممنوع منعًا باتًا دخول السيارات إلى ميدان الاستعراض العسكري… انزل من الدورية وادخل مشيًا',3500)}
-function blocked(x,z,y=0){if(typeof RIDE!=='undefined'&&RIDE.on&&(RIDE.k==='patrol'||(MOUNTS[RIDE.k]&&MOUNTS[RIDE.k].car))&&parCarZone(x,z)){carWarn();return true}if(typeof darBlk==='function'&&darBlk(x,z))return true;const r=Math.hypot(x,z);if(r>250&&!(typeof acadZone==='function'&&acadZone(x,z))&&!(typeof polZone==='function'&&polZone(x,z))&&!(typeof embZone==='function'&&embZone(x,z))&&!(typeof darZone==='function'&&darZone(x,z)))return true;if(typeof embBlk==='function'&&x<-170&&embBlk(x,z,y))return true;if(typeof polBlk==='function'&&polBlk(x,z,y))return true;if(Math.abs(x)>100&&typeof brkBlk==='function'&&brkBlk(x,z,y))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk())return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>3.2&&Math.abs(x)<165)return true;if(typeof gateBlk==='function'&&z>140&&z<180&&gateBlk(x,z,y))return true;
+function blocked(x,z,y=0){if(typeof RIDE!=='undefined'&&RIDE.on&&(RIDE.k==='patrol'||(MOUNTS[RIDE.k]&&MOUNTS[RIDE.k].car))&&parCarZone(x,z)){carWarn();return true}if(typeof darBlk==='function'&&darBlk(x,z))return true;const r=Math.hypot(x,z);if(r>250&&!(typeof acadZone==='function'&&acadZone(x,z))&&!(typeof polZone==='function'&&polZone(x,z))&&!(typeof embZone==='function'&&embZone(x,z))&&!(typeof darZone==='function'&&darZone(x,z)))return true;if(typeof embBlk==='function'&&x<-170&&embBlk(x,z,y))return true;if(typeof polBlk==='function'&&polBlk(x,z,y))return true;if(Math.abs(x)>100&&typeof brkBlk==='function'&&brkBlk(x,z,y))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk())return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>5.3&&Math.abs(x)<165&&Math.abs(x+150)>7.4&&Math.abs(x-108.5)>4.1)return true;if(typeof gateBlk==='function'&&z>140&&z<180&&gateBlk(x,z,y))return true;
  for(const b of game.obs)if(y+.45<b[4]&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;return false}
 function floorAt(x,z,y){let f=groundY(x,z);if(onWall(x,z)&&y>=WALLH-.6)f=Math.max(f,WALLH);
  for(const b of game.obs)if(b[4]<=y+.6&&b[4]>f&&x>b[0]+.3&&x<b[1]-.3&&z>b[2]+.3&&z<b[3]-.3)f=b[4];if(typeof voxFloor==='function')f=Math.max(f,voxFloor(x,z,y));if(typeof PHQ!=='undefined'&&x>190&&x<223&&z>-73&&z<-19)f=Math.max(f,polFloor(x,z,y));if(Math.abs(x)>100&&z<-170&&typeof brkFloor==='function')f=Math.max(f,brkFloor(x,z,y));return f}
@@ -3526,6 +3526,8 @@ function drawMap(){const c=$('gMapC'),g=c.getContext('2d');const S=720/(MAPV.x1-
  let [cx,cz]=m2c(0,0);g.fillStyle='#e6d6b0';g.beginPath();g.arc(cx,cz,57*S,0,7);g.fill();
  // الشوارع
  g.fillStyle='#d2b88c';g.fillRect(cx-2.75*S,m2c(0,-56)[1],5.5*S,113*S);g.fillRect(m2c(-56,0)[0],cz-2.75*S,112*S,5.5*S);g.fillRect(cx-3.2*S,m2c(0,56)[1],6.4*S,42*S);
+ // شبكة الطرق
+ if(typeof RN!=='undefined'){g.fillStyle='#6b6f75';for(const [x,z,ang,len,ty] of RN.segs){const w=ty==='A'?11:ty==='C'?7:5.5;const [u,v]=m2c(x,z);g.save();g.translate(u,v);g.rotate(-ang);g.fillRect(-w/2*S,-len/2*S,w*S,len*S);g.restore()}for(const [x,z,r] of RN.rb){const [u,v]=m2c(x,z);g.beginPath();g.arc(u,v,r*S,0,7);g.fill()}g.fillStyle='#5f8f3c';for(const [x,z,r] of RN.rb){const [u,v]=m2c(x,z);g.beginPath();g.arc(u,v,(r-5.6)*S,0,7);g.fill()}}
  // البيوت
  for(const h of houses){const p=h.grp.position;const [u,v]=m2c(p.x,p.z);const nm=names[h.i];g.fillStyle=h.i===25?'#c0603a':nm?'#c9a45c':'#efe6d2';g.fillRect(u-2.4*S,v-2.4*S,4.8*S,4.8*S);if(nm&&nm===myHouse()){g.strokeStyle='#ff3b3b';g.lineWidth=3;g.strokeRect(u-3*S,v-3*S,6*S,6*S)}}
  // القصر والجامع والمكتبة
@@ -3553,7 +3555,7 @@ $('gMapC').addEventListener('pointerup',e=>{const c=$('gMapC'),r=c.getBoundingCl
  {let bp=null,bd2=26;for(const p of NET.peers.values()){if(!p._uv)continue;const dd=Math.hypot(p._uv[0]-u,p._uv[1]-v);if(dd<bd2){bd2=dd;bp=p}}if(bp){goPeer(bp);return}}
  let best=null,bd=30;for(const d of DESTS){if(!d._uv)continue;const dd=Math.hypot(d._uv[0]-u,d._uv[1]-v);if(dd<bd){bd=dd;best=d}}
  if(best){travel(destPos(best),best.n);return}
- const [x,z]=c2m(u,v);if(blocked(x,z,0)||(z>74.5&&z<97.5&&Math.abs(x)>3.2)){toast('ما تقدر تنزل هنا… اختر مكان ثاني',1600);return}travel([x,0,z],'المكان اللي اخترته')});
+ const [x,z]=c2m(u,v);if(blocked(x,z,0)||(z>74.5&&z<97.5&&Math.abs(x)>5.3&&Math.abs(x+150)>7.4&&Math.abs(x-108.5)>4.1)){toast('ما تقدر تنزل هنا… اختر مكان ثاني',1600);return}travel([x,0,z],'المكان اللي اخترته')});
 addEventListener('keydown',e=>{if(game.on&&!inside&&e.code==='KeyM'&&e.target.tagName!=='INPUT'){$('gMapUI').style.display==='flex'?$('gMapUI').style.display='none':openMap()}});
 
 function camOffset(){const cp=Math.cos(game.pitch);return new THREE.Vector3(Math.sin(game.yaw)*cp,Math.sin(game.pitch),Math.cos(game.yaw)*cp)}
@@ -3970,7 +3972,7 @@ function gateBlk(x,z,y){if(y>=9.5)return false;const dz=Math.abs(z-GATE.z),ax=Ma
    // ذراع الحاجز
    const pv=new THREE.Group();pv.position.set(s*6.6,1.05,164.6);G.add(pv);B(.4,1.1,.4,red,s*6.6,.55,164.6);for(let i=0;i<6;i++){const seg=new THREE.Mesh(new THREE.BoxGeometry(.98,.2,.2),i%2?white:red);seg.position.set(-s*(.5+i),0,0);pv.add(seg)}pv.userData.s=s;GATE.bars.push(pv)})}
  // شارع الاستقبال: نخيل وفوانيس وبيارق من البوابة للجسر
- {const tr=M(0x7a5a3a),lf=M(0x2f6a2a);for(let z=104;z<146;z+=7)[-1,1].forEach(s=>{a(new THREE.CylinderGeometry(.22,.32,5.5,6),tr,s*10.5,2.75,z);const c=a(new THREE.ConeGeometry(2.3,1.6,7),lf,s*10.5,5.9,z);c.rotation.x=Math.PI;
+ {const tr=M(0x7a5a3a),lf=M(0x2f6a2a);for(let z=118;z<146;z+=7)[-1,1].forEach(s=>{a(new THREE.CylinderGeometry(.22,.32,5.5,6),tr,s*10.5,2.75,z);const c=a(new THREE.ConeGeometry(2.3,1.6,7),lf,s*10.5,5.9,z);c.rotation.x=Math.PI;
    a(new THREE.CylinderGeometry(.1,.14,4.6,6),dark,s*6.6,2.3,z+3.5);const lm=a(new THREE.SphereGeometry(.38,10,8),M(0xfff3c8,{emissive:0xffd27a,emissiveIntensity:1}),s*6.6,4.75,z+3.5);lm.castShadow=false})}
  {const fM=M(0xe2cfa4),wM=M(0x3a7ab0,{roughness:.2,metalness:.3});[-1,1].forEach(s=>{const x=s*20,z=124;a(new THREE.CylinderGeometry(5,5.4,.8,8),fM,x,.4,z);a(new THREE.CylinderGeometry(4.2,4.2,.2,8),wM,x,.82,z);a(new THREE.CylinderGeometry(.5,.9,2.6,8),fM,x,1.6,z);a(new THREE.SphereGeometry(.9,12,8),gold,x,3.2,z)})}
  // الحرس والشرطة
@@ -3992,31 +3994,67 @@ function gateTick(t){const P=game.p,ok=passOK(),near=game.on&&P&&Math.hypot(P.x,
  for(const b of GATE.bars){const tg=up?b.userData.s*1.35:0;b.rotation.z+=(tg-b.rotation.z)*.12}
  for(const w of GATE.walkers){const k=(Math.sin(t/9000+w.ph)+1)/2,x=w.s*(w.x0+(w.x1-w.x0)*k),dir=Math.cos(t/9000+w.ph)*w.s;w.c.g.position.x=x;w.c.g.rotation.y=dir>0?Math.PI/2:-Math.PI/2;const sw=Math.sin(t/200+w.ph)*.5;if(w.c.arms){w.c.arms[0].rotation.x=sw;w.c.arms[1].rotation.x=-sw}}}
 
-// ===== توسعة المدينة: الطريق الدائري والشوارع الشعاعية والإنارة والنخيل =====
+// ===== شبكة الطرق (تخطيط ٤ ديسمبر): طريق دائري بدوّارات + محاور وشوارع تجميعية + أرصفة وممرات مشاة وإنارة وإشارات ولوحات =====
 var CITYR=250;
 function inZoneAny(x,z){return (typeof acadZone==='function'&&acadZone(x,z))||(typeof embZone==='function'&&embZone(x,z))||(typeof polZone==='function'&&polZone(x,z))||(typeof darZone==='function'&&darZone(x,z))}
-{const segs=[],lamps=[],palms=[];const RR=230;
- // صناديق كل المباني والأسوار والقطع الموجودة، عشان الشوارع ما تمر من فوقها
- const OB=[];{const bx=new THREE.Box3();scene.updateMatrixWorld(true);scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const g=o.geometry;if(!g)return;const ty=g.type;if(ty==='PlaneGeometry'||ty==='CircleGeometry'||ty==='RingGeometry')return;bx.setFromObject(o);if(!isFinite(bx.min.x))return;const sx=bx.max.x-bx.min.x,sz=bx.max.z-bx.min.z;if(sx>160||sz>160||bx.max.y<.05)return;OB.push([bx.min.x-1,bx.max.x+1,bx.min.z-1,bx.max.z+1])})}
- const hitOB=(x,z,r)=>{for(const b of OB){if(x>b[0]-r&&x<b[1]+r&&z>b[2]-r&&z<b[3]+r)return true}return false};
- const addSeg=(x1,z1,x2,z2,w)=>{const mx=(x1+x2)/2,mz=(z1+z2)/2;if(inZoneAny(mx,mz)||(Math.abs(mz-86)<13&&Math.abs(mx)<170))return false;if(hitOB(x1,z1,w/2)||hitOB(mx,mz,w/2)||hitOB(x2,z2,w/2))return false;segs.push({mx,mz,len:Math.hypot(x2-x1,z2-z1)+.6,ang:Math.atan2(x2-x1,z2-z1),w});return true};
- const n=150;for(let i=0;i<n;i++){const a1=i/n*Math.PI*2,a2=(i+1)/n*Math.PI*2;const ok=addSeg(Math.cos(a1)*RR,Math.sin(a1)*RR,Math.cos(a2)*RR,Math.sin(a2)*RR,9);if(ok&&i%3===0){for(const s of[-1,1]){const rr=RR+s*6;const x=Math.cos(a1)*rr,z=Math.sin(a1)*rr;if(!inZoneAny(x,z)&&!hitOB(x,z,.8))(i%6===0?lamps:palms).push([x,z])}}}
- for(let k=0;k<12;k++){const a=k/12*Math.PI*2;let run=0;for(let r=RR-12;r>=64;r-=8){const x1=Math.cos(a)*r,z1=Math.sin(a)*r,x2=Math.cos(a)*(r+8),z2=Math.sin(a)*(r+8);const ok=addSeg(x1,z1,x2,z2,7);if(!ok)break;run++;if(run%3===1){const px=-Math.sin(a)*5.5,pz=Math.cos(a)*5.5;for(const s of[-1,1]){const x=x1+s*px,z=z1+s*pz;if(!inZoneAny(x,z)&&!hitOB(x,z,.8))(run%6===1?lamps:palms).push([x,z])}}}}
- const G=new THREE.Group();scene.add(G);const B=new THREE.BoxGeometry(1,1,1);const o=new THREE.Object3D();
- const road=new THREE.InstancedMesh(B,new THREE.MeshStandardMaterial({color:0x4a4e54,roughness:.95}),segs.length);const dash=new THREE.InstancedMesh(B,new THREE.MeshBasicMaterial({color:0xf2e6c4}),segs.length);const curb=new THREE.InstancedMesh(B,new THREE.MeshStandardMaterial({color:0xd9cfb8,roughness:.9}),segs.length*2);
- segs.forEach((s,i)=>{o.position.set(s.mx,.07,s.mz);o.rotation.set(0,s.ang,0);o.scale.set(s.w,.1,s.len);o.updateMatrix();road.setMatrixAt(i,o.matrix);o.position.y=.13;o.scale.set(.25,.02,s.len*.5);o.updateMatrix();dash.setMatrixAt(i,o.matrix);
-  for(const q of[-1,1]){o.position.set(s.mx+Math.cos(s.ang)*q*(s.w/2+.2),.14,s.mz-Math.sin(s.ang)*q*(s.w/2+.2));o.scale.set(.4,.2,s.len);o.updateMatrix();curb.setMatrixAt(i*2+(q>0?1:0),o.matrix)}});
- road.receiveShadow=true;G.add(road,dash,curb);
- const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.12,.18,6.5,6),new THREE.MeshStandardMaterial({color:0x2a2d31,metalness:.6}),lamps.length),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.42,8,6),new THREE.MeshStandardMaterial({color:0xfff3c8,emissive:0xffd27a,emissiveIntensity:1}),lamps.length);
- lamps.forEach(([x,z],i)=>{o.rotation.set(0,0,0);o.scale.set(1,1,1);o.position.set(x,3.25,z);o.updateMatrix();pole.setMatrixAt(i,o.matrix);o.position.set(x,6.7,z);o.updateMatrix();head.setMatrixAt(i,o.matrix)});G.add(pole,head);
- const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.32,5,6),new THREE.MeshStandardMaterial({color:0x7a5a3a}),palms.length),leaf=new THREE.InstancedMesh(new THREE.ConeGeometry(2.2,1.6,7),new THREE.MeshStandardMaterial({color:0x2f6a2a}),palms.length);
- palms.forEach(([x,z],i)=>{o.scale.set(1,1,1);o.rotation.set(0,i,0);o.position.set(x,2.5,z);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);o.position.set(x,5.4,z);o.rotation.set(Math.PI,i,0);o.updateMatrix();leaf.setMatrixAt(i,o.matrix)});G.add(trunk,leaf);
- // دوّارات بنوافير عند التقاء الطريق الدائري بالشوارع الرئيسية
- const fM=new THREE.MeshStandardMaterial({color:0xe2cfa4,roughness:.8}),wM=new THREE.MeshStandardMaterial({color:0x3a7ab0,roughness:.2,metalness:.3});
- for(const [x,z,nm] of[[0,RR,'دوّار الجنوب'],[-RR,0,'دوّار السفارات'],[RR*Math.cos(-.62),RR*Math.sin(-.62),'دوّار الشرطة'],[RR*Math.cos(2.4),RR*Math.sin(2.4),'دوّار الغرب']]){if(inZoneAny(x,z)||hitOB(x,z,7.5))continue;const c=new THREE.Mesh(new THREE.CylinderGeometry(7,7.4,.6,24),fM);c.position.set(x,.3,z);G.add(c);const w=new THREE.Mesh(new THREE.CylinderGeometry(5.6,5.6,.2,24),wM);w.position.set(x,.62,z);G.add(w);const t=new THREE.Mesh(new THREE.CylinderGeometry(.6,1,3,10),fM);t.position.set(x,1.5,z);G.add(t);
-  const el=document.createElement('div');el.className='lb';el.innerHTML='<b></b><i>الطريق الدائري</i>';el.firstChild.textContent='⛲ '+nm;$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(x,5,z)})}
- ROADS={G,segs:segs.length,lamps:lamps.length,palms:palms.length}}
+var RN={"segs":[[-75.5,-135.0,1.5708,132.0,"A","طريق الحكايا الدائري"],[55.25,-135.0,1.5708,91.5,"A","طريق الحكايا الدائري"],[-150.0,-68.0,0.0,117.0,"A","طريق الحكايا الدائري"],[-150.0,53.5,0.0,88.0,"A","طريق الحكايا الدائري"],[-20.25,106.0,1.5708,242.5,"A","طريق الحكايا الدائري"],[108.5,-14.5,0.0,226.0,"L","طريق الحكايا الدائري"],[0.0,88.0,3.1416,25.0,"A","شارع قرطبة"],[-165.75,0.0,-1.5708,12.5,"A","شارع السفارات"],[-128.25,-55.0,1.5708,32.5,"C","شارع الثغر"],[-122.25,-15.0,1.5708,44.5,"C","شارع المعسكر"],[-131.25,25.0,1.5708,26.5,"C","شارع الدواوين"],[60.0,-114.75,0.0,29.5,"C","شارع البردوعي"],[149.62,-95.0,1.5708,76.75,"C","شارع الشرطة"],[188.0,-87.5,0.0,15.0,"C","شارع الشرطة"],[141.0,106.0,1.5708,50.0,"C","شارع الدار"]],"rb":[[0,-135,10,"دوّار الأكاديمية"],[-150,0,10,"دوّار السفارات"],[-150,-135,9,"دوّار بلنسية"],[-150,106,9,"دوّار إشبيلية"],[108.5,106,8,"دوّار غرناطة"],[108.5,-135,8,"دوّار طليطلة"]],"walk":[[8.5,140.5,-150,-135,1.5707963267948966,-6.6,2.2],[8.5,140.5,-150,-135,1.5707963267948966,6.6,2.2],[9.5,101.5,0,-135,1.5707963267948966,-6.6,2.2],[9.5,101.5,0,-135,1.5707963267948966,6.6,2.2],[8.5,126.5,-150,-135,0.0,-6.6,2.2],[8.5,126.5,-150,-135,0.0,6.6,2.2],[9.5,73.5,-150,0,0.0,-6.6,2.2],[9.5,73.5,-150,0,0.0,6.6,2.2],[8.5,136.5,-150,106,1.5707963267948966,-6.6,2.2],[164.5,252.5,-150,106,1.5707963267948966,-6.6,2.2],[8.5,140.5,-150,106,1.5707963267948966,6.6,2.2],[160.5,252.5,-150,106,1.5707963267948966,6.6,2.2],[7.5,207.5,108.5,-135,0.0,-3.55,1.6],[7.5,95.5,108.5,-135,0.0,3.55,1.6],[9.5,23.5,-150,0,-1.5707963267948966,-6.6,2.2],[9.5,23.5,-150,0,-1.5707963267948966,6.6,2.2],[5.5,39.5,-150,-55,1.5707963267948966,-4.4,1.8],[5.5,39.5,-150,-55,1.5707963267948966,4.4,1.8],[5.5,51.5,-150,-15,1.5707963267948966,-4.4,1.8],[5.5,51.5,-150,-15,1.5707963267948966,4.4,1.8],[5.5,33.5,-150,25,1.5707963267948966,-4.4,1.8],[5.5,33.5,-150,25,1.5707963267948966,4.4,1.8],[5.5,35.5,60,-135,0.0,-4.4,1.8],[5.5,35.5,60,-135,0.0,4.4,1.8],[2.75,80.75,108.5,-95,1.5707963267948966,-4.4,1.8],[2.75,80.75,108.5,-95,1.5707963267948966,4.4,1.8],[0.0,16.0,188,-95,0.0,-4.4,1.8],[0.0,16.0,188,-95,0.0,4.4,1.8],[7.5,57.5,108.5,106,1.5707963267948966,-4.4,1.8],[7.5,57.5,108.5,106,1.5707963267948966,4.4,1.8]],"lamps":[[-135.5,-127.7,1.571,-1],[-109.5,-142.3,1.571,1],[-83.5,-127.7,1.571,-1],[-57.5,-142.3,1.571,1],[-31.5,-127.7,1.571,-1],[15.5,-127.7,1.571,-1],[41.5,-142.3,1.571,1],[67.5,-127.7,1.571,-1],[93.5,-142.3,1.571,1],[-157.3,-120.5,0.0,-1],[-142.7,-94.5,0.0,1],[-157.3,-68.5,0.0,-1],[-142.7,-42.5,0.0,1],[-157.3,-16.5,0.0,-1],[-157.3,15.5,0.0,-1],[-142.7,41.5,0.0,1],[-157.3,67.5,0.0,-1],[-135.5,113.3,1.571,-1],[-83.5,113.3,1.571,-1],[-31.5,113.3,1.571,-1],[20.5,113.3,1.571,-1],[72.5,113.3,1.571,-1],[104.55,-121.5,0.0,-1],[112.45,-91.5,0.0,1],[104.55,-61.5,0.0,-1],[104.55,-1.5,0.0,-1],[104.55,58.5,0.0,-1],[-165.5,-7.3,-1.571,-1],[-138.5,-50.1,1.571,-1],[-138.5,-10.1,1.571,-1],[-108.5,-19.9,1.571,1],[-138.5,29.9,1.571,-1],[55.1,-123.5,0.0,-1],[117.25,-90.1,1.571,-1],[147.25,-99.9,1.571,1],[177.25,-90.1,1.571,-1],[183.1,-89.0,0.0,-1],[122.0,110.9,1.571,-1],[152.0,101.1,1.571,1]],"palms":[[-122.5,-135.0],[-96.5,-135.0],[-70.5,-135.0],[-44.5,-135.0],[-18.5,-135.0],[28.5,-135.0],[54.5,-135.0],[80.5,-135.0],[-150.0,-107.5],[-150.0,-81.5],[-150.0,-55.5],[-150.0,-29.5],[-150.0,28.5],[-150.0,54.5],[-150.0,80.5],[-122.5,106.0],[-96.5,106.0],[-70.5,106.0],[-44.5,106.0],[-18.5,106.0],[33.5,106.0],[59.5,106.0],[85.5,106.0]],"zebra":[[-138.3,-135.0,1.5708,11],[-12.7,-135.0,1.5708,11],[12.7,-135.0,1.5708,11],[97.8,-135.0,1.5708,11],[-150.0,-123.3,0.0,11],[-150.0,-12.7,0.0,11],[-150.0,12.7,0.0,11],[-150.0,94.3,0.0,11],[-138.3,106.0,1.5708,11],[97.8,106.0,1.5708,11],[108.5,-124.3,0.0,5.5],[108.5,95.3,0.0,5.5],[0.0,97.3,3.1416,11],[-162.7,0.0,-1.5708,11],[-141.3,-55.0,1.5708,7],[-141.3,-15.0,1.5708,7],[-141.3,25.0,1.5708,7],[60.0,-126.3,0.0,7],[114.45,-95.0,1.5708,7],[119.2,106.0,1.5708,7]],"signs":[[13,-122,"دوّار الأكاديمية"],[-137,13,"دوّار السفارات"],[-138,-123,"دوّار بلنسية"],[-138,118,"دوّار إشبيلية"],[119.5,117,"دوّار غرناطة"],[119.5,-124,"دوّار طليطلة"],[-134.0,-143.9,"طريق الحكايا الدائري"],[-8.9,90.0,"شارع قرطبة"],[-8.9,-151.0,"شارع الأكاديمية"],[-166.0,8.9,"شارع السفارات"],[-136.0,-61.5,"شارع الثغر"],[-136.0,-21.5,"شارع المعسكر"],[-136.0,18.5,"شارع الدواوين"],[66.5,-121.0,"شارع البردوعي"],[122.5,-101.5,"شارع الشرطة"],[194.5,-81.0,"شارع الشرطة"],[122.5,99.5,"شارع الدار"]],"tj":[[0,106,12],[-150,-55,11],[-150,-15,11],[-150,25,11],[60,-135,11],[108.5,-95,7]],"cause":[[-150,7.7],[108.5,4.35]],"xing":[[0,106]]};
 var ROADS;
+{const G=new THREE.Group();scene.add(G);const BX=new THREE.BoxGeometry(1,1,1);const o=new THREE.Object3D();
+ const W={A:{w:11,med:1.4,side:2.2},C:{w:7,med:0,side:1.8},L:{w:5.5,med:0,side:1.6}};
+ const MS=(c,x={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.92},x));
+ const mAsph=MS(0x2c3035,{roughness:.97}),mLine=new THREE.MeshBasicMaterial({color:0xf4f1e8}),mYel=new THREE.MeshBasicMaterial({color:0xf2c230}),mWalk=MS(0xd8ccb2),mCurb=MS(0xbfb39a),mGrass=MS(0x5f8f3c),mMed=MS(0xcfc2a6);
+ const L={asph:[],line:[],yel:[],walk:[],curb:[],med:[]};
+ const put=(k,x,y,z,ang,sx,sy,sz)=>L[k].push([x,y,z,ang,sx,sy,sz]);
+ const Y=.17; // سطح الإسفلت (فوق الماء .15)
+ const rects=[]; // مستطيلات الطرق لإخفاء الزينة اللي تحتها
+ for(const [cx,cz,ang,len,ty] of RN.segs){const t=W[ty],ux=Math.sin(ang),uz=Math.cos(ang),px=uz,pz=-ux;
+  put('asph',cx,Y-.05,cz,ang,t.w,.1,len);rects.push([cx,cz,ang,len/2,t.w/2]);
+  // خطوط الحافة البيضاء
+  for(const s of[-1,1])put('line',cx+px*s*(t.w/2-.35),Y+.006,cz+pz*s*(t.w/2-.35),ang,.15,.012,len-.4);
+  if(t.med){// جزيرة وسطية مرتفعة + خط متقطع لكل اتجاه (مساران بكل اتجاه)
+   put('med',cx,Y+.1,cz,ang,t.med,.2,len-1);for(const s of[-1,1])put('yel',cx+px*s*(t.med/2+.25),Y+.006,cz+pz*s*(t.med/2+.25),ang,.12,.012,len-1);
+   const lane=(t.w-t.med)/2;for(let a=-len/2+2;a<len/2-3;a+=6)for(const s of[-1,1]){const off=s*(t.med/2+lane/2);put('line',cx+ux*(a+1.5)+px*off,Y+.006,cz+uz*(a+1.5)+pz*off,ang,.13,.012,3)}}
+  else{for(let a=-len/2+2;a<len/2-3;a+=6)put('line',cx+ux*(a+1.5),Y+.006,cz+uz*(a+1.5),ang,.14,.012,3)}}
+ // الأرصفة والبردورات
+ for(const [a0,a1,x1,z1,ang,off,sw] of RN.walk){const ux=Math.sin(ang),uz=Math.cos(ang),am=(a0+a1)/2,ln=a1-a0;const x=x1+ux*am+uz*off,z=z1+uz*am-ux*off;put('walk',x,.13,z,ang,sw,.26,ln);const ci=Math.sign(off)*(Math.abs(off)-sw/2);put('curb',x1+ux*am+uz*ci,.15,z1+uz*am-ux*ci,ang,.25,.3,ln)}
+ // تقاطعات T
+ for(const [x,z,s] of RN.tj){put('asph',x,Y-.05,z,0,s,.1,s);rects.push([x,z,0,s/2,s/2])}
+ // ممرات المشاة (زيبرا)
+ const zeb=(x,z,ang,w,dep=3)=>{const ux=Math.sin(ang),uz=Math.cos(ang);for(let b=-w/2+.6;b<=w/2-.5;b+=1.1)put('line',x+uz*b,Y+.008,z-ux*b,ang,.55,.012,dep)};
+ for(const [x,z,ang,w] of RN.zebra)zeb(x,z,ang,w);
+ for(const [x,z] of RN.xing){zeb(x-8,z,0,11,2.2);zeb(x+8,z,0,11,2.2)}
+ // الدوّارات: إسفلت + جزيرة خضراء ببردورة + نافورة ونخلة + خط أبيض
+ const disc=(r,h,m,x,y,z,seg=40)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);c.position.set(x,y,z);c.receiveShadow=true;G.add(c);return c};
+ const fM=MS(0xe2cfa4,{roughness:.8}),wM=new THREE.MeshStandardMaterial({color:0x3a7ab0,roughness:.2,metalness:.3});
+ for(const [x,z,r] of RN.rb){disc(r,.1,mAsph,x,Y-.05,z);rects.push([x,z,0,r,r,1]);const ir=r-5.6;
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(r-.4,.07,4,48),mLine);ring.rotation.x=Math.PI/2;ring.position.set(x,Y+.01,z);G.add(ring);
+  disc(ir+.3,.32,mCurb,x,.2,z);disc(ir,.36,mGrass,x,.22,z);disc(1.6,.7,fM,x,.5,z,16);disc(1.25,.1,wM,x,.86,z,16);disc(.35,2.2,fM,x,1.2,z,8);
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+.6,rr=ir*.65;RN.palms.push([x+Math.cos(a)*rr,z+Math.sin(a)*rr])}}
+ // الممرات فوق النهر (بدل الجسر): حواف حجرية واطية
+ for(const [x,hw] of RN.cause)for(const s of[-1,1])put('curb',x+s*(hw+.2),.3,86,0,.4,.5,23);
+ const inst=(k,m,sh)=>{const a=L[k];if(!a.length)return;const im=new THREE.InstancedMesh(BX,m,a.length);a.forEach((q,i)=>{o.position.set(q[0],q[1],q[2]);o.rotation.set(0,q[3],0);o.scale.set(q[4],q[5],q[6]);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.receiveShadow=true;im.castShadow=!!sh;G.add(im)};
+ inst('asph',mAsph);inst('line',mLine);inst('yel',mYel);inst('walk',mWalk);inst('curb',mCurb);inst('med',mMed);
+ // أعمدة الإنارة (عمود + ذراع + كشاف)
+ {const n=RN.lamps.length;const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.1,.16,7,6),MS(0x2a2d31,{metalness:.6}),n),arm=new THREE.InstancedMesh(BX,MS(0x2a2d31,{metalness:.6}),n),hd=new THREE.InstancedMesh(BX,new THREE.MeshStandardMaterial({color:0xfff3c8,emissive:0xffd27a,emissiveIntensity:1}),n);
+  RN.lamps.forEach(([x,z,ang,s],i)=>{const ux=Math.sin(ang),uz=Math.cos(ang);const ix=-uz*s,iz=ux*s;o.rotation.set(0,0,0);o.scale.set(1,1,1);o.position.set(x,3.5,z);o.updateMatrix();pole.setMatrixAt(i,o.matrix);
+   o.rotation.set(0,ang,0);o.position.set(x+ix*.9,6.9,z+iz*.9);o.scale.set(1.9,.12,.12);o.rotation.set(0,ang+Math.PI/2,0);o.updateMatrix();arm.setMatrixAt(i,o.matrix);o.position.set(x+ix*1.8,6.78,z+iz*1.8);o.scale.set(.75,.16,.4);o.updateMatrix();hd.setMatrixAt(i,o.matrix)});G.add(pole,arm,hd)}
+ // النخيل (الجزر الوسطية والدوّارات)
+ {const n=RN.palms.length;const tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.2,.3,5,6),MS(0x7a5a3a),n),lf=new THREE.InstancedMesh(new THREE.ConeGeometry(2,1.5,7),MS(0x2f6a2a),n);
+  RN.palms.forEach(([x,z],i)=>{o.scale.set(1,1,1);o.rotation.set(0,i,0);o.position.set(x,2.6,z);o.updateMatrix();tr.setMatrixAt(i,o.matrix);o.position.set(x,5.5,z);o.rotation.set(Math.PI,i,0);o.updateMatrix();lf.setMatrixAt(i,o.matrix)});tr.castShadow=true;G.add(tr,lf)}
+ // إشارات المرور عند تقاطع قرطبة (تتبدّل كل ٨ ثواني)
+ const TL={A:[],B:[]};{const mk=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.08});
+  for(const [x,z] of RN.xing)for(const [dx,dz,ph] of[[-7,-7.5,'A'],[7,7.5,'A'],[7,-7.5,'B'],[-7,7.5,'B']]){const X=x+dx,Z=z+dz;const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,4,6),MS(0x2a2d31,{metalness:.5}));p.position.set(X,2,Z);G.add(p);
+   const bx=new THREE.Mesh(BX,MS(0x15171a));bx.scale.set(.45,1.3,.45);bx.position.set(X,4.4,Z);G.add(bx);const ms=[mk(0xff2a2a),mk(0xffc21a),mk(0x2aff6a)];ms.forEach((m,k)=>{for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),m);l.position.set(X,4.8-k*.4,Z+s*.24);G.add(l)}});TL[ph].push(ms)}
+  const tick=()=>{const k=Math.floor(Date.now()/8000)%2,y=(Date.now()%8000)>6800;for(const ph of['A','B']){const go=(ph==='A')===(k===0);TL[ph].forEach(([r,yl,g])=>{r.emissiveIntensity=go&&!y?.08:(go&&y?.08:1.4);yl.emissiveIntensity=go&&y?1.4:.08;g.emissiveIntensity=go&&!y?1.4:.08})}};tick();setInterval(tick,700)}
+ // لوحات أسماء الشوارع والدوّارات (خضراء بخط أبيض)
+ const signTex=t=>{const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#0d5a32';g.fillRect(0,0,512,128);g.strokeStyle='#ffffff';g.lineWidth=7;g.strokeRect(8,8,496,112);g.fillStyle='#ffffff';g.textAlign='center';g.textBaseline='middle';let fs=62;g.font='bold '+fs+'px Amiri, "Noto Naskh Arabic", serif';while(g.measureText(t).width>470&&fs>26){fs-=4;g.font='bold '+fs+'px Amiri, "Noto Naskh Arabic", serif'}g.fillText(t,256,66);const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;return tx};
+ for(const [x,z,t] of RN.signs){const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,3.6,6),MS(0x8a9096,{metalness:.6}));p.position.set(x,1.8,z);G.add(p);const m=new THREE.MeshBasicMaterial({map:signTex(t),side:THREE.DoubleSide});
+  for(const r of[0,Math.PI/2]){const s=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.65),m);s.position.set(x,3.75+(r?0.75:0),z);s.rotation.y=r;G.add(s)}}
+ // إخفاء الزينة الصغيرة (نخل/فوانيس قديمة) اللي صارت فوق الطريق
+ {const bx=new THREE.Box3();scene.updateMatrixWorld(true);const hide=[];scene.children.forEach(ob=>{if(ob===G||!ob.isMesh||ob.isInstancedMesh)return;bx.setFromObject(ob);if(!isFinite(bx.min.x))return;if(bx.max.x-bx.min.x>4.6||bx.max.z-bx.min.z>4.6||bx.max.y<.3)return;const x=(bx.min.x+bx.max.x)/2,z=(bx.min.z+bx.max.z)/2;
+   for(const [cx,cz,ang,hl,hw,circ] of rects){let hit;if(circ)hit=Math.hypot(x-cx,z-cz)<hl+.3;else{const dx=x-cx,dz=z-cz,ux=Math.sin(ang),uz=Math.cos(ang);hit=Math.abs(dx*ux+dz*uz)<hl+.3&&Math.abs(dx*uz-dz*ux)<hw+.3}if(hit){hide.push(ob);break}}});hide.forEach(ob=>ob.visible=false);G.userData.hid=hide.length}
+ G.userData.rects=rects;ROADS={G,segs:RN.segs.length,lamps:RN.lamps.length,palms:RN.palms.length}}
+
 
 function loop(t){
  {const ft=t-(PERF.lt||t);PERF.lt=t;if(ft>0&&ft<250){PERF.acc+=ft;PERF.n++}
