@@ -87,6 +87,19 @@ body.cine #cineExit{display:block;background:transparent}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/effects/OutlineEffect.js"></script>
 <script>
+// ===== ⚡ تحسين الأداء: تقليل مثلثات الأشكال الدائرية + أضواء نقطية محدودة قرب الكاميرا =====
+(function(){let q='mid';try{q=localStorage.getItem('hakaya-q2')||'mid'}catch(e){}if(window.__autoLowQ)q='low';
+ const C=q==='low'?[12,8,10,12]:q==='high'?[24,16,18,24]:[16,11,12,16];window.__PERFQ=q;
+ const S=THREE.SphereGeometry;THREE.SphereGeometry=class extends S{constructor(r,w,h,a,b,c,d){const rr=r==null?1:r,cw=rr<.12?6:rr<.3?Math.min(10,C[0]):C[0],ch=rr<.12?4:rr<.3?Math.min(7,C[1]):C[1];super(r,Math.max(3,Math.min(w==null?32:w,cw)),Math.max(2,Math.min(h==null?16:h,ch)),a,b,c,d)}};
+ const Cy=THREE.CylinderGeometry;THREE.CylinderGeometry=class extends Cy{constructor(rt,rb,h,rs,hs,o,ts,tl){super(rt,rb,h,Math.max(3,Math.min(rs==null?8:rs,C[2])),hs,o,ts,tl)}};
+ const Co=THREE.ConeGeometry;THREE.ConeGeometry=class extends Co{constructor(r,h,rs,hs,o,ts,tl){super(r,h,Math.max(3,Math.min(rs==null?8:rs,C[2])),hs,o,ts,tl)}};
+ const To=THREE.TorusGeometry;THREE.TorusGeometry=class extends To{constructor(r,t,rs,ts,a){super(r,t,Math.max(3,Math.min(rs==null?8:rs,6)),Math.max(3,Math.min(ts==null?6:ts,C[3])),a)}};
+ const PL=THREE.PointLight;const PLS=window.__PLS=[];const K=q==='high'?4:q==='mid'?2:0;
+ THREE.PointLight=class extends PL{constructor(...a){super(...a);this._on=false;this._uv=true;PLS.push(this);Object.defineProperty(this,'visible',{configurable:true,get(){return this._on},set(v){this._uv=v}})}};
+ const tmp=new THREE.Vector3();
+ setInterval(()=>{try{if(typeof camera==='undefined'||!PLS.length)return;const cp=camera.position;const L=[];for(const l of PLS){l._on=false;if(!l._uv||!l.parent||l.intensity<=0)continue;let o=l,ok=true;while(o){if(o!==l&&o.visible===false){ok=false;break}o=o.parent}if(!ok)continue;l.getWorldPosition(tmp);L.push([tmp.distanceToSquared(cp),l])}
+  L.sort((a,b)=>a[0]-b[0]);for(let i=0;i<Math.min(K,L.length);i++)L[i][1]._on=true}catch(e){}},600)})();
+
 {
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const DISTRICTS=[
