@@ -2075,19 +2075,72 @@ const COP={g:null,on:false,t0:0,p:new THREE.Vector3(),jailUntil:0};
 const MW={on:false,n:0};function mwOk(u){if(!u)return false;return !!((typeof milTitle==='function'&&milTitle(u))||(typeof isMil==='function'&&isMil(u))||(typeof polOk==='function'&&polOk(u))||(typeof acadStaff==='function'&&acadStaff(u))||HOMEF.pol||HOMEF.rof)}
 function mwToggle(){if(!game.user||!mwOk(game.user.u)){toast('🎖️ المشي العسكري للعسكريين بس',1800);return}MW.on=!MW.on;HOMEF.mw=MW.on?1:0;homeSave();const b=$('gMwB');if(b)b.style.opacity=MW.on?1:.55;toast(MW.on?'🎖️ المشي العسكري: شغّال… رفعة يد وضرب كعب':'🚶 رجعنا للمشي العادي',2000);if(typeof pubPos==='function')pubPos()}
 function makeCop(){const c=makeChar(0x14284a);c.robeCol=0x14284a;setWeapon(c,'m16',false);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.3,.34,.22,12),M(0x0e1a30));cap.position.y=2.12;c.body.add(cap);cap.visible=false;const st=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.04),M(0xd4a640,{metalness:.8}));st.position.set(0,2.12,.33);c.body.add(st);st.visible=false;dressMil(c,'شرطي',{police:1,shades:1});c.g.scale.setScalar(1.12);return c}
-function crime(victim){if(COP.on||Date.now()<COP.jailUntil||(typeof inArena==='function'&&inArena(game.p.x,game.p.z)))return;HOMEF.crimes=(HOMEF.crimes||0)+1;HOMEF.wanted=1;homeSave();
- toast('🚨 اعتديت على '+victim+'… الشرطة جاية! اركض (Shift / ادفع الجويستك للآخر) 🏃',3200);if(game.fly)setFly(false,true);
- if(!COP.g)COP.g=makeCop();const P=game.p;const a=Math.random()*Math.PI*2;COP.p.set(P.x+Math.cos(a)*14,groundY(P.x,P.z),P.z+Math.sin(a)*14);COP.g.g.position.copy(COP.p);COP.g.g.visible=true;COP.on=true;COP.t0=performance.now();
- if(NET.ok)NET.c.publish(NET.T+'chat',JSON.stringify({id:NET.id,u:game.user.u,sys:1,txt:'🚨 '+game.user.disp+' اعتدى على '+victim+'… والشرطة في الطريق!'}))}
+function crime(victim){if(Date.now()<COP.jailUntil||(typeof inArena==='function'&&inArena(game.p.x,game.p.z)))return;wantAdd(1,'اعتديت على '+victim)}
 function arrest(){COP.on=false;HOMEF.wanted=0;const fine=Math.min(HOMEF.coins,30);HOMEF.coins-=fine;homeSave();const secs=25;COP.jailUntil=Date.now()+secs*1000;
  game.p.set(JAIL.x,0,JAIL.z);game.vx=game.vz=game.vy=0;setFly(false,true);COP.g.g.position.set(JAIL.x+1.5,0,JAIL.z+JAIL.d/2+1.2);COP.g.g.rotation.y=Math.PI;
  $('gJail').style.display='block';toast(`🚔 صاحب الشرطة قبض عليك! غرامة ${AR(fine)} دينار و${AR(secs)} ثانية في السجن`,3800);
  if(NET.ok)NET.c.publish(NET.T+'chat',JSON.stringify({id:NET.id,u:game.user.u,sys:1,txt:'🚔 الشرطة قبضت على '+game.user.disp+' بتهمة الاعتداء… وهو الحين في سجن المدينة'}))}
-function updateCop(dt,P){updateStrike(dt);if((updateCop.f=(updateCop.f||0)+1)%10===0)hpUI();if(COP.on&&COP.g){const g=COP.g.g;const dx=P.x-g.position.x,dz=P.z-g.position.z,L=Math.hypot(dx,dz);const ch=(performance.now()-COP.t0)/1000;const sp=HOMEF.wanted?9.2:8.4;
+function updateCop(dt,P){updateStrike(dt);try{starTick(dt,P)}catch(e){console.warn(e)}if((updateCop.f=(updateCop.f||0)+1)%10===0)hpUI();if(COP.on&&COP.g){const g=COP.g.g;const dx=P.x-g.position.x,dz=P.z-g.position.z,L=Math.hypot(dx,dz);const ch=(performance.now()-COP.t0)/1000;const sp=HOMEF.wanted?9.2:8.4;
   if(L>45||ch>30){COP.on=false;g.visible=false;HOMEF.wanted=1;homeSave();toast('😮‍💨 هربت من الشرطة… بس صرت مطلوب! المرة الجاية الشرطة أسرع 🕵️',3600);if(NET.ok)NET.c.publish(NET.T+'chat',JSON.stringify({id:NET.id,u:game.user.u,sys:1,txt:'🕵️ '+game.user.disp+' هرب من الشرطة وصار مطلوب للعدالة!'}))}
   else if(L>1.3){g.position.x+=dx/L*sp*dt;g.position.z+=dz/L*sp*dt;g.position.y=P.y>3?P.y:groundY(g.position.x,g.position.z);g.rotation.y=Math.atan2(dx,dz);const s=Math.sin(performance.now()/70)*.6;COP.g.arms[0].rotation.x=s}else arrest()}
  if(COP.frz&&Date.now()<COP.frz.t){P.x=COP.frz.x;P.z=COP.frz.z;game.vx=game.vz=0}const left=COP.jailUntil-Date.now();if(left>0){P.x=Math.max(JAIL.x-JAIL.w/2+.6,Math.min(JAIL.x+JAIL.w/2-.6,P.x));P.z=Math.max(JAIL.z-JAIL.d/2+.6,Math.min(JAIL.z+JAIL.d/2-.4,P.z));P.y=0;if(game.fly)setFly(false,true);$('gJailT').textContent=AR(Math.ceil(left/1000))}
  else if($('gJail').style.display==='block'){$('gJail').style.display='none';game.p.set(JAIL.x,0,JAIL.z+JAIL.d/2+2.5);if(COP.g)COP.g.g.visible=false;toast('🔓 انتهت محكوميتك… احترم أهل المدينة 🤝',3000)}}
+// ===== ⭐ نظام المطلوبية (مثل GTA): كل ما زادت الجريمة زادت النجوم وزادت القوة اللي تلاحقك =====
+const WSX={lvl:0,heat:0,units:[],heli:null,lastSeen:0,hud:null,hit:new Set()};
+const WSX_THR=[0,1,4,8,13,20];
+const WSX_FOOT=[0,1,2,3,4,5],WSX_CARS=[0,0,0,1,2,2];
+function wantHUD(){let e=WSX.hud;if(!e){e=document.createElement('div');e.id='gWant';e.style.cssText='position:fixed;top:96px;left:50%;transform:translateX(-50%);z-index:60;font-size:24px;letter-spacing:2px;pointer-events:none;text-shadow:0 0 6px #000,0 0 2px #000;display:none';document.body.appendChild(e);WSX.hud=e}
+ if(!WSX.lvl||!game.on){e.style.display='none';return}e.style.display='block';let s='';for(let i=1;i<=5;i++)s+=i<=WSX.lvl?'⭐':'<span style="opacity:.28">⭐</span>';e.innerHTML=s;
+ const blink=performance.now()-WSX.lastSeen>2500;e.style.opacity=blink?(Math.floor(performance.now()/350)%2?.35:1):1}
+function wantSpawnPos(min,max){const P=game.p;for(let k=0;k<8;k++){const a=Math.random()*Math.PI*2,r=min+Math.random()*(max-min);const x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;if(Math.abs(x)<300&&Math.abs(z)<380)return[x,z]}return[P.x+min,P.z]}
+function wantMkFoot(){const c=makeCop();try{Object.defineProperty(c.g,'visible',{get:()=>true,set:()=>{}})}catch(e){}const [x,z]=wantSpawnPos(26,38);c.g.position.set(x,groundY(x,z),z);scene.add(c.g);return{type:'foot',c,g:c.g,x,z,hp:60+WSX.lvl*15,next:performance.now()+1200+Math.random()*800,name:'شرطي'}}
+function wantMkCar(){const m=realCar('patrol');m.traverse(o=>{if(o.isMesh)o.castShadow=true});try{Object.defineProperty(m,'visible',{get:()=>true,set:()=>{}})}catch(e){}const [x,z]=wantSpawnPos(45,60);m.position.set(x,0,z);scene.add(m);
+ const lt=new THREE.Mesh(new THREE.BoxGeometry(.9,.18,.3),new THREE.MeshBasicMaterial({color:0xff2020}));lt.position.y=1.75;m.add(lt);return{type:'car',g:m,x,z,hp:220,lt,d:0,next:performance.now()+1500,name:'دورية'}}
+function wantMkHeli(){const g=new THREE.Group();const bm=new THREE.MeshStandardMaterial({color:0x1b2a44,metalness:.4,roughness:.5});const body=new THREE.Mesh(new THREE.SphereGeometry(1.6,16,12),bm);body.scale.set(1.5,1,1);g.add(body);
+ const tail=new THREE.Mesh(new THREE.BoxGeometry(.35,.35,4.5),bm);tail.position.set(0,.2,-3.6);g.add(tail);const gl=new THREE.Mesh(new THREE.SphereGeometry(1.1,14,10),new THREE.MeshStandardMaterial({color:0x8fc4e8,metalness:.6,roughness:.1}));gl.position.set(0,.3,1.1);g.add(gl);
+ const rot=new THREE.Mesh(new THREE.BoxGeometry(9,.06,.35),new THREE.MeshStandardMaterial({color:0x222222}));rot.position.y=1.8;g.add(rot);const r2=rot.clone();r2.rotation.y=Math.PI/2;rot.add(r2);
+ const tr=new THREE.Mesh(new THREE.BoxGeometry(.06,1.6,.2),new THREE.MeshStandardMaterial({color:0x222222}));tr.position.set(.25,.4,-5.7);g.add(tr);
+ const sp=new THREE.SpotLight(0xffffff,2.5,60,.35,.5);sp.position.set(0,-1,1);g.add(sp);g.add(sp.target);
+ const [x,z]=wantSpawnPos(60,70);g.position.set(x,22,z);scene.add(g);return{type:'heli',g,x,z,hp:400,rot,tr,sp,next:performance.now()+2000,name:'مروحية الشرطة'}}
+function wantLevelUp(prev){const L=WSX.lvl;const foot=WSX.units.filter(u=>u.type==='foot').length,cars=WSX.units.filter(u=>u.type==='car').length;
+ for(let i=foot;i<WSX_FOOT[L];i++)WSX.units.push(wantMkFoot());for(let i=cars;i<WSX_CARS[L];i++)WSX.units.push(wantMkCar());if(L>=5&&!WSX.units.some(u=>u.type==='heli'))WSX.units.push(wantMkHeli());
+ const msg=['','🚨 نجمة وحدة… شرطي يلاحقك!','🚨🚨 نجمتين! شرطيين مسلحين وراك','🚔 ٣ نجوم! دخلت الدوريات على الخط','🚔🚔 ٤ نجوم! تعزيزات كاملة','🚁 ٥ نجوم! مروحية الشرطة فوقك… الله يعينك'][L];
+ if(L>prev){toast(msg,3200);try{sirenOnce()}catch(e){}if(NET.ok&&game.user)NET.c.publish(NET.T+'chat',JSON.stringify({id:NET.id,u:game.user.u,sys:1,txt:'⭐'.repeat(L)+' '+game.user.disp+' مطلوب للشرطة!'}))}}
+function wantAdd(h,victim){if(!game.on||!game.user)return;const P=game.p;if(typeof inArena==='function'&&inArena(P.x,P.z))return;if(Date.now()<COP.jailUntil)return;
+ const prev=WSX.lvl;WSX.heat+=h;let L=0;for(let i=1;i<WSX_THR.length;i++)if(WSX.heat>=WSX_THR[i])L=i;WSX.lvl=Math.max(prev,Math.min(5,L));WSX.lastSeen=performance.now();
+ HOMEF.wanted=1;HOMEF.crimes=(HOMEF.crimes||0)+1;homeSave();if(game.fly)setFly(false,true);if(WSX.lvl!==prev)wantLevelUp(prev);else if(victim&&h>0)toast('🚨 '+victim+'… الشرطة شافتك!',1400);wantHUD()}
+function wantClear(msg){for(const u of WSX.units)scene.remove(u.g);WSX.units=[];WSX.lvl=0;WSX.heat=0;WSX.hit.clear();HOMEF.wanted=0;homeSave();wantHUD();if(msg)toast(msg,3200)}
+function wantTracer(a,b,col){const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:col||0xffe08a,transparent:true,opacity:.9}));scene.add(ln);setTimeout(()=>{scene.remove(ln);ln.geometry.dispose()},60)}
+function wantShootAtMe(u,from){const P=game.p;const L=WSX.lvl;const d=Math.hypot(P.x-u.x,P.z-u.z);let pHit=(.32+L*.07)*(d>20?.7:1)*(drvActive()?.55:1);const hit=Math.random()<pHit;
+ const b=new THREE.Vector3(P.x+(hit?0:(Math.random()-.5)*2.4),P.y+1.3+(hit?0:Math.random()*.8),P.z+(hit?0:(Math.random()-.5)*2.4));wantTracer(from,b,u.type==='heli'?0xff9a3a:0xffe08a);if(d<45)try{shotSound()}catch(e){}
+ if(!hit||game.hp<=0)return;let dmg=Math.round(3+L*1.6);if(HOMEF.shield)dmg=Math.round(dmg/2);game.hp-=dmg;hpUI();const f=$('gHurt');if(f){f.style.opacity=.5;setTimeout(()=>f.style.opacity=0,200)}if(game.hp<=0)wantDie()}
+function wantDie(){game.hp=0;hpUI();const L=WSX.lvl;const fine=Math.min(HOMEF.coins|0,30+L*25);HOMEF.coins-=fine;homeSave();if(typeof coinsUI==='function')coinsUI();if(drvActive())try{rideToggle(false)}catch(e){}
+ const f=$('gHurt');if(f)f.style.opacity=.85;toast('💀 انقتلت على يد الشرطة… ودّوك المستشفى وخسرت '+AR(fine)+' دينار',3800);wantClear();
+ if(NET.ok&&game.user)NET.c.publish(NET.T+'chat',JSON.stringify({id:NET.id,u:game.user.u,sys:1,txt:'💀 الشرطة أوقفت '+game.user.disp+' بعد مطاردة '+'⭐'.repeat(L)}));
+ setTimeout(()=>{game.hp=100;hpUI();if(f)f.style.opacity=0;const h=typeof myHouse==='function'?myHouse():null;const i=h?names.indexOf(h):-1;const dd=i>=0?houseDoor(i):null;game.p.set(dd?dd.x:0,0,dd?dd.z:66);game.vx=game.vz=game.vy=0},2600)}
+function wantArrest(){if(!COP.g){COP.g=makeCop();scene.add(COP.g.g)}COP.g.g.visible=true;wantClear();arrest()}
+// أهداف الرماية: الشرطة اللي تلاحقك + أهل المدينة (NPC)
+function npcBody(n){if(n._g&&n._g.parent)return n._g;let best=null,bd=.9;for(const o of scene.children){if(!o.isGroup||o.children.length<3)continue;const d=Math.hypot(o.position.x-n.pos[0],o.position.z-n.pos[2]);if(d<bd){bd=d;best=o}}n._g=best;return best}
+function npcHurt(n,dm){if(n.dead)return;const first=!WSX.hit.has(n);WSX.hit.add(n);n.hp=(n.hp==null?60:n.hp)-dm;const vip=!!n.user||/شرط|مرور|وزير|قاضي|عمدة|قائد|ضابط|حاكم|أمير|ولي العهد|ملك|إمبراطور|صاحب|مدير|شيخ|سفير/.test(n.name||'');
+ if(n.hp<=0){n.dead=Date.now();n.hp=null;const g=npcBody(n);if(g){n._ry=g.rotation.z;g.rotation.z=Math.PI/2;g.position.y=(n.pos[1]||0)+.35}toast('💀 قتلت '+n.name+'!',1600);wantAdd(vip?4:2,null);
+  setTimeout(()=>{n.dead=0;const g=npcBody(n);if(g){g.rotation.z=n._ry||0;g.position.y=n.pos[1]||0}},90000)}
+ else{toast('🩸 أصبت '+n.name,900);if(first)wantAdd(vip?2:1,null)}}
+function wantUnitHurt(u,dm){u.hp-=dm;if(!WSX.hit.has(u)){WSX.hit.add(u);wantAdd(2,null)}if(u.hp<=0){scene.remove(u.g);WSX.units=WSX.units.filter(x=>x!==u);toast(u.type==='heli'?'💥 أسقطت المروحية!':u.type==='car'?'💥 عطّلت الدورية!':'💀 أسقطت '+u.name,1400);wantAdd(u.type==='heli'?5:3,null)}}
+function wantPick(range){const P=game.p;let best=null,bd=range;for(const u of WSX.units){const d=Math.hypot(u.x-P.x,u.z-P.z);if(d<bd){bd=d;best={x:u.x,y:u.type==='heli'?u.g.position.y:1.3,z:u.z,d,hurt:dm=>wantUnitHurt(u,dm)}}}
+ if(!best)for(const n of NPCS){if(n.dead)continue;const d=Math.hypot(n.pos[0]-P.x,n.pos[2]-P.z);if(d<Math.min(bd,22)&&Math.abs((n.pos[1]||0)-P.y)<4){bd=d;best={x:n.pos[0],y:(n.pos[1]||0)+1.3,z:n.pos[2],d,hurt:dm=>npcHurt(n,dm)}}}return best}
+function wantShoot(range,dm){const P=game.p;const t=wantPick(range);if(!t)return false;for(const [id,p] of NET.peers){if(Math.hypot(p.pos.x-P.x,p.pos.z-P.z)<t.d&&Math.abs(p.pos.y-P.y)<6)return false}
+ try{shotSound()}catch(e){}hero.arms[1].rotation.x=-1.5;hero.g.rotation.y=Math.atan2(t.x-P.x,t.z-P.z);wantTracer(new THREE.Vector3(P.x,P.y+1.5,P.z),new THREE.Vector3(t.x,t.y,t.z));t.hurt(dm);return true}
+function starTick(dt,P){if(!WSX.lvl){if(WSX.hud&&WSX.hud.style.display!=='none')wantHUD();return}const now=performance.now();const L=WSX.lvl;let seen=false;
+ for(const u of WSX.units){const dx=P.x-u.x,dz=P.z-u.z,d=Math.hypot(dx,dz)||1;
+  if(u.type==='foot'){const sp=6.6+L*.45;if(d>(L<=2?1.2:10)){u.x+=dx/d*sp*dt;u.z+=dz/d*sp*dt}u.g.position.set(u.x,groundY(u.x,u.z),u.z);u.g.rotation.y=Math.atan2(dx,dz);u.c.arms[0].rotation.x=Math.sin(now/90)*.6;u.c.arms[1].rotation.x=d<30?-1.4:-.3;
+   if(d<48)seen=true;if(L<=2&&d<1.4&&!drvActive()){wantArrest();return}if(d<30&&now>u.next){u.next=now+Math.max(450,1500-L*200)+Math.random()*400;wantShootAtMe(u,new THREE.Vector3(u.x,1.5,u.z))}}
+  else if(u.type==='car'){const sp=14+L*2.2;if(d>9){u.x+=dx/d*sp*dt;u.z+=dz/d*sp*dt;u.d+=sp*dt}u.g.position.set(u.x,0,u.z);u.g.rotation.y=Math.atan2(dx,dz);if(typeof __spin==='function')__spin(u.g,u.d);u.lt.material.color.setHex(Math.floor(now/180)%2?0xff2020:0x2050ff);
+   if(d<60)seen=true;if(d<26&&now>u.next){u.next=now+Math.max(380,1100-L*150);wantShootAtMe(u,new THREE.Vector3(u.x,1.6,u.z))}}
+  else if(u.type==='heli'){const a=now/2600;const tx=P.x+Math.cos(a)*16,tz=P.z+Math.sin(a)*16;u.x+=(tx-u.x)*Math.min(1,dt*.8);u.z+=(tz-u.z)*Math.min(1,dt*.8);u.g.position.set(u.x,P.y+18+Math.sin(now/700)*.8,u.z);u.g.rotation.y=Math.atan2(P.x-u.x,P.z-u.z);u.rot.rotation.y+=dt*28;u.tr.rotation.x+=dt*30;u.sp.target.position.set(0,-20,6);
+   if(d<80)seen=true;if(now>u.next){u.next=now+420;wantShootAtMe(u,u.g.position.clone())}}}
+ if(typeof inside!=='undefined'&&inside)seen=false;if(seen)WSX.lastSeen=now;const esc=(7+L*4)*1000;if(now-WSX.lastSeen>esc)wantClear('😮‍💨 أفلتّ من الشرطة! راحت النجوم… بس انتبه المرة الجاية');
+ if((starTick.f=(starTick.f||0)+1)%6===0)wantHUD()}
+
 // ===== حلبة النزال: القتال فيها مسموح بدون شرطة =====
 const ARENA={x:30,z:66,r:8};const inArena=(x,z)=>Math.hypot(x-ARENA.x,z-ARENA.z)<ARENA.r;
 {const fl=new THREE.Mesh(new THREE.CylinderGeometry(ARENA.r,ARENA.r,.12,40),M(0xe2c79a));fl.position.set(ARENA.x,.06,ARENA.z);fl.receiveShadow=true;scene.add(fl);
@@ -2130,13 +2183,14 @@ function isVIP(u){const i=USERS[u];return !!(i&&i[1]&&!/جندي|زائر|سكّ
 function guardBlock(name){const P=game.p;game.vx=-game.vx*.5-Math.sin(hero.g.rotation.y)*8;game.vz=-game.vz*.5-Math.cos(hero.g.rotation.y)*8;game.vy=Math.max(game.vy,3);
  ATK.warn++;if(ATK.warn===1){toast('🛡️ '+name+' شخصية اعتبارية محمية… الحرس منعوك! هذا إنذار أول ⚠️',3200)}else{toast('🛡️ حاولت تعتدي على '+name+' مرة ثانية!',2000);crime(name)}}
 function attack(){if(SK.on)return;if(typeof acadShot==='function'&&acadShot())return;const FIST=!HOMEF.equip||HOMEF.equip==='shield';if(drvActive()){if(RIDE.k==='patrol')sirenOnce();else drvSnd('horn');return}if(Date.now()<COP.jailUntil){toast('أنت في السجن 🔒',1500);return}
- if(HOMEF.equip==='pistol'||HOMEF.equip==='beretta'){const BR=HOMEF.equip==='beretta';if(performance.now()-ATK.t<(BR?230:350))return;ATK.t=performance.now();const P=game.p;let best=null,bd=BR?32:24;if(typeof SIEGE!=='undefined'&&SIEGE.start)for(const e of SIEGE.en){if(!e.ch.g.visible)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;best=e}}if(!best){if(pvpShoot(BR?32:24))return;toast('ما فيه أحد قريب 🔫',900);return}fireBullet(P.x,P.y+1.5,P.z,best,true);shotSound();hero.arms[1].rotation.x=-1.5;return}
+ if(HOMEF.equip==='pistol'||HOMEF.equip==='beretta'){const BR=HOMEF.equip==='beretta';if(performance.now()-ATK.t<(BR?230:350))return;ATK.t=performance.now();const P=game.p;let best=null,bd=BR?32:24;if(typeof SIEGE!=='undefined'&&SIEGE.start)for(const e of SIEGE.en){if(!e.ch.g.visible)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;best=e}}if(!best){if(wantShoot(BR?32:24,DMG[HOMEF.equip]||30))return;if(pvpShoot(BR?32:24))return;toast('ما فيه أحد قريب 🔫',900);return}fireBullet(P.x,P.y+1.5,P.z,best,true);shotSound();hero.arms[1].rotation.x=-1.5;return}
  if(performance.now()-ATK.t<700)return;ATK.t=performance.now();const P=game.p;if(siegeHit())return;if(typeof SIEGE!=='undefined'&&SIEGE.start){let near=1e9;for(const e of SIEGE.en)if(e.ch.g.visible)near=Math.min(near,Math.hypot(e.x-P.x,e.z-P.z));if(near<12){toast('قرّب أكثر من الغازي ⚔️ ('+AR(Math.round(near))+' م)',900)}}
  let tgt=null,td=2.8;for(const [id,p] of NET.peers){const d=Math.hypot(p.pos.x-P.x,p.pos.z-P.z);if(d<td&&Math.abs(p.pos.y-P.y)<2){td=d;tgt={peer:id,name:p.d}}}
- if(!tgt)for(const n of NPCS){const d=Math.hypot(n.pos[0]-P.x,n.pos[2]-P.z);if(d<td&&Math.abs((n.pos[1]||0)-P.y)<2.5){td=d;tgt={npc:n,name:n.name}}}
+ if(!tgt)for(const u of WSX.units){if(u.type!=='foot')continue;const d=Math.hypot(u.x-P.x,u.z-P.z);if(d<td){td=d;tgt={unit:u,name:u.name}}}
+ if(!tgt)for(const n of NPCS){if(n.dead)continue;const d=Math.hypot(n.pos[0]-P.x,n.pos[2]-P.z);if(d<td&&Math.abs((n.pos[1]||0)-P.y)<2.5){td=d;tgt={npc:n,name:n.name}}}
  if(!tgt)return;const tp=tgt.peer&&NET.peers.get(tgt.peer);const legal=tp&&inArena(P.x,P.z)&&inArena(tp.pos.x,tp.pos.z);
  const dm=FIST?8:(DMG[HOMEF.equip]||15);
- if(tgt.npc){toast((FIST?'👊 ':'⚔️ ')+'ضربت '+tgt.name+'!',1200);crime(tgt.name);return}
+ if(tgt.npc){npcHurt(tgt.npc,dm);return}if(tgt.unit){toast((FIST?'👊 ':'⚔️ ')+'ضربت '+tgt.name,900);wantUnitHurt(tgt.unit,dm);return}
  if(tgt.peer&&NET.ok){NET.c.publish(NET.T+'hit',JSON.stringify({id:NET.id,to:tgt.peer,u:game.user.u,dmg:dm,ar:1}));toast((FIST?'👊 ':'⚔️ ')+'ضربت '+tgt.name+' −'+AR(dm),900);if(!legal)crime(tgt.name)}}
 // قتال اللاعبين بالمسدس
 function pvpShoot(range){const P=game.p;let tid=null,tp=null,bd=range;for(const [id,p] of NET.peers){const d=Math.hypot(p.pos.x-P.x,p.pos.z-P.z);if(d<bd&&Math.abs(p.pos.y-P.y)<6){bd=d;tid=id;tp=p}}if(!tp||!NET.ok)return false;
@@ -2171,8 +2225,9 @@ function m16Reload(){if(M16.rel||M16.mag>=M16.load)return;if(M16.on)m16Trig(fals
 function m16Shot(){if(!M16.on)return;if(!game.on||HOMEF.equip!=='m16'||game.hp<=0||drvActive()){m16Trig(false);return}if(M16.rel)return;if(M16.mag<=0){m16Trig(false);m16Reload();return}
  M16.mag--;M16.n++;const P=game.p;let best=null,bd=40;if(typeof SIEGE!=='undefined'&&SIEGE.start)for(const e of SIEGE.en){if(!e.ch.g.visible)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;best=e}}
  let tid=null,tp=null;if(!best){let pd=40;for(const [id,p] of NET.peers){const d=Math.hypot(p.pos.x-P.x,p.pos.z-P.z);if(d<pd&&Math.abs(p.pos.y-P.y)<6){pd=d;tid=id;tp=p}}}
- const a=new THREE.Vector3(P.x,P.y+1.45,P.z);let b;
- if(best){b=new THREE.Vector3(best.x,1.3,best.z);if(M16.n%3===1)fireBullet(P.x,P.y+1.5,P.z,best,true)}
+ const a=new THREE.Vector3(P.x,P.y+1.45,P.z);let b;let wt=null;if(!best){wt=wantPick(40);if(wt&&tp&&Math.hypot(tp.pos.x-P.x,tp.pos.z-P.z)<wt.d)wt=null;if(wt)tp=null}
+ if(wt){b=new THREE.Vector3(wt.x+(Math.random()-.5)*.3,wt.y,wt.z+(Math.random()-.5)*.3);if(M16.n%3===1)wt.hurt(DMG.m16*2)}
+ else if(best){b=new THREE.Vector3(best.x,1.3,best.z);if(M16.n%3===1)fireBullet(P.x,P.y+1.5,P.z,best,true)}
  else if(tp){b=new THREE.Vector3(tp.pos.x+(Math.random()-.5)*.3,tp.pos.y+1.3,tp.pos.z+(Math.random()-.5)*.3);if(NET.ok&&M16.n%3===1){NET.c.publish(NET.T+'hit',JSON.stringify({id:NET.id,to:tid,u:game.user.u,dmg:DMG.m16*2,ar:1,gun:1}));if(!M16.crimed&&!(inArena(P.x,P.z)&&inArena(tp.pos.x,tp.pos.z))){M16.crimed=1;crime(tp.d)}}}
  else{const r=hero.g.rotation.y+(Math.random()-.5)*.04;b=new THREE.Vector3(P.x+Math.sin(r)*45,P.y+1.4+(Math.random()-.3)*.4,P.z+Math.cos(r)*45)}
  hero.g.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);hero.arms[1].rotation.x=-1.5-Math.random()*.1;
