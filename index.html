@@ -1724,7 +1724,7 @@ body.game .lb .bub{font-size:13px;max-width:170px;padding:2px 8px;border-radius:
  const d=document.createElement('div');d.innerHTML=`<div id="gStart"><div class="box"><h1>مدينة الحكايا</h1><p>ادخل المدينة بشخصيتك… وامشِ لين بيتك 🏰</p>
  <label for="gUser" style="display:block;margin-bottom:6px">يوزرك في إنستقرام</label><input id="gUser" placeholder="@username" autocomplete="off" autocapitalize="off">
  <div id="gPinBox" style="display:none;margin-top:12px"><label id="gPinL" for="gPin" style="display:block;margin-bottom:6px"></label><input id="gPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" style="letter-spacing:12px"><button id="gPinGo" style="background:#C9A45C;color:#1a1208;font-weight:700">تأكيد 🔓</button></div><button id="gGo">ادخل المدينة 🎮</button><button id="gView">تفرّج على الخريطة 👀</button><div id="gMsg"></div><div class="ctl">📱 الجويستك للمشي · اسحب الشاشة للنظر · ⤒ قفز · اضغطه مرتين أو 🕊️ للطيران<br>🖥️ WASD · الماوس · مسافة قفز (مرتين = طيران) · Shift ركض/نزول · E كلّم · Enter شات · V المنظور</div></div></div>
- <div id="gHud"><div id="gTop"><span id="gWho"></span><span id="gOn">⚪</span><button id="gMap">🗺️ الخريطة</button></div><div id="joy"><div id="knob"></div></div><div id="gBtns"><button class="gb" id="bChat" aria-label="الشات">💬</button><button class="gb" id="bView" aria-label="المنظور">👁️</button><button class="gb" id="bFly" aria-label="طيران">🕊️</button><button class="gb" id="bDown" aria-label="نزول" style="visibility:hidden">⬇️</button><button class="gb" id="bJump" aria-label="قفز">⤒</button></div><div id="gKeys">WASD حركة · الماوس نظر · مسافة×٢ طيران · E كلّم · Enter شات · V منظور · Esc الماوس</div><div id="gAct"><button id="gTalkB" style="display:none"></button><button id="gEnterB" style="display:none"></button></div></div>
+ <div id="gHud"><div id="gTop"><span id="gWho"></span><span id="gOn">⚪</span><button id="gMap">🗺️ الخريطة</button></div><div id="joy"><div id="knob"></div></div><div id="gBtns"><button class="gb" id="bChat" aria-label="الشات">💬</button><button class="gb" id="bView" aria-label="المنظور">👁️</button><button class="gb" id="bFly" aria-label="طيران">🕊️</button><button class="gb" id="bDown" aria-label="نزول" style="visibility:hidden">⬇️</button><button class="gb" id="bJump" aria-label="قفز">⤒</button></div><div id="gKeys">WASD حركة · الماوس نظر · مسافة×٢ طيران · E كلّم · Enter شات · V منظور · G سيارة · Tab أسلحة · P هاتف · Esc الماوس</div><div id="gAct"><button id="gTalkB" style="display:none"></button><button id="gEnterB" style="display:none"></button></div></div>
  <div id="gTalk" role="dialog" aria-live="polite"><b id="gTalkN"></b><span id="gTalkT"></span><small>اضغط للمتابعة</small></div><div id="gToast"></div><div id="gLog" aria-live="polite"></div><div id="gChatBar"><input id="gChatIn" maxlength="140" placeholder="اكتب رسالة لأهل المدينة…" autocomplete="off" enterkeyhint="send"><button id="gSend">أرسل</button><button id="gChatX" aria-label="إغلاق">✕</button></div>`;document.body.appendChild(d)}
 try{const u=localStorage.getItem('hakaya-user');if(u)$('gUser').value=u}catch(e){}
 const toast=(t,ms=3200)=>{const e=$('gToast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,ms)};
@@ -2088,7 +2088,7 @@ const MW={on:false,n:0};function mwOk(u){if(!u)return false;return !!((typeof mi
 function mwToggle(){if(!game.user||!mwOk(game.user.u)){toast('🎖️ المشي العسكري للعسكريين بس',1800);return}MW.on=!MW.on;HOMEF.mw=MW.on?1:0;homeSave();const b=$('gMwB');if(b)b.style.opacity=MW.on?1:.55;toast(MW.on?'🎖️ المشي العسكري: شغّال… رفعة يد وضرب كعب':'🚶 رجعنا للمشي العادي',2000);if(typeof pubPos==='function')pubPos()}
 function makeCop(){const c=makeChar(0x14284a);c.robeCol=0x14284a;setWeapon(c,'m16',false);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.3,.34,.22,12),M(0x0e1a30));cap.position.y=2.12;c.body.add(cap);cap.visible=false;const st=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.04),M(0xd4a640,{metalness:.8}));st.position.set(0,2.12,.33);c.body.add(st);st.visible=false;dressMil(c,'شرطي',{police:1,shades:1});c.g.scale.setScalar(1.12);return c}
 function crime(victim){if(Date.now()<COP.jailUntil||(typeof inArena==='function'&&inArena(game.p.x,game.p.z)))return;wantAdd(1,'اعتديت على '+victim)}
-function arrest(){COP.on=false;HOMEF.wanted=0;const fine=Math.min(HOMEF.coins,30);HOMEF.coins-=fine;homeSave();const secs=25;COP.jailUntil=Date.now()+secs*1000;
+function arrest(){try{gtaBanner('busted','');gtaMsDead('قبضت عليك الشرطة 🚔')}catch(e){}COP.on=false;HOMEF.wanted=0;const fine=Math.min(HOMEF.coins,30);HOMEF.coins-=fine;homeSave();const secs=25;COP.jailUntil=Date.now()+secs*1000;
  game.p.set(JAIL.x,0,JAIL.z);game.vx=game.vz=game.vy=0;setFly(false,true);COP.g.g.position.set(JAIL.x+1.5,0,JAIL.z+JAIL.d/2+1.2);COP.g.g.rotation.y=Math.PI;
  $('gJail').style.display='block';toast(`🚔 صاحب الشرطة قبض عليك! غرامة ${AR(fine)} دينار و${AR(secs)} ثانية في السجن`,3800);
  if(NET.ok)NET.c.publish(NET.T+'chat',JSON.stringify({id:NET.id,u:game.user.u,sys:1,txt:'🚔 الشرطة قبضت على '+game.user.disp+' بتهمة الاعتداء… وهو الحين في سجن المدينة'}))}
@@ -2137,11 +2137,11 @@ function wantClear(msg){for(const u of WSX.units)scene.remove(u.g);WSX.units=[];
 function wantTracer(a,b,col){const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:col||0xffe08a,transparent:true,opacity:.9}));scene.add(ln);setTimeout(()=>{scene.remove(ln);ln.geometry.dispose()},60)}
 function wantShootAtMe(u,from){const P=game.p;const L=WSX.lvl;const d=Math.hypot(P.x-u.x,P.z-u.z);let pHit=(.32+L*.07)*(d>20?.7:1)*(drvActive()?.55:1);const hit=Math.random()<pHit;
  const b=new THREE.Vector3(P.x+(hit?0:(Math.random()-.5)*2.4),P.y+1.3+(hit?0:Math.random()*.8),P.z+(hit?0:(Math.random()-.5)*2.4));wantTracer(from,b,u.type==='heli'?0xff9a3a:0xffe08a);if(d<45)try{shotSound()}catch(e){}
- if(!hit||game.hp<=0)return;let dmg=Math.round(3+L*1.6);if(HOMEF.shield)dmg=Math.round(dmg/2);game.hp-=dmg;hpUI();const f=$('gHurt');if(f){f.style.opacity=.5;setTimeout(()=>f.style.opacity=0,200)}if(game.hp<=0)wantDie()}
+ if(!hit||game.hp<=0)return;let dmg=Math.round(3+L*1.6);if(HOMEF.shield)dmg=Math.round(dmg/2);dmg=gtaArmor(dmg);game.hp-=dmg;hpUI();const f=$('gHurt');if(f){f.style.opacity=.5;setTimeout(()=>f.style.opacity=0,200)}if(game.hp<=0)wantDie()}
 function wantDie(){game.hp=0;hpUI();const L=WSX.lvl;const fine=Math.min(HOMEF.coins|0,30+L*25);HOMEF.coins-=fine;homeSave();if(typeof coinsUI==='function')coinsUI();if(drvActive())try{rideToggle(false)}catch(e){}
  const f=$('gHurt');if(f)f.style.opacity=.85;toast('💀 انقتلت على يد الشرطة… ودّوك المستشفى وخسرت '+AR(fine)+' دينار',3800);wantClear();
  if(NET.ok&&game.user)NET.c.publish(NET.T+'chat',JSON.stringify({id:NET.id,u:game.user.u,sys:1,txt:'💀 الشرطة أوقفت '+game.user.disp+' بعد مطاردة '+'⭐'.repeat(L)}));
- setTimeout(()=>{game.hp=100;hpUI();if(f)f.style.opacity=0;const h=typeof myHouse==='function'?myHouse():null;const i=h?names.indexOf(h):-1;const dd=i>=0?houseDoor(i):null;game.p.set(dd?dd.x:0,0,dd?dd.z:66);game.vx=game.vz=game.vy=0},2600)}
+ setTimeout(()=>{game.hp=100;hpUI();if(f)f.style.opacity=0;game.p.set(-73,0,10.5);hero.g.rotation.y=0;game.vx=game.vz=game.vy=0;toast('🩺 صحيت في دار الشفاء… الطبيبة عالجتك',2600)},2600)}
 function wantArrest(){if(!COP.g){COP.g=makeCop();scene.add(COP.g.g)}COP.g.g.visible=true;wantClear();arrest()}
 // أهداف الرماية: الشرطة اللي تلاحقك + أهل المدينة (NPC)
 function npcBody(n){if(n._g&&n._g.parent)return n._g;let best=null,bd=.9;for(const o of scene.children){if(!o.isGroup||o.children.length<3)continue;const d=Math.hypot(o.position.x-n.pos[0],o.position.z-n.pos[2]);if(d<bd){bd=d;best=o}}n._g=best;return best}
@@ -2207,7 +2207,7 @@ function isVIP(u){const i=USERS[u];return !!(i&&i[1]&&!/جندي|زائر|سكّ
 function guardBlock(name){const P=game.p;game.vx=-game.vx*.5-Math.sin(hero.g.rotation.y)*8;game.vz=-game.vz*.5-Math.cos(hero.g.rotation.y)*8;game.vy=Math.max(game.vy,3);
  ATK.warn++;if(ATK.warn===1){toast('🛡️ '+name+' شخصية اعتبارية محمية… الحرس منعوك! هذا إنذار أول ⚠️',3200)}else{toast('🛡️ حاولت تعتدي على '+name+' مرة ثانية!',2000);crime(name)}}
 function attack(){if(SK.on)return;if(typeof acadShot==='function'&&acadShot())return;const FIST=!HOMEF.equip||HOMEF.equip==='shield';if(drvActive()){if(RIDE.k==='patrol')sirenOnce();else drvSnd('horn');return}if(Date.now()<COP.jailUntil){toast('أنت في السجن 🔒',1500);return}
- if(HOMEF.equip==='pistol'||HOMEF.equip==='beretta'){const BR=HOMEF.equip==='beretta';if(performance.now()-ATK.t<(BR?230:350))return;ATK.t=performance.now();const P=game.p;let best=null,bd=BR?32:24;if(typeof SIEGE!=='undefined'&&SIEGE.start)for(const e of SIEGE.en){if(!e.ch.g.visible)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;best=e}}if(!best){if(wantShoot(BR?32:24,DMG[HOMEF.equip]||30))return;if(pvpShoot(BR?32:24))return;toast('ما فيه أحد قريب 🔫',900);return}fireBullet(P.x,P.y+1.5,P.z,best,true);shotSound();hero.arms[1].rotation.x=-1.5;return}
+ if(HOMEF.equip==='pistol'||HOMEF.equip==='beretta'){const BR=HOMEF.equip==='beretta';if(performance.now()-ATK.t<(BR?230:350))return;ATK.t=performance.now();if(gtaAmmo(HOMEF.equip)<=0){toast('🔫 خلصت الذخيرة… اشترِ من 📱 الهاتف',1800);return}const P=game.p;let best=null,bd=BR?32:24;if(typeof SIEGE!=='undefined'&&SIEGE.start)for(const e of SIEGE.en){if(!e.ch.g.visible)continue;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<bd){bd=d;best=e}}if(!best){if(wantShoot(BR?32:24,DMG[HOMEF.equip]||30)){gtaAmmoUse(HOMEF.equip);return}if(pvpShoot(BR?32:24)){gtaAmmoUse(HOMEF.equip);return}toast('ما فيه أحد قريب 🔫',900);return}gtaAmmoUse(HOMEF.equip);fireBullet(P.x,P.y+1.5,P.z,best,true);shotSound();hero.arms[1].rotation.x=-1.5;return}
  if(performance.now()-ATK.t<700)return;ATK.t=performance.now();const P=game.p;if(siegeHit())return;if(typeof SIEGE!=='undefined'&&SIEGE.start){let near=1e9;for(const e of SIEGE.en)if(e.ch.g.visible)near=Math.min(near,Math.hypot(e.x-P.x,e.z-P.z));if(near<12){toast('قرّب أكثر من الغازي ⚔️ ('+AR(Math.round(near))+' م)',900)}}
  let tgt=null,td=2.8;for(const [id,p] of NET.peers){const d=Math.hypot(p.pos.x-P.x,p.pos.z-P.z);if(d<td&&Math.abs(p.pos.y-P.y)<2){td=d;tgt={peer:id,name:p.d}}}
  if(!tgt)for(const u of WSX.units){if(u.type!=='foot')continue;const d=Math.hypot(u.x-P.x,u.z-P.z);if(d<td){td=d;tgt={unit:u,name:u.name}}}
@@ -2223,7 +2223,7 @@ function pvpShoot(range){const P=game.p;let tid=null,tp=null,bd=range;for(const 
  hero.g.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);NET.c.publish(NET.T+'hit',JSON.stringify({id:NET.id,to:tid,u:game.user.u,dmg:DMG[HOMEF.equip]||DMG.pistol,ar:1,gun:1}));toast('🔫 أصبت '+tp.d+' −'+AR(DMG[HOMEF.equip]||DMG.pistol),900);return true}
 function onHit(m){if(m.to!==NET.id||!game.on||game.hp<=0)return;const legal=1;const inf=peerInfo(String(m.u).slice(0,30).toLowerCase());if(typeof COURT!=='undefined')COURT.att.set(String(m.u).slice(0,30).toLowerCase(),{d:inf.d,ts:Date.now()});const p=NET.peers.get(m.id);
  if(p){const dx=game.p.x-p.pos.x,dz=game.p.z-p.pos.z,L=Math.hypot(dx,dz)||1;game.vx+=dx/L*9;game.vz+=dz/L*9;game.vy=Math.max(game.vy,4)}
- const f=$('gHurt');f.style.opacity=.55;setTimeout(()=>f.style.opacity=0,250);let dmg=Math.max(5,Math.min(45,+m.dmg||15));if(m.gun)shotSound();if(HOMEF.shield)dmg=Math.round(dmg/2);game.hp-=dmg;game.lastHit=Date.now();hpUI();
+ const f=$('gHurt');f.style.opacity=.55;setTimeout(()=>f.style.opacity=0,250);let dmg=Math.max(5,Math.min(45,+m.dmg||15));if(m.gun)shotSound();if(HOMEF.shield)dmg=Math.round(dmg/2);dmg=gtaArmor(dmg);game.hp-=dmg;game.lastHit=Date.now();hpUI();
  if(game.hp<=0){knockout(m.id,inf.d);return}
  toast((HOMEF.shield?'🛡️ درعك خفّف الضربة! ':'💥 ')+inf.d+(m.gun?' أطلق عليك! −':' ضربك! −')+AR(dmg)+' · ❤️ '+AR(Math.max(0,Math.round(game.hp))),2200)}
 function onKO(m){if(m.by===NET.id&&game.on){const inf=peerInfo(String(m.u).slice(0,30).toLowerCase());earn(10,'هزمت '+inf.d+' ⚔️');if(NET.ok)NET.c.publish(NET.T+'chat',JSON.stringify({id:NET.id,u:game.user.u,sys:1,txt:'⚔️ '+game.user.disp+' هزم '+inf.d+(inArena(game.p.x,game.p.z)?' في حلبة النزال!':'!')}))}}
@@ -2679,7 +2679,7 @@ function siegeTick(dt){const w=siegeWindow();if(w!==SIEGE.start)siegeBuild(w);if
   let tx=0,tz=58;const dp=Math.hypot(P.x-e.x,P.z-e.z);if(game.on&&dp<18&&P.y<3){tx=P.x;tz=P.z}else if(e.z>97.5&&Math.abs(e.x)>2){tx=0;tz=99}else if(e.z>74){tx=0;tz=60}
   const dx=tx-e.x,dz=tz-e.z,L=Math.hypot(dx,dz);if(L>1.4){e.x+=dx/L*3.2*dt;e.z+=dz/L*3.2*dt;e.ch.arms[0].rotation.x=Math.sin(now/180+e.i)*.6;e.ch.arms[1].rotation.x=-Math.sin(now/180+e.i)*.6}
   e.ch.g.position.set(e.x,groundY(e.x,e.z)+(e.flash&&now-e.flash<250?.35:0),e.z);e.ch.g.rotation.y=Math.atan2(dx,dz);{const f=e.flash&&now-e.flash<250;e.ch.bm.color.setHex(f?0xffffff:0x8a1414);if(e.ch.legs){const sw=Math.sin(now/170+e.i)*.5;e.ch.legs[0].rotation.x=sw;e.ch.legs[1].rotation.x=-sw}e.ch.g.scale.setScalar(f?1.15:1)}
-  if(game.on&&dp<1.8&&now-e.last>1500&&game.hp>0&&Date.now()>COP.jailUntil){e.last=now;e.ch.arms[1].rotation.x=-2.2;let dmg=8;if(HOMEF.shield)dmg=4;game.hp-=dmg;game.lastHit=Date.now();hpUI();const f=$('gHurt');f.style.opacity=.5;setTimeout(()=>f.style.opacity=0,220);if(game.hp<=0)knockout('siege','جيش الغزاة')}}
+  if(game.on&&dp<1.8&&now-e.last>1500&&game.hp>0&&Date.now()>COP.jailUntil){e.last=now;e.ch.arms[1].rotation.x=-2.2;let dmg=8;if(HOMEF.shield)dmg=4;dmg=gtaArmor(dmg);game.hp-=dmg;game.lastHit=Date.now();hpUI();const f=$('gHurt');f.style.opacity=.5;setTimeout(()=>f.style.opacity=0,220);if(game.hp<=0)knockout('siege','جيش الغزاة')}}
  {let cx=0,cz=0,c=0;for(const e of SIEGE.en){if(e.ch.g.visible){cx+=e.x;cz+=e.z;c++}}SIEGE_TAG.el.style.display=c?'':'none';if(c)SIEGE_TAG.pos.set(cx/c,4.5,cz/c);SIEGE.cx=c?cx/c:0;SIEGE.cz=c?cz/c:90}
  if(game.on&&!GM.mode&&!DLV.on)gameBar('⚔️ غزاة: '+AR(alive)+' · قتلت '+AR(SIEGE.kills)+' · باقي '+AR(Math.ceil((SIEGE.start+SIEGE.len-now)/60000))+'د')}
 // جيش المدينة يتحرك للدفاع وقت الغزو
@@ -4406,7 +4406,7 @@ function loop(t){
    if(Math.abs(np-PERF.pr)>.01){PERF.pr=np;renderer.setPixelRatio(np);renderer.setSize(innerWidth,innerHeight)}PERF.low=avg>30}
   PERF.fr++;const every=PERF.low?Math.max(PERF.sh,12):PERF.sh;if(PERF.fr%every===0)renderer.shadowMap.needsUpdate=true}
  if(fly){const k=Math.min(1,(t-fly.s)/1100),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;camera.position.lerpVectors(fly.p0,fly.p,e);controls.target.lerpVectors(fly.t0,fly.t,e);if(k>=1)fly=null}
- updateGame(t);
+ updateGame(t);if(typeof gtaTick==='function')try{gtaTick(t)}catch(e){console.warn('gta',e)}
  if(!(game.on&&!inside)){controls.enabled=true;controls.update()}
  if(!reduce){wheel.rotation.z-=.004;updatePeople(t/1000);updateGuards(t/1000);updateHorses(t/1000);updateAmbience(t/1000);updateKing(t/1000)}
  updatePolice(t/1000);updateArmy(t/1000,!reduce);
@@ -4438,7 +4438,199 @@ function loop(t){
  }
  requestAnimationFrame(loop);
 }
-try{autoNight()}catch(e){}$('loading').remove();requestAnimationFrame(loop);
+try{autoNight()}catch(e){}// ================= 🎮 نظام GTA V بروح أندلسية: رادار · صحة ودرع · سقطت/قُبض عليك · سرقة السيارات · عجلة الأسلحة · هاتف ومهمات =================
+var GTA={base:null,K:2,X0:-700,Z0:-470,cars:[],parked:[],stolen:null,path:null,plen:0,lastHp:100,banner:null,ms:null,marker:null,wheel:null,ph:null,t:0,chip:null,peds:[]};
+if(HOMEF.armor==null)HOMEF.armor=0;
+game.armor=HOMEF.armor|0;
+function gtaArmor(dmg){if(game.armor>0&&dmg>0){const a=Math.min(game.armor,dmg);game.armor-=a;HOMEF.armor=game.armor;dmg-=a;gtaBars()}return dmg}
+// ---------- الواجهة ----------
+{const st=document.createElement('style');st.textContent=`
+#gRad{position:fixed;left:14px;bottom:256px;width:124px;z-index:21;pointer-events:none;display:none}
+#gRadC{width:124px;height:124px;border-radius:50%;border:3px solid #C9A45C;box-shadow:0 0 0 2px rgba(0,0,0,.55),0 6px 16px rgba(0,0,0,.45);background:#1b2420;display:block}
+#gRad.cops #gRadC{animation:gRadF .5s infinite}@keyframes gRadF{0%,49%{border-color:#e33}50%,100%{border-color:#2f6cff}}
+#gRadB{display:flex;gap:3px;margin-top:4px}#gRadB div{flex:1;height:7px;border-radius:4px;background:rgba(0,0,0,.6);border:1px solid rgba(201,164,92,.6);overflow:hidden}
+#gRadB i{display:block;height:100%;transition:width .25s}#gRadH i{background:linear-gradient(90deg,#2f9a4a,#6fd08a)}#gRadA i{background:linear-gradient(90deg,#2b6fd6,#6fb0ff)}
+#gWpn{position:fixed;left:14px;bottom:404px;z-index:21;display:none;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:2px solid #C9A45C;background:rgba(14,26,43,.85);color:#F3EAD8;font:16px 'Amiri',serif;cursor:pointer}
+#gWpn b{font-size:20px}
+#gBan{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.15),rgba(0,0,0,.65))}
+#gBan b{font:700 clamp(52px,14vw,110px) 'Amiri',serif;letter-spacing:2px;text-shadow:0 4px 0 #000,0 0 24px rgba(0,0,0,.8);animation:gBanIn .5s ease-out}
+#gBan i{font:clamp(18px,5vw,28px) 'Amiri',serif;color:#F3EAD8;font-style:normal;margin-top:6px;text-shadow:0 2px 6px #000;animation:gBanIn .7s ease-out}
+#gBan.ok{background:linear-gradient(transparent 32%,rgba(0,0,0,.55) 40%,rgba(0,0,0,.55) 60%,transparent 68%)}
+@keyframes gBanIn{from{transform:scale(1.35);opacity:0}to{transform:scale(1);opacity:1}}
+#gMsT{position:fixed;top:132px;left:50%;transform:translateX(-50%);z-index:60;display:none;padding:4px 14px;border-radius:999px;border:2px solid #E6C98A;background:rgba(14,26,43,.88);color:#fff;font:17px 'Amiri',serif;pointer-events:none;white-space:nowrap}
+#gWheel2{position:fixed;inset:0;z-index:80;display:none;background:rgba(5,8,14,.55);backdrop-filter:blur(2px)}
+#gWheel2 .ring{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:3px solid rgba(201,164,92,.85);background:radial-gradient(circle,rgba(14,26,43,.35) 0 34%,rgba(14,26,43,.85) 35%)}
+#gWheel2 .it{position:absolute;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;border:2px solid rgba(201,164,92,.6);background:rgba(14,26,43,.9);color:#F3EAD8;font-size:30px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#gWheel2 .it.on{border-color:#ffd36a;box-shadow:0 0 14px #ffd36a;background:rgba(80,60,20,.95)}
+#gWheel2 .mid{position:absolute;left:50%;top:50%;width:140px;margin-left:-70px;transform:translateY(-50%);text-align:center;color:#F3EAD8;font:16px 'Amiri',serif;pointer-events:none}
+#gWheel2 .mid b{display:block;color:#E6C98A;font-size:18px}
+#gPhone{position:fixed;right:16px;bottom:16px;z-index:85;width:250px;height:440px;border-radius:34px;border:6px solid #1a1a1a;background:#0e1a2b;box-shadow:0 0 0 2px #C9A45C,0 14px 40px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden;font-family:'Amiri',serif;color:#F3EAD8;transform:translateY(110%);transition:transform .3s ease-out}
+#gPhone.up{transform:none}
+#gPhone .bar{display:flex;justify-content:space-between;padding:10px 16px 4px;font-size:13px;opacity:.85}
+#gPhone .ttl{text-align:center;font-size:19px;color:#E6C98A;padding:2px 0 8px;border-bottom:1px solid rgba(201,164,92,.35)}
+#gPhone .bd{flex:1;overflow:auto;padding:10px}
+#gPhone .apps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:6px}
+#gPhone .app{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;cursor:pointer;background:none;border:0;color:inherit;font-family:inherit}
+#gPhone .app span{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(145deg,#2a3d58,#15233a);border:1px solid rgba(201,164,92,.5)}
+#gPhone .row{display:block;width:100%;text-align:right;margin:0 0 8px;padding:9px 10px;border-radius:12px;border:1px solid rgba(201,164,92,.5);background:rgba(255,255,255,.04);color:inherit;font:15px 'Amiri',serif;cursor:pointer}
+#gPhone .row small{display:block;opacity:.75;font-size:12px}#gPhone .row[disabled]{opacity:.45}
+#gPhone .home{height:42px;display:flex;align-items:center;justify-content:center;gap:30px;border-top:1px solid rgba(201,164,92,.25)}
+#gPhone .home button{background:none;border:0;color:#E6C98A;font-size:22px;cursor:pointer}
+#gPhB{font-size:20px}
+`;document.head.appendChild(st)}
+{const d=document.createElement('div');d.innerHTML=`<div id="gRad"><canvas id="gRadC" width="248" height="248"></canvas><div id="gRadB"><div id="gRadH"><i></i></div><div id="gRadA"><i></i></div></div></div>
+<button id="gWpn" aria-label="عجلة الأسلحة"><b>👊</b><span></span></button><div id="gBan"><b></b><i></i></div><div id="gMsT"></div>
+<div id="gWheel2"><div class="ring"></div><div class="mid"><b></b><span></span></div></div>
+<div id="gPhone"><div class="bar"><span id="gPhClk"></span><span>📶 الحكايا</span></div><div class="ttl" id="gPhT">هاتف الحكايا</div><div class="bd" id="gPhBd"></div><div class="home"><button id="gPhBack" aria-label="رجوع">↩️</button><button id="gPhX" aria-label="إغلاق">⏺️</button></div></div>`;
+ while(d.firstChild)document.body.appendChild(d.firstChild);
+ const pb=document.createElement('button');pb.id='gPhB';pb.textContent='📱';pb.setAttribute('aria-label','الهاتف');pb.style.cssText='background:rgba(14,26,43,.8);border:1px solid #C9A45C;border-radius:12px;padding:4px 10px;color:#E6C98A';
+ $('gTop').insertBefore(pb,$('gMap'));pb.onclick=()=>gtaPhone(!GTA.phOn);
+ const sb=document.createElement('button');sb.id='gStealB';sb.style.display='none';$('gAct').appendChild(sb);sb.onclick=()=>gtaAct();
+ $('gWpn').onclick=()=>gtaWheel(true);$('gPhX').onclick=()=>gtaPhone(false);$('gPhBack').onclick=()=>gtaPhHome();}
+function gtaBars(){const h=$('gRadH'),a=$('gRadA');if(!h)return;h.firstChild.style.width=Math.max(0,Math.min(100,game.hp))+'%';a.firstChild.style.width=Math.max(0,Math.min(100,game.armor))+'%';
+ h.firstChild.style.background=game.hp>30?'':'linear-gradient(90deg,#c0182a,#e8504a)'}
+{const _hp=hpUI;hpUI=function(){_hp();const e=$('gHP');if(e)e.style.display='none';gtaBars()}}
+// ---------- الخريطة المصغّرة (رادار) ----------
+function gtaBase(){const K=GTA.K,X0=GTA.X0,Z0=GTA.Z0,W=Math.round(960*K),H=Math.round(680*K);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const P=(x,z)=>[(x-X0)*K,(z-Z0)*K];g.fillStyle='#2b3a2e';g.fillRect(0,0,W,H);
+ g.fillStyle='#2f6f95';{const [,a]=P(0,74.5),[,b]=P(0,97.5);g.fillRect(0,a,W,b-a)}
+ {const [cx,cz]=P(0,0);g.fillStyle='#4a5544';g.beginPath();g.arc(cx,cz,57*K,0,7);g.fill();g.strokeStyle='#a8875a';g.lineWidth=3*K;g.beginPath();g.arc(cx,cz,58*K,0,7);g.stroke();
+  g.fillStyle='#8f8670';g.fillRect(cx-2.75*K,cz-56*K,5.5*K,113*K);g.fillRect(cx-56*K,cz-2.75*K,112*K,5.5*K)}
+ if(typeof RN!=='undefined'){g.fillStyle='#b9ad8c';for(const [x,z,ang,len,ty] of RN.segs){const w=ty==='A'?11:ty==='C'?7:5.5;const [u,v]=P(x,z);g.save();g.translate(u,v);g.rotate(-ang);g.fillRect(-w/2*K,-len/2*K,w*K,len*K);g.restore()}
+  for(const [x,z,r] of RN.rb){const [u,v]=P(x,z);g.beginPath();g.arc(u,v,r*K,0,7);g.fill()}g.fillStyle='#3f6b33';for(const [x,z,r] of RN.rb){const [u,v]=P(x,z);g.beginPath();g.arc(u,v,Math.max(1,r-5.6)*K,0,7);g.fill()}}
+ g.fillStyle='#6e7766';for(const h of houses){const p=h.grp.position;const [u,v]=P(p.x,p.z);g.fillRect(u-2.4*K,v-2.4*K,4.8*K,4.8*K)}
+ g.fillStyle='#8c8470';{const [u,v]=P(-15,-101);g.fillRect(u,v,30*K,18*K);const [m,n]=P(-7.5,-7.5);g.fillRect(m,n,15*K,15*K)}
+ {const [u,v]=P(-640,-212);g.strokeStyle='rgba(201,164,92,.5)';g.lineWidth=1.5*K;g.strokeRect(u,v,404*K,424*K)}
+ {const [u,v]=P(-300,-470);g.fillStyle='#5b5a4c';g.fillRect(u,v,600*K,140*K)}
+ GTA.base=c}
+function gtaW2R(x,z,P,a,s){const dx=x-P.x,dz=z-P.z;return[(-Math.cos(a)*dx+Math.sin(a)*dz)*s,(-(Math.sin(a)*dx+Math.cos(a)*dz))*s]}
+function gtaBlip(g,uv,R,col,shape,clamp){let [u,v]=uv;const d=Math.hypot(u,v);if(d>R-7){if(!clamp)return;u*=(R-7)/d;v*=(R-7)/d}g.fillStyle=col;g.strokeStyle='#000';g.lineWidth=2;g.beginPath();
+ if(shape==='sq')g.rect(R+u-5,R+v-5,10,10);else g.arc(R+u,R+v,shape==='big'?7:5,0,7);g.fill();g.stroke()}
+function gtaRadar(){const box=$('gRad');const show=game.on&&!inside;box.style.display=show?'block':'none';$('gWpn').style.display=show&&!drvActive()?'flex':'none';if(!show)return;
+ if(!GTA.base)gtaBase();const c=$('gRadC'),g=c.getContext('2d'),R=124,s=2.1;const P=game.p;const dir=new THREE.Vector3();camera.getWorldDirection(dir);const a=Math.atan2(dir.x,dir.z);
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,248,248);g.save();g.beginPath();g.arc(R,R,R,0,7);g.clip();g.fillStyle='#1b2420';g.fillRect(0,0,248,248);
+ g.translate(R,R);g.rotate(a+Math.PI);g.scale(s/GTA.K,s/GTA.K);g.drawImage(GTA.base,-(P.x-GTA.X0)*GTA.K,-(P.z-GTA.Z0)*GTA.K);g.setTransform(1,0,0,1,0,0);
+ // السيارات والشرطة والمهمة
+ for(const q of GTA.cars)gtaBlip(g,gtaW2R(q.g.position.x,q.g.position.z,P,a,s),R,'#c9c9c9','sq',false);
+ for(const q of GTA.parked)gtaBlip(g,gtaW2R(q.g.position.x,q.g.position.z,P,a,s),R,'#7fd0ff','sq',false);
+ const bl=Math.floor(performance.now()/300)%2;for(const u of WSX.units)gtaBlip(g,gtaW2R(u.x,u.z,P,a,s),R,u.type==='heli'?'#ffffff':(bl?'#ff3030':'#2f6cff'),'dot',true);
+ for(const p of NET.peers.values())gtaBlip(g,gtaW2R(p.pos.x,p.pos.z,P,a,s),R,'#9ad46a','dot',false);
+ if(GTA.ms&&GTA.ms.tgt)gtaBlip(g,gtaW2R(GTA.ms.tgt[0],GTA.ms.tgt[2],P,a,s),R,'#ffd23a','big',true);
+ gtaBlip(g,gtaW2R(-73,8,P,a,s),R,'#e8504a','sq',false);
+ g.restore();
+ // الشمال
+ {const [u,v]=gtaW2R(P.x,P.z-1,P,a,1);const d=Math.hypot(u,v)||1;const nx=R+u/d*(R-14),ny=R+v/d*(R-14);g.fillStyle='rgba(14,26,43,.9)';g.beginPath();g.arc(nx,ny,12,0,7);g.fill();g.fillStyle='#E6C98A';g.font="bold 16px 'Amiri',serif";g.textAlign='center';g.textBaseline='middle';g.fillText('ش',nx,ny+1)}
+ // أنت (سهم)
+ {const h=hero.g.rotation.y;const [u,v]=gtaW2R(P.x+Math.sin(h),P.z+Math.cos(h),P,a,1);const an=Math.atan2(v,u);g.save();g.translate(R,R);g.rotate(an);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(11,0);g.lineTo(-7,-7);g.lineTo(-3,0);g.lineTo(-7,7);g.closePath();g.fill();g.stroke();g.restore()}
+ box.classList.toggle('cops',WSX.lvl>0)}
+// ---------- لافتة سقطت / قُبض عليك / أُنجزت المهمة ----------
+function gtaChime(ok){try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();const c=ACX,t=c.currentTime;const notes=ok?[523,659,784,1047]:[392,330,262];notes.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;const t0=t+i*.14;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.12,t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+(i===notes.length-1?.9:.3));o.connect(g).connect(c.destination);o.start(t0);o.stop(t0+1)})}catch(e){}}
+function gtaBanner(kind,sub){const B=$('gBan');const T={wasted:['سَقَطْتَ','#d8322a'],busted:['قُبِضَ عليك','#3d7bff'],passed:['أُنجِزت المهمة','#E6C98A'],failed:['فشلت المهمة','#d8322a']}[kind];if(!T)return;
+ B.className=kind==='passed'||kind==='failed'?'ok':'';B.querySelector('b').textContent=T[0];B.querySelector('b').style.color=T[1];B.querySelector('i').textContent=sub||'';B.style.display='flex';
+ B.querySelector('b').style.animation='none';void B.offsetWidth;B.querySelector('b').style.animation='';
+ const cv=renderer.domElement;if(kind==='wasted'||kind==='busted'){cv.style.transition='filter .8s';cv.style.filter='grayscale(1) contrast(1.15)'}
+ gtaChime(kind==='passed');clearTimeout(GTA.banT);GTA.banT=setTimeout(()=>{B.style.display='none';cv.style.filter=''},kind==='passed'||kind==='failed'?3200:2900)}
+// ---------- الذخيرة وعجلة الأسلحة ----------
+HOMEF.ammo=HOMEF.ammo||{};
+function gtaAmmo(id){HOMEF.ammo=HOMEF.ammo||{};if(id==='m16')return typeof M16!=='undefined'?M16.load:0;if(id==='pistol'||id==='beretta'){if(HOMEF.ammo[id]==null)HOMEF.ammo[id]=60;return HOMEF.ammo[id]}return null}
+function gtaAmmoUse(id){if(id!=='pistol'&&id!=='beretta')return true;HOMEF.ammo=HOMEF.ammo||{};const n=gtaAmmo(id);if(n<=0){toast('🔫 خلصت الذخيرة… اشترِ من 📱 الهاتف',1800);return false}HOMEF.ammo[id]=n-1;gtaChip();return true}
+function gtaChip(){const e=$('gWpn');if(!e)return;const id=HOMEF.equip&&HOMEF.equip!=='shield'?HOMEF.equip:'';const a=ARMS.find(x=>x.id===id);e.querySelector('b').textContent=a?a.e:'👊';const n=id?gtaAmmo(id):null;e.querySelector('span').textContent=n==null?(a?a.n.split(' ')[0]:'يدك'):AR(n)}
+{const _a=armsUI;armsUI=function(){_a();gtaChip()}}
+function gtaWheel(on){const W=$('gWheel2');if(!on){W.style.display='none';return}if(!game.on||inside)return;if(document.pointerLockElement)document.exitPointerLock();
+ const own=(HOMEF.arms||[]).filter(id=>id!=='shield'&&ARMS.find(a=>a.id===id));const items=[{id:'',n:'يدك',e:'👊'}].concat(own.map(id=>ARMS.find(a=>a.id===id)));
+ W.querySelectorAll('.it').forEach(x=>x.remove());const cur=HOMEF.equip&&HOMEF.equip!=='shield'?HOMEF.equip:'';const mid=W.querySelector('.mid');
+ const showMid=it=>{mid.querySelector('b').textContent=it.n;const n=it.id?gtaAmmo(it.id):null;mid.querySelector('span').textContent=n==null?(it.id?'سلاح أبيض ⚔️':'قبضتك 💪'):'الذخيرة: '+AR(n)};
+ items.forEach((it,i)=>{const an=-Math.PI/2+i/items.length*Math.PI*2;const b=document.createElement('button');b.className='it'+(it.id===cur?' on':'');b.textContent=it.e;b.setAttribute('aria-label',it.n);
+  b.style.left='calc(50% + '+Math.round(Math.cos(an)*116)+'px)';b.style.top='calc(50% + '+Math.round(Math.sin(an)*116)+'px)';b.onmouseenter=()=>showMid(it);
+  b.onclick=e=>{e.stopPropagation();HOMEF.equip=it.id;homeSave();armsUI();gtaWheel(false);toast(it.e+' '+it.n,1100)};W.appendChild(b)});
+ showMid(items.find(x=>x.id===cur)||items[0]);W.style.display='block';W.onclick=()=>gtaWheel(false)}
+// ---------- حركة السير وسرقة السيارات ----------
+function gtaPath(){if(GTA.path)return GTA.path;const x0=-150,x1=108.5,z0=-135,z1=106,d=2.8,rho=6.5;const pts=[];const c=[[x0+d+rho,z0+d+rho,-Math.PI/2,-Math.PI],[x1-d-rho,z0+d+rho,0,-Math.PI/2],[x1-d-rho,z1-d-rho,Math.PI/2,0],[x0+d+rho,z1-d-rho,Math.PI,Math.PI/2]];
+ // باتجاه عقارب الساعة على الشاشة: شمال (z0) شرقًا ← شرق جنوبًا ← جنوب غربًا ← غرب شمالًا
+ const seq=[[[x0+d+rho,z0+d],[x1-d-rho,z0+d]],[[x1-d,z0+d+rho],[x1-d,z1-d-rho]],[[x1-d-rho,z1-d],[x0+d+rho,z1-d]],[[x0+d,z1-d-rho],[x0+d,z0+d+rho]]];
+ const arcs=[[x1-d-rho,z0+d+rho,-Math.PI/2,0],[x1-d-rho,z1-d-rho,0,Math.PI/2],[x0+d+rho,z1-d-rho,Math.PI/2,Math.PI],[x0+d+rho,z0+d+rho,Math.PI,Math.PI*1.5]];
+ for(let k=0;k<4;k++){const [[ax,az],[bx,bz]]=seq[k];const L=Math.hypot(bx-ax,bz-az),n=Math.ceil(L/2);for(let i=0;i<n;i++)pts.push([ax+(bx-ax)*i/n,az+(bz-az)*i/n]);const [cx,cz,a0,a1]=arcs[k];for(let i=0;i<8;i++){const t=a0+(a1-a0)*i/8;pts.push([cx+Math.cos(t)*rho,cz+Math.sin(t)*rho])}}
+ if(typeof RN!=='undefined')for(const p of pts)for(const [x,z,r] of RN.rb){const need=Math.max(4.6,r-5.6+2.4);const dx=p[0]-x,dz=p[1]-z,dd=Math.hypot(dx,dz);if(dd<need&&dd>.01){p[0]=x+dx/dd*need;p[1]=z+dz/dd*need}}
+ for(let it=0;it<3;it++)for(let i=0;i<pts.length;i++){const a=pts[(i-1+pts.length)%pts.length],b=pts[(i+1)%pts.length];pts[i]=[(a[0]+pts[i][0]*2+b[0])/4,(a[1]+pts[i][1]*2+b[1])/4]}
+ const cum=[0];for(let i=1;i<=pts.length;i++){const a=pts[i-1],b=pts[i%pts.length];cum.push(cum[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}GTA.plen=cum[pts.length];GTA.path={pts,cum};return GTA.path}
+function gtaAt(s){const {pts,cum}=gtaPath();s=((s%GTA.plen)+GTA.plen)%GTA.plen;let lo=0,hi=pts.length;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=s)lo=m;else hi=m}const a=pts[lo],b=pts[(lo+1)%pts.length],k=(s-cum[lo])/((cum[lo+1]-cum[lo])||1);return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,Math.atan2(b[0]-a[0],b[1]-a[1])]}
+const GTA_KINDS=['sedan','sedan','suv','sedan','suv','sport'];
+function gtaDriver(m){const robe=M(0xf6f2ea),sk=M(0xc8946a),hw=M(0xffffff);const b=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,.32),robe);b.position.set(.4,1.12,-.1);m.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),sk);h.position.set(.4,1.42,-.08);m.add(h);const c=new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,.12,10),hw);c.position.set(.4,1.54,-.08);m.add(c);return[b,h,c]}
+function gtaMkCar(s,kind){const m=realCar(kind);m._nocull=true;m.traverse(o=>{if(o.isMesh)o.castShadow=true});try{Object.defineProperty(m,'visible',{get:()=>true,set:()=>{}})}catch(e){}const drv=gtaDriver(m);scene.add(m);const q={g:m,s,v:8,kind,drv};gtaPlace(q);return q}
+function gtaPlace(q){const [x,z,h]=gtaAt(q.s);q.g.position.set(x,0,z);q.g.rotation.y=h}
+function gtaTraffic(dt){if(!GTA.cars.length&&!GTA.trInit){GTA.trInit=1;gtaPath();for(let i=0;i<8;i++)GTA.cars.push(gtaMkCar(i*GTA.plen/8+Math.random()*30,GTA_KINDS[i%GTA_KINDS.length]))}
+ const P=game.p;const n=GTA.cars.length;const order=GTA.cars.slice().sort((a,b)=>a.s-b.s);
+ for(let i=0;i<n;i++){const q=order[i],nx=order[(i+1)%n];let gap=nx.s-q.s;if(gap<=0)gap+=GTA.plen;let tv=8.5;if(gap<11)tv=Math.max(0,(gap-6)*1.5);
+  const h=q.g.rotation.y,fx=Math.sin(h),fz=Math.cos(h);const dx=P.x-q.g.position.x,dz=P.z-q.g.position.z;const ahead=dx*fx+dz*fz,side=Math.abs(dx*fz-dz*fx);if(ahead>0&&ahead<9&&side<2.6&&P.y<3)tv=0;
+  if(drvActive()){const dd=Math.hypot(dx,dz);if(dd<3.3&&performance.now()-(GTA.bump||0)>600){GTA.bump=performance.now();DRV.v=-DRV.v*.3;game.vx=game.vz=0;try{drvSnd('crash')}catch(e){}}}
+  q.v+=(tv-q.v)*Math.min(1,dt*(tv<q.v?4:1.2));q.s=(q.s+q.v*dt)%GTA.plen;gtaPlace(q)}
+ const now=performance.now();for(let i=GTA.peds.length-1;i>=0;i--){const p=GTA.peds[i];const k=(now-p.t0)/1000;if(k>7){scene.remove(p.c.g);GTA.peds.splice(i,1);continue}p.c.g.position.x+=p.vx*dt;p.c.g.position.z+=p.vz*dt;p.c.arms[0].rotation.x=Math.sin(now/80)*.9;p.c.arms[1].rotation.x=-Math.sin(now/80)*.9}
+ for(let i=GTA.parked.length-1;i>=0;i--)if(Date.now()-GTA.parked[i].t>240000){scene.remove(GTA.parked[i].g);GTA.parked.splice(i,1)}}
+function gtaNear(){const P=game.p;let best=null,bd=4.6;for(const q of GTA.cars){const d=Math.hypot(q.g.position.x-P.x,q.g.position.z-P.z);if(d<bd){bd=d;best={q,park:false}}}for(const q of GTA.parked){const d=Math.hypot(q.g.position.x-P.x,q.g.position.z-P.z);if(d<bd){bd=d;best={q,park:true}}}return best}
+function gtaEnter(q,kind){game.p.set(q.g.position.x,0,q.g.position.z);game.vx=game.vz=game.vy=0;hero.g.rotation.y=q.g.rotation.y;scene.remove(q.g);if(game.fly)setFly(false,true);GTA.stolen={kind};rideToggle(true,kind);gtaPhone(false)}
+function gtaAct(){if(!game.on||inside)return;if(GTA.stolen&&RIDE.on){if(Math.abs(DRV.v)>2){toast('✋ وقّف السيارة أول',1200);return}rideToggle(false);return}
+ if(RIDE.on||game.fly||Date.now()<COP.jailUntil)return;const nb=gtaNear();if(!nb)return;const q=nb.q;
+ if(nb.park){GTA.parked=GTA.parked.filter(x=>x!==q);gtaEnter(q,q.kind);toast('🚗 رجعت لسيارتك',1200);return}
+ GTA.cars=GTA.cars.filter(x=>x!==q);const h=q.g.rotation.y;const c=makeChar(0xf6f2ea);c.g.visible=true;const sx=q.g.position.x+Math.cos(h)*1.6,sz=q.g.position.z-Math.sin(h)*1.6;c.g.position.set(sx,0,sz);c.g.rotation.y=h+Math.PI/2;scene.add(c.g);
+ GTA.peds.push({c,vx:Math.cos(h)*5.2,vz:-Math.sin(h)*5.2,t0:performance.now()});gtaEnter(q,q.kind);
+ toast('🚗 سرقت '+(MOUNTS[q.kind]?MOUNTS[q.kind].n:'سيارة')+'! صاحبها هرب يصيّح «حرامي!» 😱',2400);wantAdd(2,'سرقة سيارة');
+ setTimeout(()=>{if(GTA.cars.length<8)GTA.cars.push(gtaMkCar(Math.random()*GTA.plen,GTA_KINDS[Math.floor(Math.random()*GTA_KINDS.length)]))},25000)}
+function gtaExitCheck(){if(GTA.stolen&&!(RIDE.on&&RIDE.k===GTA.stolen.kind)){const kind=GTA.stolen.kind;GTA.stolen=null;const m=realCar(kind);m._nocull=true;m.traverse(o=>{if(o.isMesh)o.castShadow=true});try{Object.defineProperty(m,'visible',{get:()=>true,set:()=>{}})}catch(e){}
+  const h=DRV.h||hero.g.rotation.y;m.position.set(game.p.x,0,game.p.z);m.rotation.y=h;scene.add(m);GTA.parked.push({g:m,kind,t:Date.now()});if(GTA.parked.length>3){scene.remove(GTA.parked[0].g);GTA.parked.shift()}
+  game.p.x+=Math.cos(h)*2.2;game.p.z-=Math.sin(h)*2.2}}
+function gtaBtn(){const b=$('gStealB');if(!b)return;let t='';if(game.on&&!inside){if(GTA.stolen&&RIDE.on)t='🚪 انزل من السيارة (G)';else if(!RIDE.on&&!game.fly){const nb=gtaNear();if(nb)t=nb.park?'🚗 اركب السيارة (G)':'🚗 اسرق السيارة (G)'}}
+ if(b._t!==t){b._t=t;b.textContent=t;b.style.display=t?'':'none'}}
+// ---------- الهاتف والمهمات ----------
+const GTA_MS=[
+ {id:'courier',n:'📜 رسالة عاجلة',d:'وصّل رسالة الديوان قبل ما يخلص الوقت',r:40},
+ {id:'race',n:'🏁 سباق الطريق الدائري',d:'مرّ على ٥ نقاط تفتيش بالسيارة أو الحصان',r:70},
+ {id:'cops',n:'⭐ تخلّص من الشرطة',d:'الشرطة تطاردك بنجمتين… اهرب منهم بدون ما تنمسك',r:60},
+ {id:'car',n:'🚗 سيارة للتاجر',d:'اسرق سيارة من الطريق ووصّلها عند وكالة الحكايا',r:90}];
+function gtaMsCool(id){HOMEF.msn=HOMEF.msn||{};return Math.max(0,(HOMEF.msn[id]||0)+180000-Date.now())}
+function gtaMarker(t){if(!GTA.marker){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,36,24,1,true),new THREE.MeshBasicMaterial({color:0xffd23a,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}));m.position.y=18;g.add(m);
+  const r=new THREE.Mesh(new THREE.TorusGeometry(2,.14,8,32),new THREE.MeshBasicMaterial({color:0xffd23a}));r.rotation.x=Math.PI/2;r.position.y=.15;g.add(r);g._nocull=true;g.traverse(o=>o.frustumCulled=false);scene.add(g);GTA.marker=g}
+ GTA.marker.visible=!!t;if(t)GTA.marker.position.set(t[0],t[1]||0,t[2])}
+function gtaMsStart(id){if(GTA.ms){toast('عندك مهمة شغّالة',1200);return}if(gtaMsCool(id)>0){toast('⏳ المهمة ترجع بعد شوي',1200);return}const P=game.p;const ms={id,t0:Date.now(),reached:0};
+ if(id==='courier'){const c=DESTS.filter(d=>d.p&&(d.p[1]||0)<1&&Math.hypot(d.p[0]-P.x,d.p[2]-P.z)>60);const d=c[Math.floor(Math.random()*c.length)]||DESTS[3];ms.tgt=[d.p[0],0,d.p[2]];ms.lim=Math.round(Math.hypot(d.p[0]-P.x,d.p[2]-P.z)/4)+35;ms.label='وصّل الرسالة إلى '+d.e+' '+d.n}
+ if(id==='race'){gtaPath();let bs=0,bd=1e9;for(let s=0;s<GTA.plen;s+=6){const [x,z]=gtaAt(s);const dd=Math.hypot(x-P.x,z-P.z);if(dd<bd){bd=dd;bs=s}}ms.cps=[];for(let k=1;k<=5;k++){const [x,z]=gtaAt(bs+k*170);ms.cps.push([x,0,z])}ms.k=0;ms.tgt=ms.cps[0];ms.lim=150;ms.label='نقطة التفتيش ١ من ٥'}
+ if(id==='cops'){ms.lim=180;ms.label='اهرب من الشرطة!';ms.wasLvl=0;wantAdd(4,'مطلوب في مهمة')}
+ if(id==='car'){ms.tgt=[-120,0,112];ms.lim=240;ms.label='اسرق سيارة ووصّلها للوكالة 🏢'}
+ GTA.ms=ms;gtaMarker(ms.tgt);gtaPhone(false);toast('🎯 '+GTA_MS.find(m=>m.id===id).n+' — '+ms.label,2600)}
+function gtaMsEnd(ok,why){const ms=GTA.ms;if(!ms)return;GTA.ms=null;gtaMarker(null);$('gMsT').style.display='none';HOMEF.msn=HOMEF.msn||{};HOMEF.msn[ms.id]=Date.now();
+ if(ok){const M_=GTA_MS.find(m=>m.id===ms.id);HOMEF.coins+=M_.r;HOMEF.msDone=(HOMEF.msDone||0)+1;homeSave();if(typeof coinsUI==='function')coinsUI();gtaBanner('passed','+'+AR(M_.r)+' دينار 💰')}else{homeSave();gtaBanner('failed',why||'')}}
+function gtaMsDead(why){const ms=GTA.ms;if(!ms||ms.dead)return;ms.dead=1;setTimeout(()=>{if(GTA.ms===ms)gtaMsEnd(false,why)},3000)}
+function gtaMsTick(){const ms=GTA.ms;if(!ms)return;const P=game.p;const left=ms.lim-(Date.now()-ms.t0)/1000;const e=$('gMsT');e.style.display=game.on?'block':'none';const mm=Math.max(0,Math.floor(left/60)),ss=Math.max(0,Math.floor(left%60));e.textContent='🎯 '+ms.label+' · ⏱️ '+AR(mm)+':'+AR(String(ss).padStart(2,'0'));
+ if(ms.dead)return;if(left<=0){gtaMsEnd(false,'خلص الوقت ⏱️');return}if(!game.on){gtaMsEnd(false,'');return}
+ const at=t=>t&&Math.hypot(t[0]-P.x,t[2]-P.z)<5.5;
+ if(ms.id==='courier'&&at(ms.tgt))gtaMsEnd(true);
+ if(ms.id==='race'&&at(ms.tgt)){if(!RIDE.on){toast('🏁 لازم تكون راكب سيارة أو حصان',1200);return}ms.k++;try{drvSnd&&drvSnd('horn')}catch(e){}if(ms.k>=ms.cps.length){gtaMsEnd(true);return}ms.tgt=ms.cps[ms.k];ms.label='نقطة التفتيش '+AR(ms.k+1)+' من ٥';gtaMarker(ms.tgt)}
+ if(ms.id==='cops'&&!ms.dead){if(WSX.lvl>0)ms.wasLvl=1;else if(ms.wasLvl&&game.hp>0&&Date.now()>=COP.jailUntil)gtaMsEnd(true)}
+ if(ms.id==='car'&&at(ms.tgt)){if(GTA.stolen&&RIDE.on){const k=GTA.stolen.kind;GTA.stolen=null;rideToggle(false);GTA.parked=GTA.parked.filter(q=>{if(q.kind===k&&Math.hypot(q.g.position.x-P.x,q.g.position.z-P.z)<6){scene.remove(q.g);return false}return true});gtaMsEnd(true)}else if(!ms.warn){ms.warn=1;toast('🚗 التاجر يبي سيارة مسروقة… مو رجلينك 😄',1600)}}}
+function gtaPhone(on){const Ph=$('gPhone');GTA.phOn=!!on;if(on){if(!game.on)return;if(document.pointerLockElement)document.exitPointerLock();Ph.style.display='flex';requestAnimationFrame(()=>Ph.classList.add('up'));gtaPhHome()}else{Ph.classList.remove('up');setTimeout(()=>{if(!GTA.phOn)Ph.style.display='none'},300)}}
+function gtaPhHome(){$('gPhT').textContent='هاتف الحكايا';const B=$('gPhBd');B.innerHTML='<div class="apps"></div>';const A=B.firstChild;const d=new Date();$('gPhClk').textContent=AR(d.getHours())+':'+AR(String(d.getMinutes()).padStart(2,'0'));
+ const app=(e,n,f)=>{const b=document.createElement('button');b.className='app';b.innerHTML='<span></span>';b.firstChild.textContent=e;b.appendChild(document.createTextNode(n));b.onclick=f;A.appendChild(b)};
+ app('🎯','المهمات',gtaPhMs);app('🦺','الدرع',()=>gtaBuy('armor'));app('🔫','الذخيرة',()=>gtaBuy('ammo'));app('🩺','دار الشفاء',()=>gtaBuy('heal'));app('🗺️','الخريطة',()=>{gtaPhone(false);openMap()});app('🎡','الأسلحة',()=>{gtaPhone(false);gtaWheel(true)})}
+function gtaPhMs(){$('gPhT').textContent='🎯 المهمات';const B=$('gPhBd');B.innerHTML='';
+ if(GTA.ms){const b=document.createElement('button');b.className='row';b.innerHTML='<b>❌ إلغاء المهمة الحالية</b>';b.onclick=()=>{gtaMsEnd(false,'انسحبت');gtaPhone(false)};B.appendChild(b)}
+ for(const m of GTA_MS){const b=document.createElement('button');b.className='row';const cd=gtaMsCool(m.id);b.innerHTML='<b></b><small></small>';b.firstChild.textContent=m.n+' · 💰 '+AR(m.r);b.lastChild.textContent=cd>0?'⏳ ترجع بعد '+AR(Math.ceil(cd/60000))+' دقيقة':m.d;b.disabled=cd>0||!!GTA.ms;b.onclick=()=>gtaMsStart(m.id);B.appendChild(b)}
+ const s=document.createElement('p');s.style.cssText='font-size:12px;opacity:.7;text-align:center';s.textContent='أنجزت '+AR(HOMEF.msDone||0)+' مهمة';B.appendChild(s)}
+function gtaBuy(k){const C={armor:60,ammo:25,heal:20}[k];if((HOMEF.coins|0)<C){toast('رصيدك ما يكفي ('+AR(C)+' دينار)',1500);return}
+ if(k==='armor'){if(game.armor>=100){toast('🦺 درعك كامل',1200);return}game.armor=100;HOMEF.armor=100}
+ if(k==='ammo'){const id=HOMEF.equip;if(id!=='pistol'&&id!=='beretta'){toast('🔫 امسك مسدس أول (من عجلة الأسلحة)',1600);return}HOMEF.ammo=HOMEF.ammo||{};HOMEF.ammo[id]=gtaAmmo(id)+30}
+ if(k==='heal'){if(game.hp>=100){toast('🩺 صحتك كاملة ما شاء الله',1200);return}game.hp=100;hpUI()}
+ HOMEF.coins-=C;homeSave();if(typeof coinsUI==='function')coinsUI();gtaBars();gtaChip();toast({armor:'🦺 لبست الدرع الصدري',ammo:'🔫 +٣٠ طلقة',heal:'🩺 عالجتك طبيبة المدينة'}[k]+' · −'+AR(C)+' دينار',1800)}
+// ---------- المفاتيح ----------
+addEventListener('keydown',e=>{if(!game.on||(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))||e.repeat)return;
+ if(e.code==='Tab'){e.preventDefault();gtaWheel($('gWheel2').style.display!=='block')}
+ if(e.code==='KeyG')gtaAct();if(e.code==='KeyP')gtaPhone(!GTA.phOn);if(e.code==='Escape'){gtaWheel(false);if(GTA.phOn)gtaPhone(false)}});
+{const b=$('bAtk');if(b){let t=null;b.addEventListener('pointerdown',()=>{clearTimeout(t);t=setTimeout(()=>gtaWheel(true),550)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(t)))}}
+// ---------- النبضة ----------
+function gtaTick(t){const dt=Math.min(.1,(t-(GTA.t||t))/1000);GTA.t=t;if(!game.on){$('gRad').style.display='none';$('gWpn').style.display='none';return}
+ if(game.user&&GTA.lu!==game.user.u){GTA.lu=game.user.u;game.armor=HOMEF.armor|0;gtaBars();gtaChip()}
+ try{gtaTraffic(dt)}catch(e){}gtaExitCheck();if((GTA.fr=(GTA.fr||0)+1)%2===0)gtaRadar();if(GTA.fr%6===0){gtaBtn();gtaMsTick();if(GTA.fr%60===0){gtaChip();HOMEF.armor=game.armor}}
+ if(game.hp<=0&&GTA.lastHp>0&&Date.now()>=COP.jailUntil){gtaBanner('wasted','');gtaMsDead('سقطت 💀')}GTA.lastHp=game.hp}
+
+$('loading').remove();requestAnimationFrame(loop);
 }
 }
 </script>
