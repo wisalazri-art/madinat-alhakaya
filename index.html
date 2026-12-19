@@ -4865,8 +4865,9 @@ function modLoop(cx,cz,r,s){const L=8*r;s=((s%L)+L)%L;const side=Math.floor(s/(2
 // ===== الشخصيات الحقيقية: رجل (Ready Player Me) وامرأة (Michelle) بحركات Mixamo حقيقية (وقوف/مشي/ركض) =====
 MOD.chr={ready:false,rigs:[],T:{}};
 (function(){try{if(!THREE.GLTFLoader||!THREE.SkeletonUtils){console.warn('chr: loader missing');return}
- const L=new THREE.GLTFLoader();const glb=f=>new Promise((res,rej)=>L.load(f,res,undefined,rej));
- Promise.all([fetch('mixamo_clips.json').then(r=>r.json()),glb('readyplayer.me.glb'),glb('Michelle.glb')]).then(([J,man,wom])=>{
+ const L=new THREE.GLTFLoader();const glb=(f,k,js)=>new Promise((res,rej)=>{const go=()=>{try{const s=atob(window.__GLB[k]);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);delete window.__GLB[k];L.parse(u.buffer,'',res,rej)}catch(e){rej(e)}};
+   if(window.__GLB&&window.__GLB[k])return go();const sc=document.createElement('script');sc.src=js;sc.onload=go;sc.onerror=()=>L.load('https://wisalazri-art.github.io/madinat-alhakaya/'+f,res,undefined,rej);document.head.appendChild(sc)});
+ Promise.all([fetch('mixamo_clips.json').then(r=>r.json()),glb('readyplayer.me.glb','m','chr_m.js'),glb('Michelle.glb','f','chr_f.js')]).then(([J,man,wom])=>{
   const Q=THREE.Quaternion,srcHips=new Q().fromArray(J.hipsRest);
   const prep=(g,key,mapName,tpose,height)=>{const root=g.scene;if(tpose){const m=new THREE.AnimationMixer(root);m.clipAction(tpose).play();m.update(0)}
    const rest={};root.traverse(o=>{if(o.isBone)rest[o.name]=o.quaternion.clone();if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
