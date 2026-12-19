@@ -4915,7 +4915,7 @@ function modWideTick(t,dt){const cam=camera.position;
 
 // ===== خزانة الملابس (📱 الهاتف ← 👔 الملابس) + الزي الرسمي التلقائي لأصحاب الرتب =====
 const MOD_OUTFITS={
- police:{n:'🚓 زي الشرطة',top:0x434d58,bot:0x2c3137,shoe:0x0b0b0c,hat:0,hatC:0x1c1f24,ftint:0xb9c0c8,need:'pol'},
+ police:{n:'🚓 زي الشرطة',top:0x24375e,bot:0x1d2a45,shoe:0x0e0e10,hat:0,hatC:0x141d33,ftint:0xaebbd6,need:'pol'},
  army:{n:'🎖️ الزي العسكري',top:0x5a6440,bot:0x4f583a,shoe:0x2a2418,hat:0,hatC:0x3e4630,ftint:0xc4c8a8,need:'mil'},
  suit:{n:'🕴️ بدلة رسمية',top:0x1d1f24,bot:0x1d1f24,shoe:0x0c0c0c,hat:0,ftint:0xd8d8dc},
  white:{n:'🤍 أبيض صيفي',top:0xeeeae0,bot:0xdcd6c8,shoe:0x8a6a4a,hat:0,ftint:0xffffff},
@@ -4947,17 +4947,17 @@ function modUniform(r,title){if(!r)return;if(r.uni){r.uni.forEach(o=>o.parent&&o
  root.updateMatrixWorld(true);const L=b=>root.worldToLocal(b.getWorldPosition(new THREE.Vector3()));const pH=L(H),pS=L(S2),pP=L(HP),pL=LA?L(LA):pS.clone().add(new THREE.Vector3(.18,.1,0)),pR=RA?L(RA):pS.clone().add(new THREE.Vector3(-.18,.1,0));
  const Mt=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o||{}));
  const gold=Mt(0xe0b44a,{metalness:.8,roughness:.3,emissive:0x2a1c04}),silver=Mt(0xdfe3e8,{metalness:.85,roughness:.22}),blk=Mt(0x121212,{roughness:.45,metalness:.2});
- const dark=Mt(rof?0x0c0d0f:pol?0x1c1f24:(R.ber||0x6e1020),{roughness:.85});const out=[];
+ const dark=Mt(rof?0x0c0d0f:pol?0x1a2846:(R.ber||0x6e1020),{roughness:.85});const out=[];
  const put=(obj,parentBone)=>{root.add(obj);obj.updateMatrixWorld(true);parentBone.attach(obj);obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});out.push(obj)};
  const G=()=>new THREE.Group();const mesh=(geo,m,x,y,z,par)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);par.add(o);return o};
  const headTop=pH.y+.2;
  // غطاء الرأس
- {const g=G();g.position.set(pH.x,headTop-.035-(pol?.012:0),pH.z-.005);
-  if(false){mesh(new THREE.CylinderGeometry(.104,.1,.075,24),dark,0,0,0,g);const tp=mesh(new THREE.CylinderGeometry(.122,.1,.035,24),dark,0,.05,-.008,g);tp.rotation.x=-.06;
+ {const g=G();g.position.set(pH.x,headTop-.035,pH.z-.005);
+  if(pol){mesh(new THREE.CylinderGeometry(.098,.094,.07,24),dark,0,0,0,g);const tp=mesh(new THREE.CylinderGeometry(.122,.1,.035,24),dark,0,.05,-.008,g);tp.rotation.x=-.06;
    const vz=mesh(new THREE.CylinderGeometry(.1,.1,.008,20,1,false,-Math.PI*.42,Math.PI*.84),blk,0,-.028,.035,g);vz.rotation.x=.25;
    mesh(new THREE.TorusGeometry(.097,.006,6,28),gold,0,-.012,0,g).rotation.x=Math.PI/2;const bd=mesh(new THREE.CylinderGeometry(.02,.02,.006,6),silver,0,.012,.098,g);bd.rotation.x=Math.PI/2}
   else{g.rotation.z=-.26;mesh(new THREE.TorusGeometry(.094,.013,6,26),blk,0,-.01,0,g).rotation.x=Math.PI/2;const b=mesh(new THREE.SphereGeometry(.118,24,12),dark,.03,.02,0,g);b.scale.set(1,.32,1);
-   const bd=mesh(new THREE.CylinderGeometry(.022,.022,.006,pol?6:14),pol?silver:gold,-.055,.012,.085,g);bd.rotation.x=Math.PI/2-.4}
+   const bd=mesh(new THREE.CylinderGeometry(.022,.022,.006,14),gold,-.055,.012,.085,g);bd.rotation.x=Math.PI/2-.4}
   put(g,H)}
  // الكتافيات بالرتب
  [[pL,1],[pR,-1]].forEach(([p,sd])=>{const e=G();e.position.set(p.x-sd*.035,p.y+.055,p.z);e.rotation.z=sd*.18;
@@ -4977,13 +4977,12 @@ function modUniform(r,title){if(!r)return;if(r.uni){r.uni.forEach(o=>o.parent&&o
   for(let k=0;k<4;k++)mesh(new THREE.SphereGeometry(.006,6,4),gold,pS.x,y+.06-k*.045,z+.004,g);
   put(g,S2)}
  // النطاق والإبزيم
- {const g=G();const y=pP.y+.08;mesh(new THREE.CylinderGeometry(.165,.17,pol?.065:.045,22,1,true),blk,pP.x,y,pP.z,g);mesh(new THREE.BoxGeometry(pol?.075:.06,pol?.055:.045,.012),pol?silver:Mt(0xd4a640,{metalness:.8,roughness:.3}),pP.x,y,pP.z+.168,g);if(pol)mesh(new THREE.BoxGeometry(.05,.03,.014),blk,pP.x,y,pP.z+.172,g);put(g,HP)}
+ {const g=G();const y=pP.y+.08;mesh(new THREE.CylinderGeometry(.165,.17,.045,22,1,true),pol?Mt(0xf2f2f0,{roughness:.4}):blk,pP.x,y,pP.z,g);mesh(new THREE.BoxGeometry(.06,.045,.012),Mt(0xd4a640,{metalness:.8,roughness:.3}),pP.x,y,pP.z+.168,g);put(g,HP)}
  r.uni=out}
 function modDressFull(r,u,k){modDress(r,k);const t=modTitle(u);const M=r.mats||{};
  if((k==='army')&&!r.f){for(const m of[M.top,M.bot])if(m){m.map=MOD_CAMO();m.color.set(0xffffff);m.needsUpdate=true}}
- modUniform(r,(k==='police'||k==='army')&&t?t:null);try{modTidy(r,(k==='police'||k==='army')&&!!t,k==='police')}catch(e){}}
+ modUniform(r,(k==='police'||k==='army')&&t?t:null)}
 
-// ===== وقفة رزينة + زي مرتّب للشخصيات الحقيقية =====
 const MODP={v1:new THREE.Vector3(),v2:new THREE.Vector3(),d:new THREE.Vector3(),q:new THREE.Quaternion(),q2:new THREE.Quaternion(),q3:new THREE.Quaternion(),I:new THREE.Quaternion(),rq:new THREE.Quaternion()};
 function modBones(r){if(r.B)return r.B;const B={};r.root.traverse(o=>{if(o.isBone)B[o.name.replace(/^mixamorig/,'')]=o});r.B=B;return B}
 function modAim(b,c,x,y,z,w){if(!b||!c||w<=.001)return;const P=MODP;b.getWorldPosition(P.v1);c.getWorldPosition(P.v2);P.v2.sub(P.v1);if(P.v2.lengthSq()<1e-8)return;P.v2.normalize();
@@ -4999,33 +4998,13 @@ function modPoseFix(r,dt,sp){if(!r||!r.root.visible)return;try{if(typeof camera!
   modAim(B[L+'UpLeg'],B[L+'Leg'],s*nar,-1,.01,wI);modAim(B[L+'Leg'],B[L+'Foot'],s*nar*.4,-1,-.015,wI);modAim(B[L+'Foot'],B[L+'ToeBase'],s*(pol?.3:.2),-.68,1,wI);modAim(B[L+'ToeBase'],B[L+'Toe_End'],s*(pol?.3:.2),-.06,1,wI);
   // اليدين نازلة جنب الجسم
   modAim(B[L+'Arm'],B[L+'ForeArm'],s*(pol?.1:.14),-1,-.03,wI);modAim(B[L+'ForeArm'],B[L+'Hand'],s*(pol?.02:.05),-1,pol?.02:.08,wI);modAim(B[L+'Hand'],B[L+'HandMiddle1'],s*.0,-1,.04,wI);modPalm(B[L+'ForeArm'],B[L+'Hand'],B[L+'HandIndex1'],B[L+'HandPinky1'],s,wI)}}
-// قصّ أسفل القميص (يدخل في البنطلون تحت النطاق) + إخفاء اللحية الكثّة للزي الرسمي
-function modTidy(r,on,pol){if(!r||r.f)return;modGroom(r,on&&pol);r.root.traverse(m=>{if(!m.isMesh)return;const n=(m.material&&m.material.name||'')+' '+m.name;
-  if(/Beard/.test(n)){m.visible=!on}
-  if(/Outfit_Top/.test(n)){const mt=m.material;if(mt.userData.tuckU){mt.userData.tuckU.value=on?1:0;mt.userData.shortU.value=on&&pol?1:0;return}if(!on)return;const U={value:1},US={value:pol?1:0};mt.userData.tuckU=U;mt.userData.shortU=US;mt.onBeforeCompile=sh=>{sh.uniforms.uTuck=U;sh.uniforms.uShort=US;
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vBindP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvBindP=position;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vBindP;uniform float uTuck;uniform float uShort;').replace('void main() {','void main() {\nif(uTuck>.5&&vBindP.y<1.035&&abs(vBindP.x)<.25)discard;if(uShort>.5&&abs(vBindP.x)>.262&&vBindP.y<1.47)discard;')};mt.needsUpdate=true}})}
+// لفّ الساعد عشان الكف يواجه الفخذ
 
-// لفّ الساعد عشان الكف يواجه الفخذ (مش لقدّام)
 function modPalm(fa,h,ix,pk,s,w){if(!fa||!h||!ix||!pk)return;const P=MODP;h.getWorldPosition(P.v1);fa.getWorldPosition(P.v2);const ax=P.v1.clone().sub(P.v2).normalize();
  ix.getWorldPosition(P.v1);pk.getWorldPosition(P.v2);const cur=P.v1.clone().sub(P.v2);cur.addScaledVector(ax,-cur.dot(ax));if(cur.lengthSq()<1e-10)return;cur.normalize();
  const tg=new THREE.Vector3(0,0,1).applyQuaternion(P.rq);tg.addScaledVector(ax,-tg.dot(ax));if(tg.lengthSq()<1e-10)return;tg.normalize();
  let a=Math.acos(Math.max(-1,Math.min(1,cur.dot(tg))));if(new THREE.Vector3().crossVectors(cur,tg).dot(ax)<0)a=-a;P.q.setFromAxisAngle(ax,a*w);
  fa.getWorldQuaternion(P.q2);P.q2.premultiply(P.q);fa.parent.getWorldQuaternion(P.q3);fa.quaternion.copy(P.q3.invert().multiply(P.q2));fa.updateMatrixWorld(true)}
-// شنب مرتّب خفيف + ربطة عنق (تغطّي الببيون) للزي الرسمي
-function modGroom(r,on){if(!r||r.f)return;if(r.groom){r.groom.forEach(o=>o.parent&&o.parent.remove(o));r.groom=null}if(!on)return;
- let sm=null;r.root.traverse(m=>{if(!sm&&m.isSkinnedMesh&&/Head|Body|Top/.test(m.name))sm=m});if(!sm)return;const sk=sm.skeleton;const B=modBones(r);
- const at=(bn,x,y,z,obj)=>{const b=B[bn];const i=sk.bones.indexOf(b);if(i<0)return;const p=new THREE.Vector3(x,y,z).applyMatrix4(sk.boneInverses[i]);
-  const q=new THREE.Quaternion().setFromRotationMatrix(sk.boneInverses[i]);obj.quaternion.premultiply(q);obj.position.copy(p);b.add(obj);obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});(r.groom=r.groom||[]).push(obj)};
- const hair=new THREE.MeshStandardMaterial({color:0x0d0907,roughness:.8});
- {const g=new THREE.Group();const m1=new THREE.Mesh(new THREE.BoxGeometry(.042,.006,.01),hair);g.add(m1);[-1,1].forEach(d=>{const e=new THREE.Mesh(new THREE.BoxGeometry(.012,.008,.011),hair);e.position.set(d*.028,-.003,-.003);e.rotation.z=d*.35;g.add(e)});at('Head',0,1.667,.131,g)}
-
- {const g=new THREE.Group();const shirt=new THREE.MeshStandardMaterial({color:0x22262b,roughness:.9});const sh=new THREE.Shape();sh.moveTo(-.055,.04);sh.lineTo(.055,.04);sh.lineTo(0,-.055);sh.closePath();
-  const pl=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.012,bevelEnabled:false}),shirt);g.add(pl);
-  [-1,1].forEach(d=>{const c=new THREE.Mesh(new THREE.BoxGeometry(.05,.026,.008),shirt);c.position.set(d*.03,.03,.011);c.rotation.z=-d*.55;g.add(c)});at('Spine2',0,1.535,.09,g)}
- // بطاقة اسم + شارة كتف (تصميم خاص بالمدينة، بدون أي شعار حقيقي)
- {const tag=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.006),new THREE.MeshStandardMaterial({color:0x111214,roughness:.4}));const ln=new THREE.Mesh(new THREE.BoxGeometry(.06,.004,.002),new THREE.MeshStandardMaterial({color:0xd9dde2,metalness:.6,roughness:.3}));ln.position.z=.004;tag.add(ln);at('Spine2',-.085,1.395,.142,tag)}
- [1,-1].forEach(d=>{const pt=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.006,6),new THREE.MeshStandardMaterial({color:0x2a2e34,roughness:.8}));pt.rotation.z=Math.PI/2;const st=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.008,5),new THREE.MeshStandardMaterial({color:0xc9ced4,metalness:.7,roughness:.3}));st.rotation.z=Math.PI/2;st.position.y=-.002;pt.add(st);at(d>0?'LeftArm':'RightArm',d*.215,1.43,-.03,pt)})}
 $('loading').remove();requestAnimationFrame(loop);
 }
 }
