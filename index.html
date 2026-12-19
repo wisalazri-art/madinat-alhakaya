@@ -4817,6 +4817,7 @@ float fG=0.;vec3 fE=vec3(0.);
  MOD.lots=lots;MOD.plates=plates;MOD.P=P;MOD.BLK=BLK;MOD.occ=occ;MOD.occS=S;MOD.occN=NG;MOD.occOff=OFF;
  try{if(HI)scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&!o.material.envMap&&!o.material.userData.modEnv){o.material.userData.modEnv=1;o.material.envMapIntensity=MOD.towers.some(t=>t&&t.material===o.material)?1:.35}})}catch(e){}
  try{const _aT=applyTime;applyTime=function(){const r=_aT.apply(this,arguments);try{if(scene.fog&&scene.fog.near===240){scene.fog.near=320;scene.fog.far=1000}}catch(e){}return r};applyTime()}catch(e){console.warn('modern time',e)}
+ try{const st=document.createElement('style');st.textContent='#gRadC,#gWpn{display:none!important}#gRad{width:110px!important;bottom:214px!important;background:none!important;border:none!important;box-shadow:none!important}';document.head.appendChild(st)}catch(e){}
  MOD.ok=true;console.log('modern city',{nH:MOD.nH,plates:plates.length,glass:lots.glass.length,conc:lots.conc.length,dark:lots.dark.length,palms:palms.length});
 }catch(e){console.warn('modern',e)}})();
 function modTick(t){if(!MOD.ok)return;{const dt=Math.min(.1,(t-(MOD.lt||t))/1000);MOD.lt=t;try{modWideTick(t,dt)}catch(e){}}const nt=night?1:0;if(MOD.sky){const u=MOD.sky.uniforms;u.top.value.set(nt?0x02060f:0x3a6db3);u.uNight.value+=(nt-u.uNight.value)*.08;u.uT.value=t/1000;u.sunDir.value.copy(sun.position).normalize()}
@@ -4897,12 +4898,12 @@ function modWideTick(t,dt){const cam=camera.position;
  const C=MOD.chr;if(!C.ready)return;
  // اللاعب
  try{if(typeof hero!=='undefined'&&hero&&hero.g){if(MOD.heroG!==hero.g){MOD.heroG=hero.g;const fem=typeof FEMALE!=='undefined'&&game.user&&FEMALE.includes(game.user.u);const r=modRig(fem?{f:1}:{top:0x1d2c4f,bot:0x23262b,shoe:0x111111,skin:0xd6b49a,hat:false});r.root.userData.modKeep=1;hero.g.add(r.root);MOD.heroRig=r;MOD.heroU=null}
-  if(MOD.heroRig&&game.user&&MOD.heroU!==game.user.u){MOD.heroU=game.user.u;modDress(MOD.heroRig,modMyOutfit())}
-  const r=MOD.heroRig,riding=(typeof RIDE!=='undefined'&&RIDE.on)||(typeof drvActive==='function'&&drvActive())||game.fly||game.fp;
+  if(MOD.heroRig&&game.user&&MOD.heroU!==game.user.u){MOD.heroU=game.user.u;modDressFull(MOD.heroRig,game.user.u,modMyOutfit())}
+  const r=MOD.heroRig,riding=(typeof RIDE!=='undefined'&&RIDE.on)||(typeof drvActive==='function'&&drvActive())||game.fp;if(hero.carpet)hero.carpet.userData.modKeep=1;
   r.root.visible=!riding;if(!riding)modHide(hero.g,r.root);else hero.g.children.forEach(c=>{if(c!==r.root&&c!==hero.carpet)c.visible=true});
-  modRigSpeed(r,Math.hypot(game.vx,game.vz),dt)}}catch(e){}
+  modRigSpeed(r,game.fly?0:Math.hypot(game.vx,game.vz),dt)}}catch(e){}
  // اللاعبين الثانيين
- try{if(typeof NET!=='undefined'&&NET.peers)for(const[id,p]of NET.peers){if(!p.c||!p.c.g)continue;if(!p._rig||p._rigG!==p.c.g){p._rigG=p.c.g;p._rig=modRig({f:typeof FEMALE!=='undefined'&&FEMALE.includes(p.u)});{const k=modAutoOutfit(p.u);if(k)modDress(p._rig,k)}p._rig.root.userData.modKeep=1;p.c.g.add(p._rig.root);p._lp=p.c.g.position.clone()}
+ try{if(typeof NET!=='undefined'&&NET.peers)for(const[id,p]of NET.peers){if(!p.c||!p.c.g)continue;if(!p._rig||p._rigG!==p.c.g){p._rigG=p.c.g;p._rig=modRig({f:typeof FEMALE!=='undefined'&&FEMALE.includes(p.u)});{const k=modAutoOutfit(p.u);if(k)modDressFull(p._rig,p.u,k)}p._rig.root.userData.modKeep=1;p.c.g.add(p._rig.root);p._lp=p.c.g.position.clone()}
   modHide(p.c.g,p._rig.root);const v=p.c.g.position.distanceTo(p._lp)/Math.max(dt,.001);p._lp.copy(p.c.g.position);p._v=(p._v||0)+(v-(p._v||0))*.2;modRigSpeed(p._rig,p.f?0:p._v,dt)}}catch(e){}
  // سكان المدينة: أقرب ٢٤ يمشون بشخصيات حقيقية والباقين يختفون
  try{if(typeof people!=='undefined'){if(MOD.ppl0!==people[0]){MOD.ppl0=people[0];people.forEach((q,i)=>{q._rig=null;if(i<(QLV==='high'?18:12)){q._rig=modRig({f:i%3===2,h:.95+((i*7)%5)*.025});q._rig.root.userData.modKeep=1;q.g.add(q._rig.root);q._lp=q.g.position.clone()}modHide(q.g,q._rig&&q._rig.root)})}
@@ -4931,9 +4932,56 @@ function modMyOutfit(){const u=game.user&&game.user.u;let k=null;try{k=localStor
 function modWardrobe(){$('gPhT').textContent='👔 الملابس';const B=$('gPhBd');B.innerHTML='';const u=game.user&&game.user.u;const cur=MOD.heroRig&&MOD.heroRig.outfit;
  for(const k in MOD_OUTFITS){const o=MOD_OUTFITS[k];const ok=modCanWear(u,k);const b=document.createElement('button');b.className='row';b.innerHTML='<b></b><small></small>';b.firstChild.textContent=o.n+(cur===k?' ✓':'');
   b.lastChild.textContent=ok?(cur===k?'لابسه الحين':'اضغط عشان تلبسه'):(o.need==='pol'?'🔒 لمنتسبي الشرطة فقط':'🔒 لأصحاب الرتب العسكرية فقط');b.disabled=!ok;
-  b.onclick=()=>{try{localStorage.setItem('hakaya-outfit-'+u,k)}catch(e){}modDress(MOD.heroRig,k);toast('👔 لبست '+o.n,1400);modWardrobe()};B.appendChild(b)}
+  b.onclick=()=>{try{localStorage.setItem('hakaya-outfit-'+u,k)}catch(e){}modDressFull(MOD.heroRig,u,k);toast('👔 لبست '+o.n,1400);modWardrobe()};B.appendChild(b)}
  const s=document.createElement('p');s.style.cssText='font-size:12px;opacity:.7;text-align:center';s.textContent='أصحاب الرتب يلبسون زيّهم الرسمي تلقائيًا';B.appendChild(s)}
 try{const _ph=gtaPhHome;gtaPhHome=function(){_ph.apply(this,arguments);try{const A=document.querySelector('#gPhBd .apps');if(A){const b=document.createElement('button');b.className='app';b.innerHTML='<span>👔</span>الملابس';b.onclick=modWardrobe;A.appendChild(b)}}catch(e){}}}catch(e){}
+
+// ===== الزي العسكري/الشرطي الواقعي: بريهة أو كاب شرطة، كتافيات برتب (تاج/سيوف/نجوم/شارات)، نطاق بإبزيم، شارة، أوسمة، مموّه =====
+const MOD_CAMO=(()=>{let t=null;return()=>{if(t)return t;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#6b7350';g.fillRect(0,0,256,256);
+ const cols=['#4b5236','#8a8a62','#3a3f2a','#5d6444'];let a=99;const r=()=>{a=(a*16807)%2147483647;return a/2147483647};for(let i=0;i<160;i++){g.fillStyle=cols[i%4];g.beginPath();const x=r()*256,y=r()*256;g.ellipse(x,y,6+r()*18,4+r()*10,r()*3,0,7);g.fill()}
+ t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);t.encoding=THREE.sRGBEncoding;return t}})();
+function modUniform(r,title){if(!r)return;if(r.uni){r.uni.forEach(o=>o.parent&&o.parent.remove(o));r.uni=null}if(!title)return;
+ const rof=/حفظ النظام/.test(title),pol=!rof&&/شرط|أمن/.test(title);const R=(typeof milRank==='function'?milRank(title):null)||{st:1,ber:0x6e1020};
+ const root=r.root;const bone=n=>{let b=null;root.traverse(o=>{if(!b&&o.isBone&&(o.name===n||o.name==='mixamorig'+n))b=o});return b};
+ const H=bone('Head'),S2=bone('Spine2'),HP=bone('Hips'),LA=bone('LeftArm'),RA=bone('RightArm');if(!H||!S2||!HP)return;
+ root.updateMatrixWorld(true);const L=b=>root.worldToLocal(b.getWorldPosition(new THREE.Vector3()));const pH=L(H),pS=L(S2),pP=L(HP),pL=LA?L(LA):pS.clone().add(new THREE.Vector3(.18,.1,0)),pR=RA?L(RA):pS.clone().add(new THREE.Vector3(-.18,.1,0));
+ const Mt=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o||{}));
+ const gold=Mt(0xe0b44a,{metalness:.8,roughness:.3,emissive:0x2a1c04}),silver=Mt(0xdfe3e8,{metalness:.85,roughness:.22}),blk=Mt(0x121212,{roughness:.45,metalness:.2});
+ const dark=Mt(rof?0x0c0d0f:pol?0x1a2846:(R.ber||0x6e1020),{roughness:.85});const out=[];
+ const put=(obj,parentBone)=>{root.add(obj);obj.updateMatrixWorld(true);parentBone.attach(obj);obj.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false}});out.push(obj)};
+ const G=()=>new THREE.Group();const mesh=(geo,m,x,y,z,par)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);par.add(o);return o};
+ const headTop=pH.y+.2;
+ // غطاء الرأس
+ {const g=G();g.position.set(pH.x,headTop-.035,pH.z-.005);
+  if(pol){mesh(new THREE.CylinderGeometry(.098,.094,.07,24),dark,0,0,0,g);const tp=mesh(new THREE.CylinderGeometry(.122,.1,.035,24),dark,0,.05,-.008,g);tp.rotation.x=-.06;
+   const vz=mesh(new THREE.CylinderGeometry(.1,.1,.008,20,1,false,-Math.PI*.42,Math.PI*.84),blk,0,-.028,.035,g);vz.rotation.x=.25;
+   mesh(new THREE.TorusGeometry(.097,.006,6,28),gold,0,-.012,0,g).rotation.x=Math.PI/2;const bd=mesh(new THREE.CylinderGeometry(.02,.02,.006,6),silver,0,.012,.098,g);bd.rotation.x=Math.PI/2}
+  else{g.rotation.z=-.26;mesh(new THREE.TorusGeometry(.094,.013,6,26),blk,0,-.01,0,g).rotation.x=Math.PI/2;const b=mesh(new THREE.SphereGeometry(.118,24,12),dark,.03,.02,0,g);b.scale.set(1,.32,1);
+   const bd=mesh(new THREE.CylinderGeometry(.022,.022,.006,14),gold,-.055,.012,.085,g);bd.rotation.x=Math.PI/2-.4}
+  put(g,H)}
+ // الكتافيات بالرتب
+ [[pL,1],[pR,-1]].forEach(([p,sd])=>{const e=G();e.position.set(p.x-sd*.035,p.y+.055,p.z);e.rotation.z=sd*.18;
+  mesh(new THREE.BoxGeometry(.13,.018,.075),dark,0,0,0,e);mesh(new THREE.BoxGeometry(.012,.012,.077),gold,-sd*.06,.006,0,e);mesh(new THREE.SphereGeometry(.009,6,4),gold,sd*.05,.012,0,e);
+  const it=[];if(R.crown)it.push('c');if(R.sw)it.push('s');for(let k=0;k<(R.st||0);k++)it.push('*');for(let k=0;k<(R.ch||0);k++)it.push('v');
+  const step=it.length>1?.085/(it.length-1):0;it.forEach((t,k)=>{const x=(it.length>1?.042-k*step:0)*sd;
+   if(t==='*'){mesh(new THREE.CylinderGeometry(.012,.012,.006,5),gold,x,.012,0,e)}
+   else if(t==='c'){mesh(new THREE.CylinderGeometry(.014,.012,.012,8),gold,x,.014,0,e);for(let q=-1;q<=1;q++)mesh(new THREE.ConeGeometry(.004,.012,5),gold,x,.025,q*.009,e)}
+   else if(t==='s'){[-1,1].forEach(d=>{const b=mesh(new THREE.BoxGeometry(.04,.004,.004),silver,x,.013,0,e);b.rotation.y=d*.7})}
+   else{[-1,1].forEach(d=>{const v=mesh(new THREE.BoxGeometry(.004,.004,.022),gold,x,.012,d*.008,e);v.rotation.y=d*.6})}});
+  put(e,S2)});
+ // صدر: شارة شرطة أو أوسمة، جيوب وأزرار
+ {const g=G();const z=pS.z+.115,y=pS.y+.02;
+  [-1,1].forEach(d=>{mesh(new THREE.BoxGeometry(.075,.06,.008),dark,pS.x+d*.075,y-.02,z,g);mesh(new THREE.SphereGeometry(.006,6,4),gold,pS.x+d*.075,y+.012,z+.006,g)});
+  if(pol){const bd=mesh(new THREE.CylinderGeometry(.022,.022,.006,6),silver,pS.x+.075,y+.055,z+.004,g);bd.rotation.x=Math.PI/2}
+  if(R.crown||(R.st||0)>=2){const cols=[0xb01818,0x1f6b3a,0xe0b44a,0x1d3b8a,0xffffff,0x8a1f6b];const n=R.crown?6:3;for(let k=0;k<n;k++){const c=k%3,rw=Math.floor(k/3);mesh(new THREE.BoxGeometry(.022,.01,.006),Mt(cols[k%cols.length]),pS.x+.05+c*.024,y+.05+rw*.012,z+.004,g)}}
+  for(let k=0;k<4;k++)mesh(new THREE.SphereGeometry(.006,6,4),gold,pS.x,y+.06-k*.045,z+.004,g);
+  put(g,S2)}
+ // النطاق والإبزيم
+ {const g=G();const y=pP.y+.08;mesh(new THREE.CylinderGeometry(.165,.17,.045,22,1,true),pol?Mt(0xf2f2f0,{roughness:.4}):blk,pP.x,y,pP.z,g);mesh(new THREE.BoxGeometry(.06,.045,.012),Mt(0xd4a640,{metalness:.8,roughness:.3}),pP.x,y,pP.z+.168,g);put(g,HP)}
+ r.uni=out}
+function modDressFull(r,u,k){modDress(r,k);const t=modTitle(u);const M=r.mats||{};
+ if((k==='army')&&!r.f){for(const m of[M.top,M.bot])if(m){m.map=MOD_CAMO();m.color.set(0xffffff);m.needsUpdate=true}}
+ modUniform(r,(k==='police'||k==='army')&&t?t:null)}
 
 $('loading').remove();requestAnimationFrame(loop);
 }
