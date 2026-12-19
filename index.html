@@ -84,7 +84,7 @@ body.cine #cineExit{display:block;background:transparent}
 <div id="hint">اسحب للدوران · قرّب بإصبعين أو بالعجلة · اضغط على بيت</div>
 <button id="cineExit" aria-label="الخروج من وضع التصوير"></button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script src="GLTFLoader.js"></script><script src="SkeletonUtils.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/effects/OutlineEffect.js"></script>
 <script>
 // ===== ⚡ تحسين الأداء: تقليل مثلثات الأشكال الدائرية + أضواء نقطية محدودة قرب الكاميرا =====
@@ -1663,7 +1663,7 @@ const NPCS=[
   const el=document.createElement('div');el.className='lb';el.innerHTML='<b>💰 بيت المال</b><i>الأمين محمد فلوس</i>';$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(tn.pos[0],2.9,tn.pos[2])})}
  // أختام المحتسب على محلات السوق
  [[-26,-2.75],[-30,2.75]].forEach(([x,z])=>{const el=document.createElement('div');el.className='lb';el.innerHTML='<i>✅ مُفتَّش من المحتسب</i>';$('labels').appendChild(el);TAGS.push({el,pos:new THREE.Vector3(x,4.4,z)})})}
-const game={on:false,user:null,p:new THREE.Vector3(),yaw:0,pitch:.32,dist:8,fp:false,fly:false,vx:0,vy:0,vz:0,onG:true,jumpQ:false,lastSpace:0,upBtn:false,downBtn:false,runBtn:false,chatOpen:false,keys:{},jx:0,jy:0,obs:[],near:null,last:0,talk:null,step:0};
+const game={on:false,user:null,p:new THREE.Vector3(),yaw:0,pitch:.2,dist:6.2,fp:false,fly:false,vx:0,vy:0,vz:0,onG:true,jumpQ:false,lastSpace:0,upBtn:false,downBtn:false,runBtn:false,chatOpen:false,keys:{},jx:0,jy:0,obs:[],near:null,last:0,talk:null,step:0};
 {const st=document.createElement('style');st.textContent=`
 #gStart{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,rgba(30,40,60,.75),rgba(8,10,16,.94));font-family:'Amiri',serif}
 #gStart .box{width:min(420px,90vw);text-align:center;color:#F3EAD8}
@@ -3672,7 +3672,7 @@ $('gMapC').addEventListener('pointerup',e=>{const c=$('gMapC'),r=c.getBoundingCl
 addEventListener('keydown',e=>{if(game.on&&!inside&&e.code==='KeyM'&&e.target.tagName!=='INPUT'){$('gMapUI').style.display==='flex'?$('gMapUI').style.display='none':openMap()}});
 
 function camOffset(){const cp=Math.cos(game.pitch);return new THREE.Vector3(Math.sin(game.yaw)*cp,Math.sin(game.pitch),Math.cos(game.yaw)*cp)}
-function updateGame(t){const dt=Math.min(.05,(t-(game.last||t))/1000);game.last=t;updatePeers(dt);if(!game.on||inside)return;controls.enabled=false;if(scene.fog&&scene.fog.far>430){scene.fog.near=Math.min(scene.fog.near,140);scene.fog.far=430}
+function updateGame(t){const dt=Math.min(.05,(t-(game.last||t))/1000);game.last=t;updatePeers(dt);if(!game.on||inside)return;controls.enabled=false;if(scene.fog&&scene.fog.far>1300){scene.fog.near=Math.min(scene.fog.near,140);scene.fog.far=430}
  const K=game.keys,k=c=>!game.chatOpen&&K[c];
  let fi=-game.jy+(k('KeyW')||k('ArrowUp')?1:0)-(k('KeyS')||k('ArrowDown')?1:0),si=game.jx+(k('KeyD')||k('ArrowRight')?1:0)-(k('KeyA')||k('ArrowLeft')?1:0);
  if(SK.on){fi=0;si=0}const il=Math.hypot(fi,si);if(il>1){fi/=il;si/=il}
@@ -4770,10 +4770,10 @@ float fG=0.;vec3 fE=vec3(0.);
   for(let bx=x0+P/2;bx<=x1-P/2;bx+=P)for(let bz=z0+P/2;bz<=z1-P/2;bz+=P){
    if(!freeRect(bx-P/2,bz-P/2,bx+P/2,bz+P/2))continue;plates.push([bx,bz]);
    const d=Math.hypot(bx-cx,bz-cz);const base=hMin+(hMax-hMin)*Math.exp(-(d/spread)*(d/spread));
-   palms.push([bx-P/2+3,bz-P/2+3],[bx+P/2-3,bz-P/2+3],[bx-P/2+3,bz+P/2-3],[bx+P/2-3,bz+P/2-3]);
+   {const e=BLK/2+1.3;palms.push([bx-e,bz-e],[bx+e,bz-e],[bx-e,bz+e],[bx+e,bz+e],[bx,bz-e],[bx,bz+e]);}
    const kindOf=()=>{const t=rnd();return downtown?(t<.55?'glass':t<.75?'dark':'conc'):(t<.25?'glass':t<.35?'dark':'conc')};
    if(downtown&&base>70&&rnd()<.75){tower(bx,bz,BLK-4,BLK-4,base*R(.75,1.2),kindOf(),true)}
-   else{const lw=(BLK-6)/2;for(const sx of[-1,1])for(const sz of[-1,1]){if(rnd()<.12){palms.push([bx+sx*lw/2,bz+sz*lw/2]);continue}tower(bx+sx*(lw/2+1),bz+sz*(lw/2+1),lw-1,lw-1,Math.max(hMin*.6,base*R(.45,1.05)),kindOf(),false)}}}}
+   else{const lw=(BLK-6)/2;for(const sx of[-1,1])for(const sz of[-1,1]){if(rnd()<.12){continue}tower(bx+sx*(lw/2+1),bz+sz*(lw/2+1),lw-1,lw-1,Math.max(hMin*.6,base*R(.45,1.05)),kindOf(),false)}}}}
  district(262,-476,486,4,372,-222,210,40,120,true);
  district(-330,292,346,484,40,380,58,16,170,false);
  district(262,4,486,40,372,20,40,14,80,false);
@@ -4797,7 +4797,7 @@ float fG=0.;vec3 fE=vec3(0.);
   g.fillStyle='#ece8de';const sw=st-2.2*k;for(let b=.3*k;b<sw-.3*k;b+=1.05*k)for(const xa of[st+.6*k,512-st-3.6*k]){g.fillRect(xa,b,3*k,.55*k);g.fillRect(xa,512-b-.55*k,3*k,.55*k);g.fillRect(b,xa,.55*k,3*k);g.fillRect(512-b-.55*k,xa,.55*k,3*k)}
   const t=new THREE.CanvasTexture(c);t.anisotropy=8;t.encoding=THREE.sRGBEncoding;
   const pm=new THREE.MeshLambertMaterial({map:t});pm.userData.outlineParameters={visible:false};
-  const im=new THREE.InstancedMesh(new THREE.BoxGeometry(P,.06,P),pm,plates.length);plates.forEach((p,i)=>{o3.position.set(p[0],.03,p[1]);o3.scale.set(1,1,1);o3.rotation.set(0,0,0);o3.updateMatrix();im.setMatrixAt(i,o3.matrix)});im.receiveShadow=false;im.frustumCulled=false;scene.add(im);MOD.plates=im}
+  const im=new THREE.InstancedMesh(new THREE.BoxGeometry(P,.06,P),pm,plates.length);plates.forEach((p,i)=>{o3.position.set(p[0],.03,p[1]);o3.scale.set(1,1,1);o3.rotation.set(0,0,0);o3.updateMatrix();im.setMatrixAt(i,o3.matrix)});im.receiveShadow=false;im.frustumCulled=false;scene.add(im);MOD.plateMesh=im}
  // نخيل واشنطن (جذع طويل + سعف)
  {const n=palms.length;if(n){const tg=new THREE.CylinderGeometry(.22,.38,1,6);tg.translate(0,.5,0);const trunkM=SM(0x7a6a55,{roughness:.95});
   const pos=[],nor=[],idx=[];const add=(geo,mtx)=>{geo.applyMatrix4(mtx);const b=pos.length/3;const p=geo.attributes.position,nn=geo.attributes.normal;for(let i=0;i<p.count;i++){pos.push(p.getX(i),p.getY(i),p.getZ(i));nor.push(nn.getX(i),nn.getY(i),nn.getZ(i))}const ix=geo.index.array;for(let i=0;i<ix.length;i++)idx.push(ix[i]+b)};
@@ -4814,14 +4814,101 @@ float fG=0.;vec3 fE=vec3(0.);
    const t=new THREE.CanvasTexture(c);const sm=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,color:0xdcdcdc});sm.userData.outlineParameters={visible:false};const pl=new THREE.Mesh(new THREE.PlaneGeometry(170,42.5),sm);
    const p=best.position,h=best.userData.hill[1],r0=best.userData.hill[0],base=p.y;const k=.45;const dir=new THREE.Vector3(-p.x,0,-p.z).normalize();
    const ry=Math.sqrt(Math.max(0,1-k*k));pl.position.set(p.x+dir.x*r0*ry*.98,base+h*k*1.02,p.z+dir.z*r0*ry*.98);pl.lookAt(pl.position.x+dir.x,pl.position.y,pl.position.z+dir.z);pl.rotateX(-.55);scene.add(pl);MOD.sign=pl}}catch(e){console.warn('sign',e)}
- // ---------- ٨) زحمة أكثر في الطرق ----------
+ MOD.lots=lots;MOD.plates=plates;MOD.P=P;MOD.BLK=BLK;MOD.occ=occ;MOD.occS=S;MOD.occN=NG;MOD.occOff=OFF;
  try{if(HI)scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&!o.material.envMap&&!o.material.userData.modEnv){o.material.userData.modEnv=1;o.material.envMapIntensity=MOD.towers.some(t=>t&&t.material===o.material)?1:.35}})}catch(e){}
  try{const _aT=applyTime;applyTime=function(){const r=_aT.apply(this,arguments);try{if(scene.fog&&scene.fog.near===240){scene.fog.near=320;scene.fog.far=1000}}catch(e){}return r};applyTime()}catch(e){console.warn('modern time',e)}
  MOD.ok=true;console.log('modern city',{nH:MOD.nH,plates:plates.length,glass:lots.glass.length,conc:lots.conc.length,dark:lots.dark.length,palms:palms.length});
 }catch(e){console.warn('modern',e)}})();
-function modTick(t){if(!MOD.ok)return;const nt=night?1:0;if(MOD.sky){const u=MOD.sky.uniforms;u.top.value.set(nt?0x02060f:0x3a6db3);u.uNight.value+=(nt-u.uNight.value)*.08;u.uT.value=t/1000;u.sunDir.value.copy(sun.position).normalize()}
+function modTick(t){if(!MOD.ok)return;{const dt=Math.min(.1,(t-(MOD.lt||t))/1000);MOD.lt=t;try{modWideTick(t,dt)}catch(e){}}const nt=night?1:0;if(MOD.sky){const u=MOD.sky.uniforms;u.top.value.set(nt?0x02060f:0x3a6db3);u.uNight.value+=(nt-u.uNight.value)*.08;u.uT.value=t/1000;u.sunDir.value.copy(sun.position).normalize()}
  if(MOD.night!==nt){MOD.night=nt;MOD.fac.forEach(U=>U.uNight.value=nt);if(MOD.envD)scene.environment=nt?MOD.envN:MOD.envD}
  if(MOD.beacon)MOD.beacon.visible=Math.floor(t/900)%2===0}
+
+// ===== المدينة الواسعة: الداون تاون والحي الجنوبي صاروا يندخلون، طرق توصلهم، تصادم مع الأبراج، زحمة سيارات =====
+(function(){try{if(!MOD.ok||!MOD.plates)return;const P=MOD.P,BLK=MOD.BLK,o3=new THREE.Object3D();
+ // شبكة مناطق المشي (خلايا ٤م)
+ const C=4,cells=new Set(),key=(x,z)=>Math.floor(x/C)+','+Math.floor(z/C);
+ const markRect=(x0,z0,x1,z1)=>{for(let x=x0;x<=x1;x+=C)for(let z=z0;z<=z1;z+=C)cells.add(key(x,z))};
+ MOD.plates.forEach(([x,z])=>markRect(x-P/2,z-P/2,x+P/2,z+P/2));
+ // طرق ربط: نختار الصف/العمود الأقل ازدحامًا
+ const occ=MOD.occ,S=MOD.occS,N=MOD.occN,OFF=MOD.occOff;const occAt=(x,z)=>{const i=Math.floor((x+OFF)/S),j=Math.floor((z+OFF)/S);return i<0||j<0||i>=N||j>=N?1:occ[j*N+i]};
+ const roads=[];
+ {let best=null,bc=1e9;const zs=[...new Set(MOD.plates.filter(p=>p[0]<300&&p[1]<0).map(p=>p[1]))];for(const z of zs){let c=0;for(let x=112;x<262;x+=5)for(const dz of[-5,0,5])c+=occAt(x,z+dz);if(c<bc){bc=c;best=z}}
+  if(best!=null){best-=P/2;roads.push([112,best-7,268,best+7,'x'])}}
+ {let best=null,bc=1e9;const xs=[...new Set(MOD.plates.filter(p=>p[1]>280).map(p=>p[0]))];for(const x of xs){if(Math.abs(x)>200)continue;let c=0;for(let z=112;z<300;z+=5)for(const dx of[-5,0,5])c+=occAt(x+dx,z);if(c<bc){bc=c;best=x}}
+  if(best!=null){best-=P/2;roads.push([best-7,110,best+7,300,'z'])}}
+ roads.forEach(r=>markRect(r[0],r[1],r[2],r[3]));MOD.roads=roads;
+ // رسم الطرق (إسفلت + رصيف + خطوط)
+ {const asph=new THREE.MeshLambertMaterial({color:0x34373c}),line=new THREE.MeshBasicMaterial({color:0xefe9d8}),yel=new THREE.MeshBasicMaterial({color:0xe8b830}),walk=new THREE.MeshLambertMaterial({color:0xa9a69e});
+  [asph,line,yel,walk].forEach(m=>m.userData.outlineParameters={visible:false});const B=new THREE.BoxGeometry(1,1,1);
+  const add=(m,x,y,z,sx,sy,sz)=>{const b=new THREE.Mesh(B,m);b.position.set(x,y,z);b.scale.set(sx,sy,sz);b.receiveShadow=true;scene.add(b)};
+  for(const [x0,z0,x1,z1,ax] of roads){const cx=(x0+x1)/2,cz=(z0+z1)/2,L=ax==='x'?x1-x0:z1-z0;
+   if(ax==='x'){add(asph,cx,.11,cz,L,.05,14);add(walk,cx,.16,z0-1.5,L,.18,3);add(walk,cx,.16,z1+1.5,L,.18,3);add(yel,cx,.14,cz,L,.01,.25);for(let a=x0+2;a<x1-2;a+=7){add(line,a+1.5,.14,cz-3.5,3,.01,.15);add(line,a+1.5,.14,cz+3.5,3,.01,.15)}}
+   else{add(asph,cx,.11,cz,14,.05,L);add(walk,x0-1.5,.16,cz,3,.18,L);add(walk,x1+1.5,.16,cz,3,.18,L);add(yel,cx,.14,cz,.25,.01,L);for(let a=z0+2;a<z1-2;a+=7){add(line,cx-3.5,.14,a+1.5,.15,.01,3);add(line,cx+3.5,.14,a+1.5,.15,.01,3)}}}}
+ // تصادم الأبراج (شبكة مكانية)
+ const TB=new Map(),tk=(x,z)=>Math.floor(x/20)+','+Math.floor(z/20);
+ for(const k of['glass','conc','dark','podium','roof'])for(const b of MOD.lots[k]){const x0=b[0]-b[3]/2-.4,x1=b[0]+b[3]/2+.4,z0=b[2]-b[5]/2-.4,z1=b[2]+b[5]/2+.4,top=b[1]+b[4]/2;
+  for(let x=Math.floor(x0/20);x<=Math.floor(x1/20);x++)for(let z=Math.floor(z0/20);z<=Math.floor(z1/20);z++){const kk=x+','+z;if(!TB.has(kk))TB.set(kk,[]);TB.get(kk).push([x0,x1,z0,z1,top])}}
+ MOD.inWide=(x,z)=>cells.has(key(x,z));
+ MOD.hitTower=(x,z,y)=>{const a=TB.get(tk(x,z));if(!a)return false;for(const b of a)if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&(y||0)<b[4]-.2)return true;return false};
+ MOD.towerTop=(x,z)=>{const a=TB.get(tk(x,z));let t=0;if(a)for(const b of a)if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])t=Math.max(t,b[4]);return t};
+ const _bl=blocked;blocked=function(x,z,y){if(MOD.inWide(x,z)&&Math.hypot(x,z)>240)return MOD.hitTower(x,z,y);return _bl.apply(this,arguments)};
+ const _fa=floorAt;floorAt=function(x,z,y){const f=_fa.apply(this,arguments);if(MOD.inWide&&MOD.inWide(x,z)){const t=MOD.towerTop(x,z);if(t>0&&y>=t-.6)return Math.max(f,t)}return f};
+ // زحمة سيارات في شوارع الداون تاون (كل سيارة تلف حول بلوك بحارتها)
+ MOD.dt=[];try{if(typeof realCar==='function'){const kinds=(typeof GTA_KINDS!=='undefined'&&GTA_KINDS.length)?GTA_KINDS:['sedan','suv','sport'];const pl=MOD.plates.slice().sort((a,b)=>Math.hypot(a[0]-372,a[1]+222)-Math.hypot(b[0]-372,b[1]+222));
+  const n=Math.min(18,pl.length);for(let i=0;i<n;i++){const [bx,bz]=pl[i];const m=realCar(kinds[i%kinds.length]);m._nocull=true;m.traverse(o=>{if(o.isMesh)o.castShadow=true});try{if(typeof gtaDriver==='function')gtaDriver(m)}catch(e){}scene.add(m);
+   const r=BLK/2+2.2+1.8;MOD.dt.push({g:m,cx:bx,cz:bz,r,s:Math.random()*8*r,v:9+Math.random()*5})}}}catch(e){console.warn('dtcars',e)}
+ // المشاة في الداون تاون (تتعبأ بشخصيات حقيقية لما يتحمّل الموديل)
+ MOD.peds=[];{const pl=MOD.plates.slice().sort(()=>Math.random()-.5);for(let i=0;i<Math.min(QLV==='high'?18:12,pl.length*2);i++){const [bx,bz]=pl[i%pl.length];const g=new THREE.Group();scene.add(g);MOD.peds.push({g,cx:bx,cz:bz,r:BLK/2+1.1,s:Math.random()*4*BLK,v:(1.1+Math.random()*.6)*(Math.random()<.5?1:-1),dir:1})}}
+ MOD.wideOk=true;console.log('wide city',{roads:roads.length,cars:MOD.dt.length,peds:MOD.peds.length})}catch(e){console.warn('wide',e)}})();
+// موقع على محيط مربع (نصف طول r) حول مركز
+function modLoop(cx,cz,r,s){const L=8*r;s=((s%L)+L)%L;const side=Math.floor(s/(2*r)),u=s-side*2*r-r;if(side===0)return[cx+u,cz-r,Math.PI/2];if(side===1)return[cx+r,cz+u,0];if(side===2)return[cx-u,cz+r,-Math.PI/2];return[cx-r,cz-u,Math.PI]}
+// ===== الشخصيات الحقيقية: رجل (Ready Player Me) وامرأة (Michelle) بحركات Mixamo حقيقية (وقوف/مشي/ركض) =====
+MOD.chr={ready:false,rigs:[],T:{}};
+(function(){try{if(!THREE.GLTFLoader||!THREE.SkeletonUtils){console.warn('chr: loader missing');return}
+ const L=new THREE.GLTFLoader();const glb=f=>new Promise((res,rej)=>L.load(f,res,undefined,rej));
+ Promise.all([fetch('mixamo_clips.json').then(r=>r.json()),glb('readyplayer.me.glb'),glb('Michelle.glb')]).then(([J,man,wom])=>{
+  const Q=THREE.Quaternion,srcHips=new Q().fromArray(J.hipsRest);
+  const prep=(g,key,mapName,tpose,height)=>{const root=g.scene;if(tpose){const m=new THREE.AnimationMixer(root);m.clipAction(tpose).play();m.update(0)}
+   const rest={};root.traverse(o=>{if(o.isBone)rest[o.name]=o.quaternion.clone();if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+   root.updateMatrixWorld(true);let top=0;const v=new THREE.Vector3();root.traverse(o=>{if(o.isBone){o.getWorldPosition(v);top=Math.max(top,v.y)}});
+   const clips={};for(const c of J.clips){const tr=[];for(const t of c.tr){const tb=mapName(t.n);if(!rest[tb])continue;let vals=t.v;
+     if(/Hips$/.test(t.n)){vals=t.v.slice();const corr=rest[tb].clone().multiply(srcHips.clone().invert()),q=new Q();for(let i=0;i<vals.length;i+=4){q.fromArray(vals,i);corr.clone().multiply(q).toArray(vals,i)}}
+     tr.push(new THREE.QuaternionKeyframeTrack(tb+'.quaternion',t.t,vals))}clips[c.name]=new THREE.AnimationClip(c.name,c.d,tr)}
+   MOD.chr.T[key]={root,clips,scale:height/Math.max(top,.5)}};
+  prep(man,'m',n=>n.replace(/^mixamorig/,''),null,1.78);
+  prep(wom,'f',n=>n,(wom.animations||[]).find(a=>a.name==='TPose'),1.66);
+  MOD.chr.ready=true;console.log('chr ready',Object.keys(MOD.chr.T))}).catch(e=>console.warn('chr load',e))}catch(e){console.warn('chr',e)}})();
+const MOD_CLOTH=[0x1f2a44,0x6b6f76,0x1b1b1e,0x7a5a3a,0x3d5a3a,0x8a2f2f,0xe8e4dc,0x4a5f7a,0x5a4a6a,0xb8a080,0x2e6f8e,0xc9c2b2];
+const MOD_SKIN=[0xffffff,0xe8cdb8,0xd6b49a,0xc49a7c,0xa9785a];
+function modRig(o){o=o||{};const C=MOD.chr;const T=C.T[o.f?'f':'m'];const root=THREE.SkeletonUtils.clone(T.root);root.scale.setScalar(T.scale*(o.h||1));
+ const pick=a=>a[Math.floor(Math.random()*a.length)];const top=o.top!=null?o.top:pick(MOD_CLOTH),bot=o.bot!=null?o.bot:pick(MOD_CLOTH),skin=o.skin!=null?o.skin:pick(MOD_SKIN),hat=o.hat!=null?o.hat:Math.random()<.25;
+ root.traverse(m=>{if(!m.isMesh||!m.material)return;const n=(m.material.name||'')+' '+(m.name||'');m.material=m.material.clone();
+  if(/Outfit_Top|Wolf3D_Outfit_Top/.test(n))m.material.color.set(top);else if(/Outfit_Bottom/.test(n))m.material.color.set(bot);else if(/Footwear/.test(n))m.material.color.set(o.shoe||0x2a2a2a);
+  else if(/Headwear/.test(n)){m.visible=hat;m.material.color.set(o.hatC||0x222222)}else if(/Skin|Body/.test(n)&&!o.f)m.material.color.set(skin);
+  else if(o.f&&/Ch03/.test(n))m.material.color.set(o.tint!=null?o.tint:pick([0xffffff,0xf2e6e0,0xe6eef5,0xf5efe0]))});
+ const mx=new THREE.AnimationMixer(root);const A={};for(const n of['Idle','Walk','Run']){const c=T.clips[n];if(c){A[n]=mx.clipAction(c);A[n].play();A[n].time=Math.random()*c.duration;A[n].setEffectiveWeight(n==='Idle'?1:0)}}
+ const r={root,mx,A,w:{Idle:1,Walk:0,Run:0}};C.rigs.push(r);return r}
+function modRigSpeed(r,v,dt){const tw={Idle:v<.35?1:0,Walk:v>=.35&&v<6.5?1:0,Run:v>=6.5?1:0};const k=Math.min(1,dt*8);
+ for(const n in r.A){r.w[n]+=(tw[n]-r.w[n])*k;r.A[n].setEffectiveWeight(r.w[n])}if(r.A.Walk)r.A.Walk.timeScale=Math.max(.6,v/1.5);if(r.A.Run)r.A.Run.timeScale=Math.max(.7,v/7);r.mx.update(dt)}
+function modHide(par,keep){par.children.forEach(c=>{if(c!==keep&&c.isObject3D&&!c.userData.modKeep)c.visible=false})}
+function modWideTick(t,dt){const cam=camera.position;
+ for(const c of MOD.dt||[]){c.s+=c.v*dt;const [x,z,h]=modLoop(c.cx,c.cz,c.r,c.s);const near=Math.hypot(x-cam.x,z-cam.z)<520;c.g.position.set(x,0,z);let d=h-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.g.rotation.y+=d*Math.min(1,dt*6)}
+ const C=MOD.chr;if(!C.ready)return;
+ // اللاعب
+ try{if(typeof hero!=='undefined'&&hero&&hero.g){if(MOD.heroG!==hero.g){MOD.heroG=hero.g;const fem=typeof FEMALE!=='undefined'&&game.user&&FEMALE.includes(game.user.u);const r=modRig(fem?{f:1}:{top:0x1d2c4f,bot:0x23262b,shoe:0x111111,skin:0xd6b49a,hat:false});r.root.userData.modKeep=1;hero.g.add(r.root);MOD.heroRig=r}
+  const r=MOD.heroRig,riding=(typeof RIDE!=='undefined'&&RIDE.on)||(typeof drvActive==='function'&&drvActive())||game.fly||game.fp;
+  r.root.visible=!riding;if(!riding)modHide(hero.g,r.root);else hero.g.children.forEach(c=>{if(c!==r.root&&c!==hero.carpet)c.visible=true});
+  modRigSpeed(r,Math.hypot(game.vx,game.vz),dt)}}catch(e){}
+ // اللاعبين الثانيين
+ try{if(typeof NET!=='undefined'&&NET.peers)for(const[id,p]of NET.peers){if(!p.c||!p.c.g)continue;if(!p._rig||p._rigG!==p.c.g){p._rigG=p.c.g;p._rig=modRig({f:typeof FEMALE!=='undefined'&&FEMALE.includes(p.u)});p._rig.root.userData.modKeep=1;p.c.g.add(p._rig.root);p._lp=p.c.g.position.clone()}
+  modHide(p.c.g,p._rig.root);const v=p.c.g.position.distanceTo(p._lp)/Math.max(dt,.001);p._lp.copy(p.c.g.position);p._v=(p._v||0)+(v-(p._v||0))*.2;modRigSpeed(p._rig,p.f?0:p._v,dt)}}catch(e){}
+ // سكان المدينة: أقرب ٢٤ يمشون بشخصيات حقيقية والباقين يختفون
+ try{if(typeof people!=='undefined'){if(MOD.ppl0!==people[0]){MOD.ppl0=people[0];people.forEach((q,i)=>{q._rig=null;if(i<(QLV==='high'?18:12)){q._rig=modRig({f:i%3===2,h:.95+((i*7)%5)*.025});q._rig.root.userData.modKeep=1;q.g.add(q._rig.root);q._lp=q.g.position.clone()}modHide(q.g,q._rig&&q._rig.root)})}
+  for(const q of people){if(!q._rig)continue;const d=Math.hypot(q.g.position.x-cam.x,q.g.position.z-cam.z);q._rig.root.visible=d<140;if(d>140)continue;const v=q.g.position.distanceTo(q._lp)/Math.max(dt,.001);q._lp.copy(q.g.position);q._v=(q._v||1)+(v-(q._v||1))*.2;modRigSpeed(q._rig,Math.min(q._v,3),dt)}}}catch(e){}
+ // مشاة الداون تاون
+ for(const p of MOD.peds||[]){if(!p.rig){p.rig=modRig({f:Math.random()<.4,h:.94+Math.random()*.1});p.g.add(p.rig.root)}
+  p.s+=p.v*dt;const [x,z,h]=modLoop(p.cx,p.cz,p.r,p.s);p.g.position.set(x,.18,z);const hh=p.v>0?h:h+Math.PI;let d=hh-p.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));p.g.rotation.y+=d*Math.min(1,dt*8);
+  {const dd=Math.hypot(x-cam.x,z-cam.z);p.rig.root.visible=dd<150;if(dd<150)modRigSpeed(p.rig,Math.abs(p.v),dt)}}}
 
 $('loading').remove();requestAnimationFrame(loop);
 }
