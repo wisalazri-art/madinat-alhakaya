@@ -4883,12 +4883,12 @@ const MOD_CLOTH=[0x1f2a44,0x6b6f76,0x1b1b1e,0x7a5a3a,0x3d5a3a,0x8a2f2f,0xe8e4dc,
 const MOD_SKIN=[0xffffff,0xe8cdb8,0xd6b49a,0xc49a7c,0xa9785a];
 function modRig(o){o=o||{};const C=MOD.chr;const T=C.T[o.f?'f':'m'];const root=THREE.SkeletonUtils.clone(T.root);root.scale.setScalar(T.scale*(o.h||1));
  const pick=a=>a[Math.floor(Math.random()*a.length)];const top=o.top!=null?o.top:pick(MOD_CLOTH),bot=o.bot!=null?o.bot:pick(MOD_CLOTH),skin=o.skin!=null?o.skin:pick(MOD_SKIN),hat=o.hat!=null?o.hat:Math.random()<.25;
- root.traverse(m=>{if(!m.isMesh||!m.material)return;const n=(m.material.name||'')+' '+(m.name||'');m.material=m.material.clone();
+ const mats={};root.traverse(m=>{if(!m.isMesh||!m.material)return;const n=(m.material.name||'')+' '+(m.name||'');m.material=m.material.clone();if(/Outfit_Top/.test(n))mats.top=m.material;else if(/Outfit_Bottom/.test(n))mats.bot=m.material;else if(/Footwear/.test(n))mats.shoe=m.material;else if(/Headwear/.test(n)){mats.hat=m.material;mats.hatM=m}else if(/Ch03/.test(n))mats.body=m.material;
   if(/Outfit_Top|Wolf3D_Outfit_Top/.test(n))m.material.color.set(top);else if(/Outfit_Bottom/.test(n))m.material.color.set(bot);else if(/Footwear/.test(n))m.material.color.set(o.shoe||0x2a2a2a);
   else if(/Headwear/.test(n)){m.visible=hat;m.material.color.set(o.hatC||0x222222)}else if(/Skin|Body/.test(n)&&!o.f)m.material.color.set(skin);
   else if(o.f&&/Ch03/.test(n))m.material.color.set(o.tint!=null?o.tint:pick([0xffffff,0xf2e6e0,0xe6eef5,0xf5efe0]))});
  const mx=new THREE.AnimationMixer(root);const A={};for(const n of['Idle','Walk','Run']){const c=T.clips[n];if(c){A[n]=mx.clipAction(c);A[n].play();A[n].time=Math.random()*c.duration;A[n].setEffectiveWeight(n==='Idle'?1:0)}}
- const r={root,mx,A,w:{Idle:1,Walk:0,Run:0}};C.rigs.push(r);return r}
+ const r={root,mx,A,w:{Idle:1,Walk:0,Run:0},mats,f:!!o.f};C.rigs.push(r);return r}
 function modRigSpeed(r,v,dt){const tw={Idle:v<.35?1:0,Walk:v>=.35&&v<6.5?1:0,Run:v>=6.5?1:0};const k=Math.min(1,dt*8);
  for(const n in r.A){r.w[n]+=(tw[n]-r.w[n])*k;r.A[n].setEffectiveWeight(r.w[n])}if(r.A.Walk)r.A.Walk.timeScale=Math.max(.6,v/1.5);if(r.A.Run)r.A.Run.timeScale=Math.max(.7,v/7);r.mx.update(dt)}
 function modHide(par,keep){par.children.forEach(c=>{if(c!==keep&&c.isObject3D&&!c.userData.modKeep)c.visible=false})}
@@ -4896,12 +4896,13 @@ function modWideTick(t,dt){const cam=camera.position;
  for(const c of MOD.dt||[]){c.s+=c.v*dt;const [x,z,h]=modLoop(c.cx,c.cz,c.r,c.s);const near=Math.hypot(x-cam.x,z-cam.z)<520;c.g.position.set(x,0,z);let d=h-c.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));c.g.rotation.y+=d*Math.min(1,dt*6)}
  const C=MOD.chr;if(!C.ready)return;
  // اللاعب
- try{if(typeof hero!=='undefined'&&hero&&hero.g){if(MOD.heroG!==hero.g){MOD.heroG=hero.g;const fem=typeof FEMALE!=='undefined'&&game.user&&FEMALE.includes(game.user.u);const r=modRig(fem?{f:1}:{top:0x1d2c4f,bot:0x23262b,shoe:0x111111,skin:0xd6b49a,hat:false});r.root.userData.modKeep=1;hero.g.add(r.root);MOD.heroRig=r}
+ try{if(typeof hero!=='undefined'&&hero&&hero.g){if(MOD.heroG!==hero.g){MOD.heroG=hero.g;const fem=typeof FEMALE!=='undefined'&&game.user&&FEMALE.includes(game.user.u);const r=modRig(fem?{f:1}:{top:0x1d2c4f,bot:0x23262b,shoe:0x111111,skin:0xd6b49a,hat:false});r.root.userData.modKeep=1;hero.g.add(r.root);MOD.heroRig=r;MOD.heroU=null}
+  if(MOD.heroRig&&game.user&&MOD.heroU!==game.user.u){MOD.heroU=game.user.u;modDress(MOD.heroRig,modMyOutfit())}
   const r=MOD.heroRig,riding=(typeof RIDE!=='undefined'&&RIDE.on)||(typeof drvActive==='function'&&drvActive())||game.fly||game.fp;
   r.root.visible=!riding;if(!riding)modHide(hero.g,r.root);else hero.g.children.forEach(c=>{if(c!==r.root&&c!==hero.carpet)c.visible=true});
   modRigSpeed(r,Math.hypot(game.vx,game.vz),dt)}}catch(e){}
  // اللاعبين الثانيين
- try{if(typeof NET!=='undefined'&&NET.peers)for(const[id,p]of NET.peers){if(!p.c||!p.c.g)continue;if(!p._rig||p._rigG!==p.c.g){p._rigG=p.c.g;p._rig=modRig({f:typeof FEMALE!=='undefined'&&FEMALE.includes(p.u)});p._rig.root.userData.modKeep=1;p.c.g.add(p._rig.root);p._lp=p.c.g.position.clone()}
+ try{if(typeof NET!=='undefined'&&NET.peers)for(const[id,p]of NET.peers){if(!p.c||!p.c.g)continue;if(!p._rig||p._rigG!==p.c.g){p._rigG=p.c.g;p._rig=modRig({f:typeof FEMALE!=='undefined'&&FEMALE.includes(p.u)});{const k=modAutoOutfit(p.u);if(k)modDress(p._rig,k)}p._rig.root.userData.modKeep=1;p.c.g.add(p._rig.root);p._lp=p.c.g.position.clone()}
   modHide(p.c.g,p._rig.root);const v=p.c.g.position.distanceTo(p._lp)/Math.max(dt,.001);p._lp.copy(p.c.g.position);p._v=(p._v||0)+(v-(p._v||0))*.2;modRigSpeed(p._rig,p.f?0:p._v,dt)}}catch(e){}
  // سكان المدينة: أقرب ٢٤ يمشون بشخصيات حقيقية والباقين يختفون
  try{if(typeof people!=='undefined'){if(MOD.ppl0!==people[0]){MOD.ppl0=people[0];people.forEach((q,i)=>{q._rig=null;if(i<(QLV==='high'?18:12)){q._rig=modRig({f:i%3===2,h:.95+((i*7)%5)*.025});q._rig.root.userData.modKeep=1;q.g.add(q._rig.root);q._lp=q.g.position.clone()}modHide(q.g,q._rig&&q._rig.root)})}
@@ -4910,6 +4911,29 @@ function modWideTick(t,dt){const cam=camera.position;
  for(const p of MOD.peds||[]){if(!p.rig){p.rig=modRig({f:Math.random()<.4,h:.94+Math.random()*.1});p.g.add(p.rig.root)}
   p.s+=p.v*dt;const [x,z,h]=modLoop(p.cx,p.cz,p.r,p.s);p.g.position.set(x,.18,z);const hh=p.v>0?h:h+Math.PI;let d=hh-p.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));p.g.rotation.y+=d*Math.min(1,dt*8);
   {const dd=Math.hypot(x-cam.x,z-cam.z);p.rig.root.visible=dd<150;if(dd<150)modRigSpeed(p.rig,Math.abs(p.v),dt)}}}
+
+// ===== خزانة الملابس (📱 الهاتف ← 👔 الملابس) + الزي الرسمي التلقائي لأصحاب الرتب =====
+const MOD_OUTFITS={
+ police:{n:'🚓 زي الشرطة',top:0x24375e,bot:0x1d2a45,shoe:0x0e0e10,hat:0,hatC:0x141d33,ftint:0xaebbd6,need:'pol'},
+ army:{n:'🎖️ الزي العسكري',top:0x5a6440,bot:0x4f583a,shoe:0x2a2418,hat:0,hatC:0x3e4630,ftint:0xc4c8a8,need:'mil'},
+ suit:{n:'🕴️ بدلة رسمية',top:0x1d1f24,bot:0x1d1f24,shoe:0x0c0c0c,hat:0,ftint:0xd8d8dc},
+ white:{n:'🤍 أبيض صيفي',top:0xeeeae0,bot:0xdcd6c8,shoe:0x8a6a4a,hat:0,ftint:0xffffff},
+ casual:{n:'👕 كاجوال',top:0x2e6f8e,bot:0x2a3a5a,shoe:0xe8e8e8,hat:0,ftint:0xf2ece4},
+ street:{n:'🎩 ستايل الشارع',top:0x8a2f2f,bot:0x26262a,shoe:0xf0f0f0,hat:1,hatC:0x111111,ftint:0xf5e6e6}};
+function modTitle(u){try{return (typeof milTitle==='function'&&milTitle(u))||''}catch(e){return ''}}
+function modCanWear(u,k){const o=MOD_OUTFITS[k];if(!o||!o.need)return true;const t=modTitle(u);if(o.need==='pol')return /شرط|مشير|حفظ النظام|أمن/.test(t)||(typeof HOMEF!=='undefined'&&HOMEF.pol);return !!t}
+function modAutoOutfit(u){const t=modTitle(u);if(/شرط|مشير|حفظ النظام|أمن/.test(t))return 'police';if(t)return 'army';return null}
+function modDress(r,k){const o=MOD_OUTFITS[k];if(!r||!o)return;const M=r.mats||{};
+ if(r.f){if(M.body)M.body.color.set(o.ftint);return}
+ for(const m of[M.top,M.bot,M.shoe,M.hat])if(m&&m.map){m.map=null;m.needsUpdate=true}
+ if(M.top)M.top.color.set(o.top);if(M.bot)M.bot.color.set(o.bot);if(M.shoe)M.shoe.color.set(o.shoe);if(M.hatM){M.hatM.visible=!!o.hat;if(M.hat&&o.hatC)M.hat.color.set(o.hatC)}r.outfit=k}
+function modMyOutfit(){const u=game.user&&game.user.u;let k=null;try{k=localStorage.getItem('hakaya-outfit-'+u)}catch(e){}if(k&&MOD_OUTFITS[k]&&modCanWear(u,k))return k;return modAutoOutfit(u)||'suit'}
+function modWardrobe(){$('gPhT').textContent='👔 الملابس';const B=$('gPhBd');B.innerHTML='';const u=game.user&&game.user.u;const cur=MOD.heroRig&&MOD.heroRig.outfit;
+ for(const k in MOD_OUTFITS){const o=MOD_OUTFITS[k];const ok=modCanWear(u,k);const b=document.createElement('button');b.className='row';b.innerHTML='<b></b><small></small>';b.firstChild.textContent=o.n+(cur===k?' ✓':'');
+  b.lastChild.textContent=ok?(cur===k?'لابسه الحين':'اضغط عشان تلبسه'):(o.need==='pol'?'🔒 لمنتسبي الشرطة فقط':'🔒 لأصحاب الرتب العسكرية فقط');b.disabled=!ok;
+  b.onclick=()=>{try{localStorage.setItem('hakaya-outfit-'+u,k)}catch(e){}modDress(MOD.heroRig,k);toast('👔 لبست '+o.n,1400);modWardrobe()};B.appendChild(b)}
+ const s=document.createElement('p');s.style.cssText='font-size:12px;opacity:.7;text-align:center';s.textContent='أصحاب الرتب يلبسون زيّهم الرسمي تلقائيًا';B.appendChild(s)}
+try{const _ph=gtaPhHome;gtaPhHome=function(){_ph.apply(this,arguments);try{const A=document.querySelector('#gPhBd .apps');if(A){const b=document.createElement('button');b.className='app';b.innerHTML='<span>👔</span>الملابس';b.onclick=modWardrobe;A.appendChild(b)}}catch(e){}}}catch(e){}
 
 $('loading').remove();requestAnimationFrame(loop);
 }
