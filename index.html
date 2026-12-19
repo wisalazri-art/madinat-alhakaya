@@ -5003,6 +5003,30 @@ function modDressFull(r,u,k){modDress(r,k);const t=modTitle(u);const M=r.mats||{
  const chk=()=>{const port=innerHeight>innerWidth*1.05;rot.style.display=(game.on&&port&&!inside)?'flex':'none'};addEventListener('resize',chk);addEventListener('orientationchange',()=>setTimeout(chk,300));setInterval(chk,800);
  MOD.uiOk=true}catch(e){console.warn('ui',e)}})();
 
+// ===== وقفة مستقيمة ومرتبة للشخصيات (من جلسة ثانية ١٩ ديسمبر) =====
+const MODP={v1:new THREE.Vector3(),v2:new THREE.Vector3(),d:new THREE.Vector3(),q:new THREE.Quaternion(),q2:new THREE.Quaternion(),q3:new THREE.Quaternion(),I:new THREE.Quaternion(),rq:new THREE.Quaternion()};
+function modBones(r){if(r.B)return r.B;const B={};r.root.traverse(o=>{if(o.isBone)B[o.name.replace(/^mixamorig/,'')]=o});r.B=B;return B}
+function modAim(b,c,x,y,z,w){if(!b||!c||w<=.001)return;const P=MODP;b.getWorldPosition(P.v1);c.getWorldPosition(P.v2);P.v2.sub(P.v1);if(P.v2.lengthSq()<1e-8)return;P.v2.normalize();
+ P.d.set(x,y,z).normalize().applyQuaternion(P.rq);P.q.setFromUnitVectors(P.v2,P.d);if(w<1)P.q.slerpQuaternions(P.I,P.q,w);
+ b.getWorldQuaternion(P.q2);P.q2.premultiply(P.q);b.parent.getWorldQuaternion(P.q3);b.quaternion.copy(P.q3.invert().multiply(P.q2));b.updateMatrixWorld(true)}
+function modPoseFix(r,dt,sp){if(!r||!r.root.visible)return;try{if(typeof camera!=='undefined'&&camera&&r!==MOD.heroRig){r.root.getWorldPosition(MODP.v1);if(MODP.v1.distanceToSquared(camera.position)>3600)return}}catch(e){}const B=modBones(r);const wI=Math.min(1,(r.w&&r.w.Idle)||0),wM=1-wI;
+ const pol=!!r.uni,f=r.f;r.root.updateMatrixWorld(true);r.root.getWorldQuaternion(MODP.rq);
+ // الظهر والرقبة والراس مستقيمة (كامل في الوقوف، جزئي في المشي)
+ const ws=wI+wM*.45;modAim(B.Spine,B.Spine1,0,1,0,ws);modAim(B.Spine1,B.Spine2,0,1,0,ws);modAim(B.Spine2,B.Neck,0,1,-.03,ws);modAim(B.Neck,B.Head,0,1,.04,ws);modAim(B.Head,B.HeadTop_End,0,1,.02,ws*.9);
+ if(wI<=.01)return;
+ // الرجلين مستقيمة والقدمين متقاربة، الكعبين قريبة والأصابع مفتوحة شوي
+ for(const s of[1,-1]){const L=s>0?'Left':'Right';const nar=pol?-.035:(f?-.03:0);
+  modAim(B[L+'UpLeg'],B[L+'Leg'],s*nar,-1,.01,wI);modAim(B[L+'Leg'],B[L+'Foot'],s*nar*.4,-1,-.015,wI);modAim(B[L+'Foot'],B[L+'ToeBase'],s*(pol?.3:.2),-.68,1,wI);modAim(B[L+'ToeBase'],B[L+'Toe_End'],s*(pol?.3:.2),-.06,1,wI);
+  // اليدين نازلة جنب الجسم
+  modAim(B[L+'Arm'],B[L+'ForeArm'],s*(pol?.1:.14),-1,-.03,wI);modAim(B[L+'ForeArm'],B[L+'Hand'],s*(pol?.02:.05),-1,pol?.02:.08,wI);modAim(B[L+'Hand'],B[L+'HandMiddle1'],s*.0,-1,.04,wI);modPalm(B[L+'ForeArm'],B[L+'Hand'],B[L+'HandIndex1'],B[L+'HandPinky1'],s,wI)}}
+// لفّ الساعد عشان الكف يواجه الفخذ
+
+function modPalm(fa,h,ix,pk,s,w){if(!fa||!h||!ix||!pk)return;const P=MODP;h.getWorldPosition(P.v1);fa.getWorldPosition(P.v2);const ax=P.v1.clone().sub(P.v2).normalize();
+ ix.getWorldPosition(P.v1);pk.getWorldPosition(P.v2);const cur=P.v1.clone().sub(P.v2);cur.addScaledVector(ax,-cur.dot(ax));if(cur.lengthSq()<1e-10)return;cur.normalize();
+ const tg=new THREE.Vector3(0,0,1).applyQuaternion(P.rq);tg.addScaledVector(ax,-tg.dot(ax));if(tg.lengthSq()<1e-10)return;tg.normalize();
+ let a=Math.acos(Math.max(-1,Math.min(1,cur.dot(tg))));if(new THREE.Vector3().crossVectors(cur,tg).dot(ax)<0)a=-a;P.q.setFromAxisAngle(ax,a*w);
+ fa.getWorldQuaternion(P.q2);P.q2.premultiply(P.q);fa.parent.getWorldQuaternion(P.q3);fa.quaternion.copy(P.q3.invert().multiply(P.q2));fa.updateMatrixWorld(true)}
+
 $('loading').remove();requestAnimationFrame(loop);
 }
 }
