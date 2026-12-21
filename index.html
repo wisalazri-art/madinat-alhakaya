@@ -5000,7 +5000,17 @@ function modDressFull(r,u,k){modDress(r,k);const t=modTitle(u);const M=r.mats||{
  const rot=document.createElement('div');rot.id='gRot';rot.innerHTML='<div class="ic">📱</div><div>لفّ جوالك بالعرض عشان تلعب ↔️</div><div style="font-size:14px;opacity:.7">لو ما لفّت الشاشة، افتح قفل التدوير من مركز التحكم</div>';document.body.appendChild(rot);
  const tryLock=()=>{try{if(!game.on)return;const el=document.documentElement;const go=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).then(go).catch(go);else go()}catch(e){}};
  addEventListener('pointerup',tryLock,{passive:true});
- const chk=()=>{const port=innerHeight>innerWidth*1.05;rot.style.display=(game.on&&port&&!inside)?'flex':'none'};addEventListener('resize',chk);addEventListener('orientationchange',()=>setTimeout(chk,300));setInterval(chk,800);
+ // لو الجوال واقف والشاشة ما تلف (قفل التدوير/آيفون): نلف اللعبة نفسها ٩٠ درجة بالـCSS ونصحح اللمس والمقاسات
+ const stR=document.createElement('style');stR.textContent='html.modRot,html.modRot body{overflow:hidden!important}html.modRot body{position:fixed!important;left:0!important;top:0!important;margin:0!important;width:100vh!important;height:100vw!important;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}';document.head.appendChild(stR);
+ const DE=document.documentElement,rW=()=>DE.clientWidth||screen.width,rH=()=>DE.clientHeight||screen.height;MOD.rotOn=false;
+ const dW=Object.getOwnPropertyDescriptor(window,'innerWidth')||Object.getOwnPropertyDescriptor(Window.prototype,'innerWidth'),dH=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight');
+ const realW=()=>dW&&dW.get?dW.get.call(window):rW(),realH=()=>dH&&dH.get?dH.get.call(window):rH();
+ try{Object.defineProperty(window,'innerWidth',{configurable:true,get:()=>MOD.rotOn?realH():realW()});Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>MOD.rotOn?realW():realH()})}catch(e){}
+ const gbr=Element.prototype.getBoundingClientRect;Element.prototype.getBoundingClientRect=function(){const r=gbr.call(this);if(!MOD.rotOn)return r;const Wp=realW();const L=r.top,T=Wp-r.left-r.width,W=r.height,H=r.width;return{left:L,top:T,width:W,height:H,right:L+W,bottom:T+H,x:L,y:T,toJSON(){return this}}};
+ const remap=e=>{if(!MOD.rotOn)return;try{const sx=e.clientX,sy=e.clientY;if(sx==null)return;const Wp=realW();const x=sy,y=Wp-sx;Object.defineProperty(e,'clientX',{value:x,configurable:true});Object.defineProperty(e,'clientY',{value:y,configurable:true});Object.defineProperty(e,'pageX',{value:x,configurable:true});Object.defineProperty(e,'pageY',{value:y,configurable:true});Object.defineProperty(e,'x',{value:x,configurable:true});Object.defineProperty(e,'y',{value:y,configurable:true})}catch(_){}};
+ ['pointerdown','pointermove','pointerup','pointercancel','click','mousedown','mousemove','mouseup','contextmenu','dblclick'].forEach(t=>addEventListener(t,remap,{capture:true,passive:true}));
+ const setRot=on=>{if(on===MOD.rotOn)return;MOD.rotOn=on;DE.classList.toggle('modRot',on);setTimeout(()=>{try{resize()}catch(e){}dispatchEvent(new Event('resize'))},60)};
+ const chk=()=>{const port=realH()>realW()*1.05;setRot(!!(game.on&&port));rot.style.display='none'};addEventListener('resize',()=>setTimeout(chk,50));addEventListener('orientationchange',()=>setTimeout(chk,300));setInterval(chk,800);
  MOD.uiOk=true}catch(e){console.warn('ui',e)}})();
 
 // ===== وقفة مستقيمة ومرتبة للشخصيات (من جلسة ثانية ١٩ ديسمبر) =====
