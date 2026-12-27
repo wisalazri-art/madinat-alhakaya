@@ -86,6 +86,7 @@ body.cine #cineExit{display:block;background:transparent}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script src="GLTFLoader.js"></script><script src="SkeletonUtils.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/effects/OutlineEffect.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/RGBELoader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
 <script>
 // ===== ⚡ تحسين الأداء: تقليل مثلثات الأشكال الدائرية + أضواء نقطية محدودة قرب الكاميرا =====
 (function(){let q='mid';try{q=localStorage.getItem('hakaya-q2')||'mid'}catch(e){}if(window.__autoLowQ)q='low';
@@ -4421,7 +4422,8 @@ function loop(t){
  if(window.__saw)window.__saw.m.position.x=window.__saw.x+Math.sin(t/180)*.18;
  caravanTick(t);if(typeof gateTick==='function')gateTick(t);{const sdt=Math.min(.1,(t-(window.__sgT||t))/1000);window.__sgT=t;siegeTick(sdt)}partyTick(t);autoTick();acadTick();acadDrillTick();{const hdt=Math.min(.1,(t-(window.__hlT||t))/1000);window.__hlT=t;heliTick(hdt)}{const ddt=Math.min(.1,(t-(window.__dfT||t))/1000);window.__dfT=t;defendersTick(ddt)}if(t-(window.__nT||0)>60000){window.__nT=t;autoNight()}if(game.on){jobTick();landTick();gamesTick();dlvTick();if(t-(window.__trT||0)>3000){window.__trT=t;treRefresh()}if(t-(window.__hpT||0)>1000){window.__hpT=t;if(game.hp>0&&game.hp<100&&Date.now()-(game.lastHit||0)>8000){game.hp=Math.min(100,game.hp+2)}hpUI()}if($('gMapUI').style.display==='flex'&&t-(window.__mapT||0)>700){window.__mapT=t;drawMap()}}
  if(window.__coin)window.__coin.position.y=1.05+Math.abs(Math.sin(t/260))*.5;
- if(OUT&&game.on&&!PERF.low){try{OUT.render(inside?inScene:scene,camera)}catch(e){OUT=null;renderer.render(inside?inScene:scene,camera)}}else renderer.render(inside?inScene:scene,camera);
+ try{vfxTick(t)}catch(e){}try{window.instTick&&instTick()}catch(e){}
+ if(OUT&&game.on&&!PERF.low){try{OUT.render(inside?inScene:scene,camera)}catch(e){OUT=null;VFX.render(inside?inScene:scene,camera)}}else VFX.render(inside?inScene:scene,camera);
  const W=innerWidth,H=innerHeight;
  if(game.on&&!inside)gameLabels(W,H);else{
  for(const h of houses){if(!h.vis)continue;
@@ -5079,6 +5081,278 @@ function modCbTick(t){const C=MOD.chr;if(!C||!C.ready)return;const S=MOD.cb;cons
   // أي قطعة يضيفها الكود القديم للكرتون (سلاح، قبعة...) تبقى مخفية
   for(const x of c.g.children)if(x!==c.r.root&&x.visible&&!(x.userData&&x.userData.modKeep)){x.visible=false;c.saved.push([x,true])}
   modRigSpeed(c.r,c.v,dt)}}
+
+// ===== رسومات سينمائية (٢٧ ديسمبر — طلب الوليد) =====
+// ضجيج إجرائي + خرائط نتوء وخشونة، إضاءة من سماء HDRI حقيقية، ظلال ناعمة (PCSS)، انعكاس مستوٍ على النهر،
+// تشتّت تحت الجلد للشخصيات، جسيمات غبار، أشعة شمس حجمية ومخاريط ضوء للأعمدة بالليل، تعتيم محيطي، ضبابية حركة، وتلوين سينمائي.
+// العالية: كل شي · المتوسطة: المعالجة اللاحقة والجسيمات وسماء HDRI · الخفيفة: بدون تغيير
+const VFX={ok:false,q:QLV,fr:0};
+VFX.render=(s,c)=>renderer.render(s,c);
+(function(){try{
+ let vOff=0;try{vOff=localStorage.getItem('hakaya-vfx')==='0'}catch(e){}if(QLV==='low'||vOff)return;
+ const HI=QLV==='high';const GL2=!!renderer.capabilities.isWebGL2;
+ // ---------- ١) ضجيج إجرائي قابل للتكرار (R: كبير، G: ناعم، B: متعرّج) ----------
+ const noiseTex=(()=>{const N=HI?512:256,d=new Uint8Array(N*N*4);
+  const H=(x,y,s)=>{let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(s,982451653))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
+  const vn=(x,y,P,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const x0=((xi%P)+P)%P,y0=((yi%P)+P)%P,x1=(x0+1)%P,y1=(y0+1)%P;const a=H(x0,y0,s),b=H(x1,y0,s),c=H(x0,y1,s),e=H(x1,y1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+e)*u*v};
+  const fbm=(x,y,P,o,s)=>{let t=0,a=.5,n=0;for(let k=0;k<o;k++){t+=a*vn(x*P,y*P,P,s+k);n+=a;a*=.5;P*=2}return t/n};
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const fx=x/N,fy=y/N,i=(y*N+x)*4;
+   d[i]=Math.round(255*fbm(fx,fy,4,5,1));d[i+1]=Math.round(255*fbm(fx,fy,32,3,9));
+   const r=1-Math.abs(2*fbm(fx,fy,8,4,21)-1);d[i+2]=Math.round(255*r*r);d[i+3]=255}
+  const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t})();
+ VFX.noise=noiseTex;
+ // سلسلة onBeforeCompile بدون ما نخرب الشيدرات الموجودة (واجهات الأبراج)
+ const chain=(m,tag,fn)=>{if(m.userData['hk'+tag])return;m.userData['hk'+tag]=1;const old=m.onBeforeCompile,k0=m.customProgramCacheKey?m.customProgramCacheKey():'';
+  m.onBeforeCompile=function(sh,r){try{if(old&&old!==THREE.Material.prototype.onBeforeCompile)old.call(this,sh,r)}catch(e){}fn(sh)};m.customProgramCacheKey=()=>k0+'|hk'+tag;m.needsUpdate=true};
+ // ---------- ٢) خرائط نتوء وخشونة إجرائية (ثلاثية المستوى، بدون UV) — للجودة العالية ----------
+ const PBR_V=['#include <common>','#include <common>\nvarying vec3 vHkW;','#include <project_vertex>','#include <project_vertex>\n{vec4 hkp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nhkp=instanceMatrix*hkp;\n#endif\nvHkW=(modelMatrix*hkp).xyz;}'];
+ const PBR_F_COMMON=`#include <common>
+uniform sampler2D tHkN;uniform float uHkB,uHkR,uHkA;varying vec3 vHkW;
+vec4 hkTri(vec3 p,vec3 n,float s){vec3 w=pow(abs(n),vec3(4.));w/=(w.x+w.y+w.z+1e-4);return texture2D(tHkN,p.zy*s)*w.x+texture2D(tHkN,p.xz*s)*w.y+texture2D(tHkN,p.xy*s)*w.z;}`;
+ const PBR_F_ROUGH=`#include <roughnessmap_fragment>
+vec3 hkGN=normalize(cross(dFdx(vHkW),dFdy(vHkW)));vec4 hkA=hkTri(vHkW,hkGN,.11),hkB=hkTri(vHkW,hkGN,.93);
+float hkDist=length(vViewPosition);float hkFd=1.-smoothstep(18.,90.,hkDist);float hkNr=1.-smoothstep(6.,24.,hkDist);
+float hkH=(hkA.r*.55+hkA.b*.45)*.6+hkB.g*.28*hkNr;
+roughnessFactor=clamp(roughnessFactor*(1.+((hkA.r-.5)*.8+(hkB.g-.5)*.6*hkNr)*uHkR),.04,1.);
+diffuseColor.rgb*=1.+((hkA.r-.5)*1.1+(hkB.g-.5)*.35*hkNr+(hkA.b-.35)*.18)*uHkA;`;
+ const PBR_F_NORM=`#include <normal_fragment_maps>
+{vec3 hsp=-vViewPosition;vec3 hsx=dFdx(hsp),hsy=dFdy(hsp);vec2 hdh=vec2(dFdx(hkH),dFdy(hkH))*uHkB*hkFd;
+ vec3 hr1=cross(hsy,normal),hr2=cross(normal,hsx);float hdet=dot(hsx,hr1)*faceDirection;vec3 hgr=sign(hdet)*(hdh.x*hr1+hdh.y*hr2);normal=normalize(abs(hdet)*normal-hgr);}`;
+ const pbrKind=m=>{const src=m.onBeforeCompile&&m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile?String(m.onBeforeCompile):'';
+  if(/uFloor/.test(src)){m.userData.noBatch=1;return[.4,.22,.05]}if((m.metalness||0)>=.5)return[.25,.12,.03];if((m.roughness||0)>=.7)return[1.1,.35,.13];return[.6,.25,.08]};
+ const addPBR=m=>{if(!m||!m.isMeshStandardMaterial||m.userData.hkPBR||m.normalMap||m.bumpMap)return;
+  if(m.emissive&&m.emissiveIntensity>.4&&(m.emissive.r+m.emissive.g+m.emissive.b)>.3)return;const [B,R,A]=pbrKind(m);
+  chain(m,'PBR',sh=>{sh.uniforms.tHkN={value:noiseTex};sh.uniforms.uHkB={value:B};sh.uniforms.uHkR={value:R};sh.uniforms.uHkA={value:A};
+   sh.vertexShader=sh.vertexShader.replace(PBR_V[0],PBR_V[1]).replace(PBR_V[2],PBR_V[3]);
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',PBR_F_COMMON).replace('#include <roughnessmap_fragment>',PBR_F_ROUGH).replace('#include <normal_fragment_maps>',PBR_F_NORM)})};
+ if(HI)VFX.addPBR=addPBR;
+ // ---------- ٣) تشتّت تحت الجلد (الشخصيات الحقيقية) ----------
+ const SSS_F=`#include <lights_fragment_end>
+#if NUM_DIR_LIGHTS > 0
+{vec3 sL=directionalLights[0].direction;vec3 sC=directionalLights[0].color;vec3 sV=normalize(vViewPosition);float snl=dot(normal,sL);
+ float swr=max(0.,(snl+.55)/1.55)-max(0.,snl);float sbt=pow(clamp(dot(sV,-normalize(sL+normal*.35)),0.,1.),4.);
+ reflectedLight.directDiffuse+=diffuseColor.rgb*sC*vec3(1.,.38,.26)*(swr*.6+sbt*.45)*uHkSSS;
+ reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(1.06,.97,.94),uHkSSS);}
+#endif`;
+ const addSSS=(m,k)=>{if(!m||!m.isMeshStandardMaterial)return;m.roughness=Math.max(.5,Math.min(m.roughness,.62));
+  chain(m,'SSS',sh=>{sh.uniforms.uHkSSS={value:k};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uHkSSS;').replace('#include <lights_fragment_end>',SSS_F)})};
+ const sssRig=root=>{try{root.traverse(o=>{if(!o.isMesh||!o.material)return;const n=(o.material.name||'')+' '+(o.name||'');if(/Eye|Teeth|Hair|Outfit|Footwear|Headwear|Glass/i.test(n))return;if(/Skin|Body|Head/.test(n))addSSS(o.material,1);else if(/Ch03/.test(n))addSSS(o.material,.55)})}catch(e){}};
+ if(typeof modRig==='function'){const _mr=modRig;modRig=function(o){const r=_mr.apply(this,arguments);if(r&&r.root)sssRig(r.root);return r}}
+ try{(MOD.chr&&MOD.chr.rigs||[]).forEach(r=>r&&r.root&&sssRig(r.root))}catch(e){}
+ // ---------- ٤) ظلال ناعمة حقيقية (PCSS: ظل حاد عند القاعدة ويتنعّم كل ما بعد) ----------
+ if(HI){try{let s=THREE.ShaderChunk.shadowmap_pars_fragment;
+  const fn=`float hkRnd(vec2 c){return fract(52.9829189*fract(dot(c,vec2(.06711056,.00583715))));}
+float hkPCSS(sampler2D sm,vec4 sc){float rot=hkRnd(gl_FragCoord.xy)*6.2832;float z=sc.z;float bs=0.,bn=0.;
+ for(int i=0;i<12;i++){float r=sqrt((float(i)+.5)/12.),t=float(i)*2.39996+rot;float d=unpackRGBAToDepth(texture2D(sm,sc.xy+vec2(cos(t),sin(t))*r*.0045));if(d<z){bs+=d;bn+=1.;}}
+ if(bn<.5)return 1.;float pen=clamp((z-bs/bn)*.12,.0006,.0045);float s=0.;
+ for(int i=0;i<20;i++){float r=sqrt((float(i)+.5)/20.),t=float(i)*2.39996+rot;s+=step(z,unpackRGBAToDepth(texture2D(sm,sc.xy+vec2(cos(t),sin(t))*r*pen)));}
+ return s/20.;}
+`;
+  if(s.indexOf('float getShadow(')>0&&s.indexOf('#if defined( SHADOWMAP_TYPE_PCF )')>0){s=s.replace('float getShadow(',fn+'float getShadow(').replace('#if defined( SHADOWMAP_TYPE_PCF )','return hkPCSS( shadowMap, shadowCoord );\n\t\t#if defined( SHADOWMAP_TYPE_PCF )');THREE.ShaderChunk.shadowmap_pars_fragment=s;renderer.shadowMap.type=THREE.PCFShadowMap;VFX.pcss=1}}catch(e){console.warn('pcss',e)}}
+ // ---------- ٥) سماء HDRI حقيقية (إضاءة وانعكاسات + تفاصيل السماء الظاهرة) ----------
+ const skyU=MOD.sky&&MOD.sky.uniforms;
+ if(skyU&&MOD.sky.fragmentShader.indexOf('uHdr')<0){skyU.tHdr={value:null};skyU.uHdr={value:0};skyU.uHsun={value:new THREE.Vector3(0,1,0)};
+  MOD.sky.fragmentShader=MOD.sky.fragmentShader.replace('uniform vec3 top,hor,sunDir;','uniform vec3 top,hor,sunDir,uHsun;uniform sampler2D tHdr;uniform float uHdr;')
+   .replace('c=mix(c,hor*.78,1.-smoothstep(-.2,0.,y));',`c=mix(c,hor*.78,1.-smoothstep(-.2,0.,y));
+ if(uHdr>0.){vec2 hu=vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(y,-1.,1.))*.31830989+.5);vec3 hc=min(texture2D(tHdr,hu).rgb,vec3(16.));hc=pow(1.-exp(-hc*.95),vec3(.4545));
+  c=mix(c,hc,uHdr*smoothstep(-.02,.2,y)*(1.-uNight)*smoothstep(.988,.94,dot(d,uHsun)));}`);MOD.sky.needsUpdate=true}
+ if(GL2&&THREE.RGBELoader&&THREE.DataUtils){const ld=new THREE.RGBELoader().setDataType(THREE.UnsignedByteType);
+  const onHdr=tx=>{try{const im=tx.image,W=im.width,Hh=im.height,src=im.data;let best=-1,bi=0;
+    for(let i=0;i<W*Hh;i++){const e=src[i*4+3];if(!e)continue;const l=(src[i*4]+src[i*4+1]+src[i*4+2])*Math.pow(2,e-136);if(l>best){best=l;bi=i}}
+    const bx=bi%W,by=Math.floor(bi/W);const phiH=((bx+.5)/W-.5)*Math.PI*2,elH=((1-(by+.5)/Hh)-.5)*Math.PI;
+    const sd=sun.position.clone().sub(sun.target.position).normalize(),phiS=Math.atan2(sd.z,sd.x);const sh=Math.round(((phiH-phiS)/(Math.PI*2))*W);
+    let sum=0,cnt=0;for(let y=0;y<Hh*.5;y+=2)for(let x=0;x<W;x+=2){const i=(y*W+x)*4,e=src[i+3];if(!e)continue;const l=(src[i]*.2126+src[i+1]*.7152+src[i+2]*.0722)*Math.pow(2,e-136);if(l<8){sum+=l;cnt++}}
+    const kN=cnt?Math.min(1.5,.75/(sum/cnt)):1;
+    const out=new Uint16Array(W*Hh*4),hf=THREE.DataUtils.toHalfFloat,one=hf(1);
+    for(let y=0;y<Hh;y++){const sy=Hh-1-y;for(let x=0;x<W;x++){const sx=(((x+sh)%W)+W)%W,si=(sy*W+sx)*4,di=(y*W+x)*4,e=src[si+3];const f=e?Math.pow(2,e-136):0;
+     const g=f*kN;out[di]=hf(Math.min(40,src[si]*g));out[di+1]=hf(Math.min(40,src[si+1]*g));out[di+2]=hf(Math.min(40,src[si+2]*g));out[di+3]=one}}
+    const ht=new THREE.DataTexture(out,W,Hh,THREE.RGBAFormat,THREE.HalfFloatType);ht.wrapS=THREE.RepeatWrapping;ht.minFilter=ht.magFilter=THREE.LinearFilter;ht.generateMipmaps=false;ht.needsUpdate=true;
+    if(skyU){skyU.tHdr.value=ht;skyU.uHdr.value=.45;skyU.uHsun.value.set(Math.cos(elH)*Math.cos(phiS),Math.sin(elH),Math.cos(elH)*Math.sin(phiS))}
+    const pg=new THREE.PMREMGenerator(renderer);const env=pg.fromEquirectangular(ht).texture;pg.dispose();MOD.envD=env;if(!night)scene.environment=env;VFX.hdr=1;tx.dispose();
+    console.log('vfx hdri',{W,Hh,sunEl:(elH*57.3).toFixed(1),kN:kN.toFixed(3)})}catch(e){console.warn('hdri',e)}};
+  ld.load('sky_day.hdr',onHdr,undefined,()=>ld.load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/equirectangular/quarry_01_1k.hdr',onHdr,undefined,e=>console.warn('hdri load',e)))}
+ // ---------- ٦) انعكاس مستوٍ حقيقي على النهر (العالية) ----------
+ if(HI&&THREE.Reflector&&typeof river!=='undefined'&&river&&river.geometry){try{
+  const wsh={uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},tN:{value:null},uT:{value:0},uNight:{value:0},uDeep:{value:new THREE.Color(0x1b4458)}}]),
+   vertexShader:`uniform mat4 textureMatrix;varying vec4 vUv4;varying vec3 vW;
+#include <common>
+#include <fog_pars_vertex>
+void main(){vUv4=textureMatrix*vec4(position,1.);vec4 wp=modelMatrix*vec4(position,1.);vW=wp.xyz;vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,
+   fragmentShader:`uniform vec3 color,uDeep;uniform sampler2D tDiffuse,tN;uniform float uT,uNight;varying vec4 vUv4;varying vec3 vW;
+#include <common>
+#include <fog_pars_fragment>
+void main(){vec2 n=texture2D(tN,vW.xz*.045+vec2(uT*.012,uT*.007)).rg+texture2D(tN,vW.xz*.12-vec2(uT*.021,-uT*.016)).rg-1.;
+ vec4 u=vUv4;u.xy+=n*.03*u.w;vec3 r=texture2DProj(tDiffuse,u).rgb;
+ vec3 V=normalize(cameraPosition-vW);vec3 Nw=normalize(vec3(n.x*.3,1.,n.y*.3));float fr=.06+.94*pow(1.-max(dot(V,Nw),0.),4.);
+ vec3 c=mix(uDeep*mix(1.,.22,uNight),r*color,clamp(fr+.38,0.,1.));
+ gl_FragColor=vec4(c,1.);
+#include <fog_fragment>
+}`};
+  const pr=renderer.getPixelRatio();const rf=new THREE.Reflector(river.geometry.clone(),{color:0xd6e6ee,textureWidth:Math.round(innerWidth*pr*.5),textureHeight:Math.round(innerHeight*pr*.5),clipBias:.003,shader:wsh});
+  rf.material.uniforms.tN.value=noiseTex;rf.material.fog=true;rf.position.copy(river.position);rf.position.y+=.02;rf.quaternion.copy(river.quaternion);rf.scale.copy(river.scale);rf.userData.outlineParameters={visible:false};
+  const ob=rf.onBeforeRender;rf.onBeforeRender=function(r,s,c){VFX.rfN=(VFX.rfN||0)+1;if(VFX.rfN%2===0&&VFX.rfOK)return;const dz=Math.abs(c.position.z-rf.position.z);if(dz>320||c.position.y<rf.position.y)return;VFX.rfOK=1;ob.call(this,r,s,c)};
+  scene.add(rf);river.visible=false;VFX.refl=rf}catch(e){console.warn('reflector',e)}}
+ // ---------- ٧) جسيمات غبار تلمع في ضوء الشمس ----------
+ {const N=HI?1500:700,pos=new Float32Array(N*3),sd=new Float32Array(N);for(let i=0;i<N;i++){pos[i*3]=Math.random();pos[i*3+1]=Math.random();pos[i*3+2]=Math.random();sd[i]=Math.random()}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aS',new THREE.BufferAttribute(sd,1));
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,
+   uniforms:{uCam:{value:new THREE.Vector3()},uBox:{value:new THREE.Vector3(38,14,38)},uT:{value:0},uSz:{value:40},uSun:{value:new THREE.Vector3(0,1,0)},uCol:{value:new THREE.Color(0xffe2b0)},uOp:{value:.5}},
+   vertexShader:`uniform vec3 uCam,uBox,uSun;uniform float uT,uSz;attribute float aS;varying float vA;
+void main(){vec3 p=position*uBox+vec3(.4,.06,.22)*uT*(.5+aS)+vec3(sin(uT*.7+aS*40.)*.35,sin(uT*.45+aS*13.)*.3,cos(uT*.6+aS*7.)*.35);
+ vec3 o=uCam-vec3(0.,4.,0.);p=mod(p-o+uBox*.5,uBox)-uBox*.5+o;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;float dz=-mv.z;
+ gl_PointSize=max(1.,uSz*(.45+aS*.9)/max(dz,.1));vec3 vd=normalize(p-cameraPosition);
+ vA=smoothstep(.8,3.,dz)*(1.-smoothstep(uBox.x*.22,uBox.x*.45,dz))*(.25+1.2*pow(max(dot(vd,uSun),0.),12.));}`,
+   fragmentShader:`uniform vec3 uCol;uniform float uOp;varying float vA;void main(){float r=length(gl_PointCoord-.5);float a=smoothstep(.5,.05,r)*vA*uOp;gl_FragColor=vec4(uCol,a);}`});
+  m.userData.outlineParameters={visible:false};const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=5;scene.add(pts);VFX.dust=m}
+ // ---------- ٨) مخاريط ضوء حجمية تحت أعمدة الإنارة (بالليل) ----------
+ if(typeof RN!=='undefined'&&RN.lamps&&RN.lamps.length){try{const n=RN.lamps.length,Hc=6.6;const geo=new THREE.CylinderGeometry(.28,3.3,Hc,20,1,true);
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false,uniforms:{uI:{value:0}},
+   vertexShader:`varying float vY;varying vec3 vN,vV;varying float vD;void main(){vY=position.y/${Hc.toFixed(1)}+.5;mat4 mm=modelMatrix*instanceMatrix;vec4 wp=mm*vec4(position,1.);vN=normalize(mat3(mm)*normal);vV=normalize(cameraPosition-wp.xyz);vD=distance(cameraPosition,wp.xyz);gl_Position=projectionMatrix*viewMatrix*wp;}`,
+   fragmentShader:`uniform float uI;varying float vY;varying vec3 vN,vV;varying float vD;void main(){float f=pow(abs(dot(normalize(vN),normalize(vV))),1.6);float a=f*pow(vY,1.5)*uI*(1.-smoothstep(110.,240.,vD))*.34;gl_FragColor=vec4(vec3(1.,.82,.55),a);}`});
+  m.userData.outlineParameters={visible:false};const im=new THREE.InstancedMesh(geo,m,n),o=new THREE.Object3D();
+  RN.lamps.forEach(([x,z,ang,s],i)=>{const ux=Math.sin(ang),uz=Math.cos(ang),ix=-uz*s,iz=ux*s;o.position.set(x+ix*1.8,6.7-Hc/2,z+iz*1.8);o.updateMatrix();im.setMatrixAt(i,o.matrix)});
+  im.frustumCulled=false;im.renderOrder=4;im.visible=false;scene.add(im);VFX.cones=im}catch(e){console.warn('cones',e)}}
+ // ---------- ٩-١١) المعالجة اللاحقة: تعتيم محيطي + أشعة شمس + ضبابية حركة + تنعيم حواف + تلوين سينمائي ----------
+ const dExt=GL2||renderer.extensions.get('WEBGL_depth_texture');if(!dExt){console.warn('vfx: no depth texture');VFX.ok=true;return}
+ const AO=HI?10:6,GR=HI?24:12,MBN=HI?8:5;
+ const rt=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:THREE.UnsignedByteType,depthBuffer:true,stencilBuffer:false});
+ rt.texture.encoding=THREE.sRGBEncoding;rt.texture.generateMipmaps=false;rt.depthTexture=new THREE.DepthTexture(4,4);rt.depthTexture.type=GL2?THREE.UnsignedIntType:THREE.UnsignedShortType;
+ const PF=`#define HK_SSR ${HI?1:0}
+#define HK_AO ${AO}
+#define HK_GR ${GR}
+#define HK_MBN ${MBN}
+uniform sampler2D tCol,tDep;uniform vec2 uRes,uSun;uniform mat4 uPInv,uReproj,uProj;uniform vec3 uUpV;uniform float uSSR,uP11,uSunI,uAO,uMB,uNight,uT,uGR;uniform vec3 uSunC;varying vec2 vUv;
+float dep(vec2 uv){return texture2D(tDep,uv).x;}
+vec3 vpos(vec2 uv,float d){vec4 p=uPInv*vec4(uv*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}
+float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+vec3 fxaa(vec2 uv){vec2 px=1./uRes;vec3 nw=texture2D(tCol,uv+vec2(-1.,-1.)*px).rgb,ne=texture2D(tCol,uv+vec2(1.,-1.)*px).rgb,sw=texture2D(tCol,uv+vec2(-1.,1.)*px).rgb,se=texture2D(tCol,uv+vec2(1.,1.)*px).rgb,m=texture2D(tCol,uv).rgb;
+ vec3 L=vec3(.299,.587,.114);float a=dot(nw,L),b=dot(ne,L),c=dot(sw,L),d=dot(se,L),e=dot(m,L);float mn=min(e,min(min(a,b),min(c,d))),mx=max(e,max(max(a,b),max(c,d)));
+ if(mx-mn<max(.04,mx*.12))return m;vec2 dir=vec2(-((a+b)-(c+d)),((a+c)-(b+d)));float dr=max((a+b+c+d)*.03125,.0078125);float rc=1./(min(abs(dir.x),abs(dir.y))+dr);dir=clamp(dir*rc,-8.,8.)*px;
+ vec3 A=.5*(texture2D(tCol,uv+dir*(-.1667)).rgb+texture2D(tCol,uv+dir*.1667).rgb);vec3 B=A*.5+.25*(texture2D(tCol,uv-dir*.5).rgb+texture2D(tCol,uv+dir*.5).rgb);float lb=dot(B,L);return(lb<mn||lb>mx)?A:B;}
+void main(){vec2 uv=vUv;float d=dep(uv);bool sky=d>.99999;vec3 P=vpos(uv,min(d,.999999));float lz=-P.z;vec3 col;
+ vec2 vel=vec2(0.);
+ if(uMB>0.){vec4 pc=uReproj*vec4(uv*2.-1.,d*2.-1.,1.);vec2 puv=pc.xy/pc.w*.5+.5;vel=uv-puv;if(pc.w<=0.||dot(vel,vel)>.03)vel=vec2(0.);float l=length(vel);if(l>.02)vel*=.02/l;vel*=uMB*(sky?1.:smoothstep(5.,15.,lz));}
+ if(length(vel*uRes)>1.5){vec3 acc=vec3(0.);float n=ign(gl_FragCoord.xy);for(int i=0;i<HK_MBN;i++){float k=(float(i)+n)/float(HK_MBN)-.5;acc+=texture2D(tCol,uv+vel*k).rgb;}col=acc/float(HK_MBN);}else col=fxaa(uv);
+ if(uAO>0.&&!sky&&lz<150.){vec3 N=normalize(cross(dFdx(P),dFdy(P)));float rad=clamp(.85*uP11*.5*uRes.y/lz,3.,70.);float a0=ign(gl_FragCoord.xy+17.)*6.2832;float occ=0.;
+  for(int i=0;i<HK_AO;i++){float r=(float(i)+.6)/float(HK_AO);float a=a0+float(i)*2.39996;vec2 su=uv+vec2(cos(a),sin(a))*r*rad/uRes;float sd=dep(su);if(sd>.99999)continue;vec3 v=vpos(su,sd)-P;float vv=dot(v,v);
+   occ+=max(0.,dot(v,N)-.01-lz*.0012)/(vv+.05)*(1.-smoothstep(.6,2.8,vv));}
+  float ao=clamp(1.-occ*uAO/float(HK_AO),0.,1.);ao=mix(1.,ao*ao,1.-smoothstep(70.,150.,lz));col*=ao;}
+ #if HK_SSR
+ if(uSSR>0.&&!sky&&lz<90.){vec3 N=normalize(cross(dFdx(P),dFdy(P)));
+  if(dot(N,uUpV)>.92){vec3 V=normalize(P);vec3 R=reflect(V,N);float fr=pow(1.-max(dot(-V,N),0.),4.);vec3 q=P+N*.05;float stp=.5+lz*.015;vec2 huv=vec2(-1.);
+   for(int i=0;i<22;i++){q+=R*stp;stp*=1.13;vec4 c=uProj*vec4(q,1.);if(c.w<=0.)break;vec2 su=c.xy/c.w*.5+.5;if(su.x<0.||su.x>1.||su.y<0.||su.y>1.)break;float sd=dep(su);if(sd>.99999)continue;float sz=-vpos(su,sd).z,qz=-q.z;if(qz>sz+.03&&qz<sz+stp*1.6+.4){huv=su;break;}}
+   if(huv.x>=0.){vec2 e=smoothstep(0.,.1,huv)*smoothstep(1.,.9,huv);col=mix(col,texture2D(tCol,huv).rgb,uSSR*(.2+.8*fr)*e.x*e.y*(1.-smoothstep(45.,90.,lz)));}}}
+ #endif
+ if(uSunI>0.){vec2 dl=uSun-uv;vec2 st=dl/float(HK_GR)*.9;vec2 p=uv+st*ign(gl_FragCoord.xy+5.);float il=1.,s=0.;
+  for(int i=0;i<HK_GR;i++){vec2 q=clamp(p,0.,1.);float m=step(.99999,dep(q));vec3 c=texture2D(tCol,q).rgb;s+=m*smoothstep(.72,1.,dot(c,vec3(.3333)))*il;il*=.96;p+=st;}
+  s/=float(HK_GR);float dd=length(dl*vec2(uRes.x/uRes.y,1.));col+=uSunC*s*uSunI*(1.-smoothstep(0.,1.25,dd))*uGR;}
+ float L0=dot(col,vec3(.2126,.7152,.0722));vec3 shT=mix(vec3(.95,1.,1.06),vec3(.88,.96,1.12),uNight),hiT=mix(vec3(1.06,1.,.92),vec3(1.,.98,1.03),uNight);
+ col*=mix(shT,hiT,smoothstep(.05,.85,L0));col=mix(vec3(L0),col,mix(1.14,1.02,uNight));col=clamp(col,0.,1.);col=pow(col,vec3(mix(1.1,1.,uNight)));col=mix(col,col*col*(3.-2.*col),.28);col+=vec3(.012,.009,.014)*(1.-col);
+ col*=mix(.88,1.,smoothstep(1.3,.4,length((uv-.5)*vec2(uRes.x/uRes.y,1.))));col+=(ign(gl_FragCoord.xy+fract(uT)*517.)-.5)*.016;
+ gl_FragColor=vec4(col,1.);}`;
+ const pm=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,extensions:{derivatives:true},
+  uniforms:{tCol:{value:rt.texture},tDep:{value:rt.depthTexture},uRes:{value:new THREE.Vector2(4,4)},uSun:{value:new THREE.Vector2()},uPInv:{value:new THREE.Matrix4()},uReproj:{value:new THREE.Matrix4()},uP11:{value:1},uProj:{value:new THREE.Matrix4()},uUpV:{value:new THREE.Vector3(0,1,0)},uSSR:{value:HI?.3:0},uSunI:{value:0},uAO:{value:HI?.75:.6},uMB:{value:HI?.85:.6},uNight:{value:0},uT:{value:0},uGR:{value:.9},uSunC:{value:new THREE.Color(1,.9,.7)}},
+  vertexShader:'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:PF});
+ const tri=new THREE.BufferGeometry();tri.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
+ const pq=new THREE.Mesh(tri,pm);pq.frustumCulled=false;const pS=new THREE.Scene();pS.add(pq);const pC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+ const U=pm.uniforms,sz=new THREE.Vector2(),prevVP=new THREE.Matrix4(),tmp=new THREE.Matrix4(),sv=new THREE.Vector3(),cd=new THREE.Vector3();let havePrev=false;
+ VFX.post=pm;VFX.rt=rt;
+ VFX.render=function(sc,cam){
+  if(!VFX.on||PERF.low){havePrev=false;if(VFX.refl&&PERF.low){VFX.refl.visible=false;river.visible=true}renderer.render(sc,cam);return}
+  if(VFX.refl&&!VFX.refl.visible){VFX.refl.visible=true;river.visible=false}
+  try{renderer.getDrawingBufferSize(sz);if(rt.width!==sz.x||rt.height!==sz.y){rt.setSize(sz.x,sz.y);U.uRes.value.copy(sz)}
+   renderer.setRenderTarget(rt);renderer.render(sc,cam);VFX.calls=renderer.info.render.calls;VFX.tris=renderer.info.render.triangles;renderer.setRenderTarget(null);
+   U.uPInv.value.copy(cam.projectionMatrixInverse);U.uProj.value.copy(cam.projectionMatrix);U.uUpV.value.set(0,1,0).transformDirection(cam.matrixWorldInverse);U.uP11.value=cam.projectionMatrix.elements[5];
+   tmp.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse);if(havePrev)U.uReproj.value.multiplyMatrices(prevVP,tmp);else U.uReproj.value.copy(cam.projectionMatrix).multiply(cam.matrixWorldInverse).multiply(tmp);
+   prevVP.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);havePrev=true;
+   const nt=night?1:0;U.uNight.value+=(nt-U.uNight.value)*.08;U.uT.value=performance.now()/1000;
+   sv.copy(sun.position).sub(sun.target.position).normalize();cam.getWorldDirection(cd);const facing=cd.dot(sv);
+   if(sc===scene&&facing>0&&!night){sv.multiplyScalar(800).add(cam.position).project(cam);U.uSun.value.set(sv.x*.5+.5,sv.y*.5+.5);const off=Math.max(Math.abs(sv.x),Math.abs(sv.y));U.uSunI.value=Math.min(1,facing*2)*(1-Math.min(1,Math.max(0,off-1)/.8))*sun.intensity/2.2;U.uSunC.value.copy(sun.color)}else U.uSunI.value=0;
+   renderer.render(pS,pC)}catch(e){console.warn('vfx render',e);VFX.on=false;renderer.setRenderTarget(null);renderer.render(sc,cam)}};
+ VFX.on=true;VFX.ok=true;
+ console.log('vfx',{q:QLV,pcss:!!VFX.pcss,refl:!!VFX.refl,cones:!!VFX.cones});
+}catch(e){console.warn('vfx',e);VFX.on=false}})();
+// تحديث كل إطار (جسيمات، مخاريط، نهر) + فحص المواد الجديدة كل ثانيتين
+function vfxTick(t){if(!VFX.ok)return;const ts=t/1000,nt=night?1:0;
+ if(VFX.dust){const u=VFX.dust.uniforms;u.uCam.value.copy(camera.position);u.uT.value=ts;u.uSz.value=.045*camera.projectionMatrix.elements[5]*.5*renderer.domElement.height;u.uSun.value.copy(sun.position).sub(sun.target.position).normalize();
+  const hiCam=Math.min(1,Math.max(0,(camera.position.y-14)/16));u.uOp.value+=((nt?.18:.38)*(1-hiCam)-u.uOp.value)*.05;u.uCol.value.set(nt?0x9fb6e8:0xffe2b0)}
+ if(VFX.cones){const u=VFX.cones.material.uniforms.uI;u.value+=(nt-u.value)*.05;VFX.cones.visible=u.value>.02}
+ if(VFX.refl){const u=VFX.refl.material.uniforms;u.uT.value=ts;u.uNight.value+=(nt-u.uNight.value)*.08}
+ if(QLV==='high'&&t-(VFX.scanT||0)>2000){VFX.scanT=t;try{const seen=new Set();scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.material)return;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(seen.has(m)||!m.isMeshStandardMaterial||m.userData.hkPBR)continue;seen.add(m);VFX.addPBR&&VFX.addPBR(m)}})}catch(e){}}}
+
+// ===== تقسيم الأسطح (Subdivision) + الاستنساخ التلقائي (Instancing) — ٢٨ ديسمبر =====
+// تنعيم الأشكال المنحنية (كرات/أسطوانات/مخاريط) للأجسام الكبيرة في الجودة العالية،
+// ودمج الأجسام الثابتة المتكررة في InstancedMesh واحد لكل خلية (٦٠م) — يقلّل أوامر الرسم بشكل كبير.
+// الأصلي يبقى موجود (طبقة ١ مخفية عن الكاميرا) عشان أي كود يحرّكه أو يخفيه يتزامن تلقائيًا.
+const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
+(function(){try{
+ let off=0;try{off=localStorage.getItem('hakaya-inst')==='0'}catch(e){}if(off)return;
+ const RP=THREE.Raycaster.prototype,_io=RP.intersectObject,_ios=RP.intersectObjects;
+ RP.intersectObject=function(){this.layers.enable(1);return _io.apply(this,arguments)};RP.intersectObjects=function(){this.layers.enable(1);return _ios.apply(this,arguments)};
+ const PARAM=new Set(['BoxGeometry','SphereGeometry','CylinderGeometry','ConeGeometry','TorusGeometry','PlaneGeometry','CircleGeometry','OctahedronGeometry','RingGeometry']);
+ const ph=g=>{const a=g.attributes.position;if(!a)return 0;const r=a.array;let s=r.length;for(let i=0;i<r.length;i+=7)s+=r[i]*(1+(i%13));return Math.round(s*1000)};
+ const gk=g=>PARAM.has(g.type)&&g.parameters&&!g.attributes.color?g.type+JSON.stringify(g.parameters)+'#'+ph(g):g.uuid;
+ // ---- Subdivision (عالية): إعادة تقسيم الأشكال المنحنية بنفس المقاسات ----
+ const SUB={SphereGeometry:p=>p.widthSegments<16?[p.radius,Math.min(32,Math.max(20,p.widthSegments*2)),Math.min(24,Math.max(14,p.heightSegments*2)),p.phiStart,p.phiLength,p.thetaStart,p.thetaLength]:null,
+  CylinderGeometry:p=>p.radialSegments<16?[p.radiusTop,p.radiusBottom,p.height,Math.min(32,Math.max(18,p.radialSegments*2)),p.heightSegments,p.openEnded,p.thetaStart,p.thetaLength]:null,
+  ConeGeometry:p=>p.radialSegments<16?[p.radius,p.height,Math.min(32,Math.max(18,p.radialSegments*2)),p.heightSegments,p.openEnded,p.thetaStart,p.thetaLength]:null,
+  TorusGeometry:p=>(p.radialSegments<10||p.tubularSegments<24)?[p.radius,p.tube,Math.max(10,p.radialSegments),Math.max(32,p.tubularSegments),p.arc]:null};
+ const subCache=new Map(),fresh=new Map();
+ INST.subdiv=()=>{if(QLV!=='high')return 0;let n=0;scene.updateMatrixWorld();scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.geometry||!o.geometry.parameters||o.userData.hkSub)return;const g=o.geometry,f=SUB[g.type];if(!f)return;const args=f(g.parameters);if(!args)return;
+   if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()<.45)return;
+   const pk=g.type+JSON.stringify(g.parameters);let fh=fresh.get(pk);if(fh==null){const tg=new THREE[g.type](...Object.values(g.parameters));fh=ph(tg);tg.dispose();fresh.set(pk,fh)}
+   if(ph(g)!==fh)return; // الهندسة متعدّلة يدويًا — نخليها
+   let ng=subCache.get(pk);if(!ng){ng=new THREE[g.type](...args);subCache.set(pk,ng)}o.geometry=ng;o.userData.hkSub=1;n++});return n};
+ // ---- Instancing + دمج ثابت (Static batching) ----
+ // نفس الشكل والمادة (٨+) ← InstancedMesh · أشكال مختلفة بنفس المادة ← هندسة مدمجة واحدة لكل خلية
+ const ZERO=new THREE.Matrix4().makeScale(0,0,0),S0=new THREE.Sphere(),V3=new THREE.Vector3(),NM=new THREE.Matrix3();
+ const noB=m=>m.userData.noBatch||/uFloor/.test(String(m.onBeforeCompile));
+ const ok=o=>{if(!(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!INST.done.has(o)&&!o.userData.noInst&&o.layers.mask===1))return false;const m=o.material,g=o.geometry;
+  if(!m||Array.isArray(m)||m.transparent||m.isShaderMaterial||noB(m)||o.morphTargetInfluences||o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender)return false;
+  if(!g||!g.isBufferGeometry||!g.attributes.position||!g.attributes.normal||g.attributes.position.isInterleavedBufferAttribute||g.attributes.normal.isInterleavedBufferAttribute)return false;return true};
+ const effVis=o=>{let p=o;while(p){if(!p.visible)return false;if(p===scene)return true;p=p.parent}return false};
+ const BOBC=THREE.Material.prototype.onBeforeCompile;
+ const mKey=m=>{if(m.map||m.alphaMap||m.emissiveMap||m.normalMap||m.bumpMap||m.aoMap||m.lightMap||m.envMap||m.vertexColors||m.onBeforeCompile!==BOBC||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshBasicMaterial))return m.uuid;
+  return m.type+'|'+[m.roughness,m.metalness,m.emissive?m.emissive.getHex():0,m.emissiveIntensity,m.flatShading,m.side,m.envMapIntensity,m.fog,m.wireframe,m.depthTest,m.depthWrite,m.polygonOffset,m.toneMapped,m.shininess,m.clearcoat].join(',')};
+ const MMAT=new Map();const mergedMat=(k,m)=>{let x=MMAT.get(k);if(!x){x=m.clone();x.color&&x.color.set(0xffffff);x.vertexColors=true;x.userData={hkMerged:1};MMAT.set(k,x)}return x};
+ function pass(){try{INST.subdiv();scene.updateMatrixWorld();const c=[];scene.traverse(o=>{if(ok(o))c.push([o,Float32Array.from(o.matrixWorld.elements)])});
+   setTimeout(()=>{try{const st=c.filter(([o,e])=>{const m=o.matrixWorld.elements;for(let i=0;i<16;i++)if(Math.abs(m[i]-e[i])>1e-5)return false;return ok(o)&&effVis(o)});build(st.map(a=>a[0]))}catch(e){console.warn('inst',e)}},2600)}catch(e){console.warn('inst pass',e)}}
+ function mergeGeo(list,wc){let vc=0,ic=0;const hasUv=!!list[0].geometry.attributes.uv;for(const o of list){const g=o.geometry;vc+=g.attributes.position.count;ic+=g.index?g.index.count:g.attributes.position.count}
+  const col=wc?new Float32Array(vc*3):null,pos=new Float32Array(vc*3),nor=new Float32Array(vc*3),uv=hasUv?new Float32Array(vc*2):null,idx=vc>65535?new Uint32Array(ic):new Uint16Array(ic);let vo=0,io=0;
+  for(const o of list){const g=o.geometry,P=g.attributes.position,N=g.attributes.normal,UV=g.attributes.uv,mw=o.matrixWorld;NM.getNormalMatrix(mw);const flip=mw.determinant()<0;const cc=o.material.color||{r:1,g:1,b:1};
+   for(let i=0;i<P.count;i++){V3.fromBufferAttribute(P,i).applyMatrix4(mw);pos[(vo+i)*3]=V3.x;pos[(vo+i)*3+1]=V3.y;pos[(vo+i)*3+2]=V3.z;V3.fromBufferAttribute(N,i).applyMatrix3(NM).normalize();nor[(vo+i)*3]=V3.x;nor[(vo+i)*3+1]=V3.y;nor[(vo+i)*3+2]=V3.z;if(uv){uv[(vo+i)*2]=UV?UV.getX(i):0;uv[(vo+i)*2+1]=UV?UV.getY(i):0}if(col){col[(vo+i)*3]=cc.r;col[(vo+i)*3+1]=cc.g;col[(vo+i)*3+2]=cc.b}}
+   const n=g.index?g.index.count:P.count;for(let j=0;j<n;j+=3){const a=g.index?g.index.getX(j):j,b=g.index?g.index.getX(j+1):j+1,c=g.index?g.index.getX(j+2):j+2;idx[io+j]=a+vo;idx[io+j+1]=(flip?c:b)+vo;idx[io+j+2]=(flip?b:c)+vo}
+   vo+=P.count;io+=n}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nor,3));if(uv)G.setAttribute('uv',new THREE.BufferAttribute(uv,2));if(col)G.setAttribute('color',new THREE.BufferAttribute(col,3));G.setIndex(new THREE.BufferAttribute(idx,1));G.computeBoundingSphere();return G}
+ function build(list){const CELL=120,G=new Map();for(const o of list){const e=o.matrixWorld.elements,g=o.geometry;const k=(g.attributes.color?o.material.uuid:mKey(o.material))+'|'+(+o.castShadow)+(+o.receiveShadow)+(g.attributes.uv?'u':'')+'|'+Math.floor(e[12]/CELL)+','+Math.floor(e[14]/CELL);let a=G.get(k);if(!a)G.set(k,a=[]);a.push(o)}
+  let made=0,merged=0;for(const a0 of G.values()){if(a0.length<2)continue;
+   // اقسم: الأشكال المتطابقة الكثيرة → استنساخ، والباقي → دمج
+   const byG=new Map();for(const o of a0){const k=gk(o.geometry)+'|'+o.material.uuid;let b=byG.get(k);if(!b)byG.set(k,b=[]);b.push(o)}const rest=[];
+   for(const b of byG.values()){if(b.length>=8)mkInst(b);else rest.push(...b)}
+   if(rest.length>=2&&rest.reduce((s,o)=>s+o.geometry.attributes.position.count,0)<400000){mkMerge(rest);merged++}made++}
+  INST.on=true;console.log('instancing',{groups:INST.groups.length,cells:made,merged,meshes:INST.n})}
+ const reg=(G,a)=>{Object.assign(G,{m:a,mw:a.map(o=>Float32Array.from(o.matrixWorld.elements)),mat:a.map(o=>o.material),geo:a.map(o=>o.geometry),mc:a.map(o=>o.material.color?o.material.color.getHex():0),me:a.map(o=>o.material.emissive?o.material.emissive.getHex()*7+o.material.emissiveIntensity:0),vis:a.map(()=>true),dead:a.map(()=>false),mv:a.map(()=>0),live:a.length});a.forEach(o=>{o.layers.set(1);INST.done.add(o)});INST.n+=a.length;INST.groups.push(G)};
+ function mkInst(a){const o0=a[0],g=o0.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const im=new THREE.InstancedMesh(g,o0.material,a.length);im.castShadow=o0.castShadow;im.receiveShadow=o0.receiveShadow;im.frustumCulled=false;im.raycast=()=>{};im.userData.noInst=1;im.matrixAutoUpdate=false;
+  const sph=new THREE.Sphere();a.forEach((o,i)=>{im.setMatrixAt(i,o.matrixWorld);S0.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);if(i===0)sph.copy(S0);else sph.union(S0)});im.instanceMatrix.needsUpdate=true;scene.add(im);reg({mode:'i',im,sph},a)}
+ function mkMerge(a){const k=mKey(a[0].material),wc=k!==a[0].material.uuid&&!a[0].geometry.attributes.color;const me=new THREE.Mesh(mergeGeo(a,wc),wc?mergedMat(k,a[0].material):a[0].material);me.castShadow=a[0].castShadow;me.receiveShadow=a[0].receiveShadow;me.raycast=()=>{};me.userData.noInst=1;me.matrixAutoUpdate=false;scene.add(me);reg({mode:'m',im:me,wc},a)}
+ function rebuild(G){const keep=G.m.filter((o,i)=>!G.dead[i]&&G.vis[i]);const old=G.im.geometry;if(keep.length){G.im.geometry=mergeGeo(keep,G.wc);G.im.visible=true}else G.im.visible=false;old.dispose();G.dirty=false;if(renderer.shadowMap)renderer.shadowMap.needsUpdate=true}
+ const evict=(G,i)=>{G.m[i].layers.set(0);G.dead[i]=true;G.live--;INST.ev++;if(G.mode==='i'){G.im.setMatrixAt(i,ZERO);G.im.instanceMatrix.needsUpdate=true}else G.dirty=true};
+ const FR=new THREE.Frustum(),PM=new THREE.Matrix4();
+ window.instTick=function(){if(!INST.groups.length)return;PM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FR.setFromProjectionMatrix(PM);const cp=camera.position;
+  let rb=0;for(const G of INST.groups){if(G.mode==='i')G.im.visible=G.live>0&&(FR.intersectsSphere(G.sph)||G.sph.center.distanceTo(cp)<G.sph.radius+130);else if(G.dirty&&rb<2){rebuild(G);rb++}}
+  let budget=3000;const gs=INST.groups;let gi=INST.cur%gs.length,loops=0;
+  while(budget>0&&loops<gs.length){const G=gs[gi];G.ci=G.ci||0;const n=G.m.length;let k=Math.min(n,budget);budget-=k;let dirty=false;
+   while(k-->0){const i=G.ci;G.ci=(G.ci+1)%n;if(G.dead[i])continue;const o=G.m[i];
+    if(o.material!==G.mat[i]||o.geometry!==G.geo[i]){evict(G,i);continue}
+    if(G.wc){const mm=o.material;if((mm.emissive?mm.emissive.getHex()*7+mm.emissiveIntensity:0)!==G.me[i]){evict(G,i);continue}const ch2=mm.color.getHex();if(ch2!==G.mc[i]){G.mc[i]=ch2;G.dirty=true}}
+    const v=effVis(o);const m=o.matrixWorld.elements,s=G.mw[i];let ch=false;for(let j=0;j<16;j++)if(Math.abs(m[j]-s[j])>1e-5){ch=true;break}
+    if(ch||v!==G.vis[i]){if(++G.mv[i]>3){evict(G,i);continue}s.set(m);G.vis[i]=v;if(G.mode==='i'){G.im.setMatrixAt(i,v?o.matrixWorld:ZERO);dirty=true}else G.dirty=true}}
+   if(dirty)G.im.instanceMatrix.needsUpdate=true;gi=(gi+1)%gs.length;loops++}
+  INST.cur=gi};
+ setTimeout(pass,4000);setInterval(()=>{if(document.hidden)return;pass()},30000);
+}catch(e){console.warn('instancing',e)}})();
 
 $('loading').remove();requestAnimationFrame(loop);
 }
