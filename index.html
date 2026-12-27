@@ -4422,7 +4422,7 @@ function loop(t){
  if(window.__saw)window.__saw.m.position.x=window.__saw.x+Math.sin(t/180)*.18;
  caravanTick(t);if(typeof gateTick==='function')gateTick(t);{const sdt=Math.min(.1,(t-(window.__sgT||t))/1000);window.__sgT=t;siegeTick(sdt)}partyTick(t);autoTick();acadTick();acadDrillTick();{const hdt=Math.min(.1,(t-(window.__hlT||t))/1000);window.__hlT=t;heliTick(hdt)}{const ddt=Math.min(.1,(t-(window.__dfT||t))/1000);window.__dfT=t;defendersTick(ddt)}if(t-(window.__nT||0)>60000){window.__nT=t;autoNight()}if(game.on){jobTick();landTick();gamesTick();dlvTick();if(t-(window.__trT||0)>3000){window.__trT=t;treRefresh()}if(t-(window.__hpT||0)>1000){window.__hpT=t;if(game.hp>0&&game.hp<100&&Date.now()-(game.lastHit||0)>8000){game.hp=Math.min(100,game.hp+2)}hpUI()}if($('gMapUI').style.display==='flex'&&t-(window.__mapT||0)>700){window.__mapT=t;drawMap()}}
  if(window.__coin)window.__coin.position.y=1.05+Math.abs(Math.sin(t/260))*.5;
- try{vfxTick(t)}catch(e){}try{window.instTick&&instTick()}catch(e){}
+ try{const _d=Math.min(.1,(t-(RB.ht||t))/1000);RB.ht=t;rbHeroTick(_d);rbBudget(t)}catch(e){}try{vfxTick(t)}catch(e){}try{window.instTick&&instTick()}catch(e){}
  if(OUT&&game.on&&!PERF.low){try{OUT.render(inside?inScene:scene,camera)}catch(e){OUT=null;VFX.render(inside?inScene:scene,camera)}}else VFX.render(inside?inScene:scene,camera);
  const W=innerWidth,H=innerHeight;
  if(game.on&&!inside)gameLabels(W,H);else{
@@ -4867,7 +4867,7 @@ function modTick(t){if(!MOD.ok)return;{const dt=Math.min(.1,(t-(MOD.lt||t))/1000
 function modLoop(cx,cz,r,s){const L=8*r;s=((s%L)+L)%L;const side=Math.floor(s/(2*r)),u=s-side*2*r-r;if(side===0)return[cx+u,cz-r,Math.PI/2];if(side===1)return[cx+r,cz+u,0];if(side===2)return[cx-u,cz+r,-Math.PI/2];return[cx-r,cz-u,Math.PI]}
 // ===== الشخصيات الحقيقية: رجل (Ready Player Me) وامرأة (Michelle) بحركات Mixamo حقيقية (وقوف/مشي/ركض) =====
 MOD.chr={ready:false,rigs:[],T:{}};
-(function(){try{if(!THREE.GLTFLoader||!THREE.SkeletonUtils){console.warn('chr: loader missing');return}
+MOD.chrOld=(function(){try{if(!THREE.GLTFLoader||!THREE.SkeletonUtils){console.warn('chr: loader missing');return}
  const L=new THREE.GLTFLoader();const glb=(f,k,js)=>new Promise((res,rej)=>{const go=()=>{try{const s=atob(window.__GLB[k]);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);delete window.__GLB[k];L.parse(u.buffer,'',res,rej)}catch(e){rej(e)}};
    if(window.__GLB&&window.__GLB[k])return go();const sc=document.createElement('script');sc.src=js;sc.onload=go;sc.onerror=()=>L.load('https://wisalazri-art.github.io/madinat-alhakaya/'+f,res,undefined,rej);document.head.appendChild(sc)});
  Promise.all([fetch('mixamo_clips.json').then(r=>r.json()),glb('readyplayer.me.glb','m','chr_m.js'),glb('Michelle.glb','f','chr_f.js')]).then(([J,man,wom])=>{
@@ -4881,7 +4881,7 @@ MOD.chr={ready:false,rigs:[],T:{}};
    MOD.chr.T[key]={root,clips,scale:height/Math.max(top,.5)}};
   prep(man,'m',n=>n.replace(/^mixamorig/,''),null,1.78);
   prep(wom,'f',n=>n,(wom.animations||[]).find(a=>a.name==='TPose'),1.66);
-  MOD.chr.ready=true;console.log('chr ready',Object.keys(MOD.chr.T))}).catch(e=>console.warn('chr load',e))}catch(e){console.warn('chr',e)}})();
+  MOD.chr.ready=true;console.log('chr ready',Object.keys(MOD.chr.T))}).catch(e=>console.warn('chr load',e))}catch(e){console.warn('chr',e)}});
 const MOD_CLOTH=[0x1f2a44,0x6b6f76,0x1b1b1e,0x7a5a3a,0x3d5a3a,0x8a2f2f,0xe8e4dc,0x4a5f7a,0x5a4a6a,0xb8a080,0x2e6f8e,0xc9c2b2];
 const MOD_SKIN=[0xffffff,0xe8cdb8,0xd6b49a,0xc49a7c,0xa9785a];
 function modRig(o){o=o||{};const C=MOD.chr;const T=C.T[o.f?'f':'m'];const root=THREE.SkeletonUtils.clone(T.root);root.scale.setScalar(T.scale*(o.h||1)*(MOD.CHS||1));
@@ -5082,6 +5082,146 @@ function modCbTick(t){const C=MOD.chr;if(!C||!C.ready)return;const S=MOD.cb;cons
   for(const x of c.g.children)if(x!==c.r.root&&x.visible&&!(x.userData&&x.userData.modKeep)){x.visible=false;c.saved.push([x,true])}
   modRigSpeed(c.r,c.v,dt)}}
 
+// ===== الشخصيات الواقعية الجديدة (٢٨ ديسمبر — طلب الوليد) =====
+// موديلات بشرية احترافية (Microsoft Rocketbox — رخصة MIT): وجوه وشعر وبشرة وملابس بخامات PBR (لون + نتوء للطيّات + خشونة)،
+// وحركات Motion Capture حقيقية: وقوف وتنفّس، مشي بطيء/عادي/سريع، هرولة، ركض، ركض سريع، تلفّت، جوال، كلام، تصفيق، قرفصاء.
+// مزج حركات بمرحلة متزامنة (بدون انزلاق الأقدام)، ميلان بالالتفاف، قفز وهبوط، دخول وخروج من السيارة، ولكمة.
+// المدنيين بلبس مدني عصري، وأصحاب الرتب بزيّهم (شرطة/عسكري) — نفس الخريطة واللعب والواجهة.
+const RB={ready:false,T:{},clips:{m:{},f:{}},spd:{m:{},f:{}},loading:{},rigs:[],fail:false,
+ civ:{m:['Male_Adult_17','Male_Adult_18','Male_Adult_06','Male_Adult_04','Male_Adult_12','Male_Adult_10','Male_Adult_21','Male_Adult_05'],f:['Female_Adult_08','Female_Adult_12','Female_Adult_01','Female_Adult_13','Female_Adult_06','Female_Adult_10']},
+ out:{police:{m:'Police_Male_01',f:'Police_Female_01'},army:{m:'Military_Male_05',f:'Military_Female_02'},suit:{m:'Male_Adult_05',f:'Female_Adult_13'},white:{m:'Male_Adult_21',f:'Female_Adult_06'},casual:{m:'Male_Adult_06',f:'Female_Adult_08'},street:{m:'Male_Adult_18',f:'Female_Adult_12'}}};
+RB.small=(typeof TOUCH!=='undefined'&&TOUCH)||QLV!=='high';
+RB.nCiv=QLV==='high'?(RB.small?{m:5,f:4}:{m:8,f:6}):QLV==='mid'?{m:4,f:3}:{m:3,f:2};
+function rbScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function rbParseClips(){const A=window.__RBA;if(!A)return false;const Q=THREE.Quaternion;
+ for(const g of['m','f']){const G=A[g];for(const name in G){const c=G[name],bin=atob(c.q),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const I=new Int16Array(u8.buffer);
+   const n=c.n,times=new Float32Array(n);for(let i=0;i<n;i++)times[i]=c.d*i/(n-1);let o=0;const tr=[];
+   for(const tn of c.t){const isq=tn.endsWith('quaternion'),k=isq?4:3,len=n*k,v=new Float32Array(len);for(let i=0;i<len;i++)v[i]=I[o+i]/(isq?32767:10);o+=len;
+    tr.push(isq?new THREE.QuaternionKeyframeTrack(tn,times,v):new THREE.VectorKeyframeTrack(tn,times,v))}
+   RB.clips[g][name]=new THREE.AnimationClip(name,c.d,tr);RB.spd[g][name]=c.s||0}}
+ delete window.__RBA;return true}
+function rbLoad(key){if(RB.T[key])return Promise.resolve(RB.T[key]);if(RB.loading[key])return RB.loading[key];
+ const f='chars/rb_'+key+(RB.small?'_s':'')+'.js';
+ return RB.loading[key]=rbScript(f).then(()=>new Promise((res,rej)=>{const s=atob(window.__RB[key]);delete window.__RB[key];const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+   new THREE.GLTFLoader().parse(u.buffer,'',g=>{const sc=g.scene;sc.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(sc);const f=/^Female|_Female/.test(key);
+    sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material;if(m){m.envMapIntensity=.55;if(m.map)m.map.anisotropy=4;
+      if(/opacity/i.test(m.name)){m.alphaTest=.45;m.transparent=false;m.depthWrite=true}
+      try{if(typeof VFX!=='undefined'&&VFX.addSSS){if(/head/i.test(m.name))VFX.addSSS(m,1);else if(/body/i.test(m.name))VFX.addSSS(m,.3)}}catch(e){}}}});
+    const T={scene:sc,f,g:f?'f':'m',h:b.max.y-b.min.y,minY:b.min.y,key};T.scale=(f?1.66:1.78)/Math.max(.5,T.h);RB.T[key]=T;res(T)},rej)})).catch(e=>{console.warn('rb load',key,e);delete RB.loading[key];throw e})}
+const RB_LOCO=['Idle','walk_slow_01','walk_neutral_01','walk_fast_01','run_slow_01','run_neutral_01','run_fast_01'];
+const RB_IDLES=['idle_neutral_01','idle_look_around_01','cell_phone_textmessage','gestic_talk_neutral_01','claphands_01'];
+function rbBuild(r,key){const T=RB.T[key];const g=T.g;const inner=THREE.SkeletonUtils.clone(T.scene);
+ if(r.inner){r.root.remove(r.inner);try{r.mx.stopAllAction();r.mx.uncacheRoot(r.inner)}catch(e){}}
+ r.inner=inner;r.root.add(inner);r.key=key;r.f=T.f;r.g=g;r.T=T;inner.position.y=-T.minY;r.root.scale.setScalar(T.scale*(r.h||1)*(MOD.CHS||1));
+ const mx=new THREE.AnimationMixer(inner);r.mx=mx;const A={};const C=RB.clips[g];
+ for(const n of RB_LOCO.concat(RB_IDLES,['crouch_idle','crouch_in','crouch_out'])){const cn=n==='Idle'?'idle_breathe_01':n;const c=C[cn];if(!c)continue;const a=mx.clipAction(c);a.play();a.setEffectiveWeight(0);a.timeScale=n.startsWith('walk')||n.startsWith('run')?0:1;A[n]=a}
+ if(A.Idle){A.Idle.time=Math.random()*A.Idle.getClip().duration;A.Idle.setEffectiveWeight(1)}
+ r.A=A;r.w={};for(const n in A)r.w[n]=n==='Idle'?1:0;r.ph=Math.random();r.idleK='Idle';r.idleT=3+Math.random()*6;r.mats={};
+ r.B=null;inner.traverse(o=>{if(o.isBone)(r.Bn||(r.Bn={}))[o.name]=o});return r}
+function rbRig(o){o=o||{};const g=o.f?'f':'m';let key=o.key;
+ if(!key||!RB.T[key]){const L=RB.civ[g].filter(k=>RB.T[k]);key=L.length?L[(o.seed!=null?o.seed:Math.floor(Math.random()*997))%L.length]:Object.keys(RB.T).find(k=>RB.T[k].g===g)||Object.keys(RB.T)[0]}
+ const r={root:new THREE.Group(),rb:true,h:o.h||(.95+Math.random()*.1),lean:0,yaw:null,air:0,land:0,vy:0,ly:null,veh:0,punch:0};rbBuild(r,key);
+ r.root.userData.rbRig=1;RB.rigs.push(r);if(MOD.chr&&MOD.chr.rigs)MOD.chr.rigs.push(r);return r}
+function rbSwap(r,key){if(!r||!r.rb||r.key===key)return;const go=()=>{const keepVis=r.root.visible;rbBuild(r,key);r.root.visible=keepVis;if(r.uniT!=null)rbUniform(r,r.uniT)};
+ if(RB.T[key])go();else rbLoad(key).then(go).catch(()=>{})}
+// المزج: شجرة حركة أحادية بمرحلة متزامنة — سرعة تشغيل كل خطوة = سرعة الشخصية الفعلية ÷ سرعة الخطوة الأصلية (ما في انزلاق)
+const RB_V3=new THREE.Vector3();
+function rbSpeed(r,v,dt){if(!r.mx||!r.root.visible)return;const A=r.A,S=RB.spd[r.g];const s=r.root.scale.x/(r.T.scale||1)*(r.T.scale||1);
+ const sc=r.root.scale.x*r.T.h/(r.f?1.66:1.78);const vc=Math.max(0,v)/Math.max(.2,sc);
+ // LOD: البعيد يتحدّث أقل
+ r.root.getWorldPosition(RB_V3);const dcam=RB_V3.distanceTo(camera.position);r.acc=(r.acc||0)+dt;const step=dcam>90?4:dcam>45?2:1;r.fc=((r.fc||0)+1)%step;if(r.fc!==0)return;const DT=r.acc;r.acc=0;
+ // سرعة عمودية للقفز/الهبوط
+ const y=RB_V3.y;if(r.ly!=null&&DT>0){const vy=(y-r.ly)/DT;r.vy+=(vy-r.vy)*Math.min(1,DT*10)}r.ly=y;
+ const air=Math.abs(r.vy)>2.2&&vc<12;r.air+=((air?1:0)-r.air)*Math.min(1,DT*10);if(!air&&r.wasAir&&r.vy<-.5)r.land=.35;r.wasAir=air;r.land=Math.max(0,r.land-DT);
+ // أوزان الخطوات
+ const keys=['walk_slow_01','walk_neutral_01','walk_fast_01','run_slow_01','run_neutral_01','run_fast_01'].filter(k=>A[k]);const ref=keys.map(k=>S[k]||1);
+ const tw={};for(const n in A)tw[n]=0;let moving=vc>.18;
+ if(moving){if(vc<=ref[0])tw[keys[0]]=1;else if(vc>=ref[ref.length-1])tw[keys[keys.length-1]]=1;else for(let i=0;i<ref.length-1;i++)if(vc>=ref[i]&&vc<=ref[i+1]){const k=(vc-ref[i])/(ref[i+1]-ref[i]);tw[keys[i]]=1-k;tw[keys[i+1]]=k;break}}
+ else{r.idleT-=DT;if(r.idleT<=0){r.idleT=6+Math.random()*9;const npc=r!==MOD.heroRig;const opts=npc?RB_IDLES.filter(n=>A[n]):['Idle','idle_look_around_01'].filter(n=>A[n]);r.idleK=Math.random()<.45?'Idle':opts[Math.floor(Math.random()*opts.length)]||'Idle';if(A[r.idleK]&&r.idleK!=='Idle')A[r.idleK].time=0}tw[r.idleK]=1}
+ // قفز: وضعية طيران (هرولة متجمّدة + قرفصاء خفيفة) · هبوط: انثناء سريع
+ if(r.air>.05&&A.run_slow_01){for(const n in tw)tw[n]*=1-r.air;tw.run_slow_01+=r.air*.7;if(A.crouch_idle)tw.crouch_idle+=r.air*.3}
+ if(r.land>0&&A.crouch_idle){const k=Math.sin(r.land/.35*Math.PI)*.55;for(const n in tw)tw[n]*=1-k;tw.crouch_idle+=k}
+ // دخول/خروج السيارة: انحناء وجلوس
+ if(r.veh>0&&A.crouch_idle){const k=Math.min(1,r.veh);for(const n in tw)tw[n]*=1-k;tw.crouch_idle+=k}
+ // المرحلة المتزامنة
+ let freq=0,tws=0;for(const k of keys){const w=tw[k];if(w>0){const sp=S[k]||1;freq+=w*(vc/sp)/A[k].getClip().duration;tws+=w}}
+ if(r.air>.5)freq*=.15;r.ph=(r.ph+DT*(tws>0?freq/tws*tws:0))%1;
+ const kk=Math.min(1,DT*7);let tot=0;for(const n in A){r.w[n]+=(tw[n]-r.w[n])*kk;if(r.w[n]<.002)r.w[n]=0;tot+=r.w[n]}
+ for(const n in A){const a=A[n];a.setEffectiveWeight(tot>0?r.w[n]/tot:0);if(keys.includes(n))a.time=r.ph*a.getClip().duration}
+ r.mx.update(DT);
+ // ميلان الجسم بالالتفاف والتسارع + لكمة إجرائية
+ try{const p=r.root.parent;if(p){const yaw=p.rotation.y;if(r.yaw!=null){let d=yaw-r.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));const rate=d/Math.max(DT,.001);const tl=Math.max(-.22,Math.min(.22,-rate*Math.min(vc,6)*.025));r.lean+=(tl-r.lean)*Math.min(1,DT*6);r.inner.rotation.z=r.lean}r.yaw=yaw}}catch(e){}
+ if(r.punch>0)rbPunchPose(r,DT)}
+// لكمة: الذراع اليمين تنطلق للأمام وترجع (٠٫٤ ث) مع لفّة جذع
+const RB_Q=new THREE.Quaternion(),RB_E=new THREE.Euler();
+function rbPunchPose(r,dt){r.punch=Math.max(0,r.punch-dt);const k=Math.sin((1-r.punch/.42)*Math.PI);const B=r.Bn||{};
+ const ua=B.Bip01_R_UpperArm,fa=B.Bip01_R_Forearm,sp=B.Bip01_Spine1;if(!ua||!fa)return;
+ RB_Q.setFromEuler(RB_E.set(0,-1.25*k,-.55*k));ua.quaternion.multiply(RB_Q);RB_Q.setFromEuler(RB_E.set(0,-1.1*(1-k)*k*2,0));fa.quaternion.multiply(RB_Q);
+ if(sp){RB_Q.setFromEuler(RB_E.set(.0,.35*k,0));sp.quaternion.multiply(RB_Q)}}
+// الزي الرسمي: الموديل نفسه شرطة/عسكري + كتافيات الرتبة من النظام القديم (نترجم أسماء العظام)
+const RB_BONEMAP={Head:'Bip01_Head',Spine2:'Bip01_Spine2',Hips:'Bip01_Pelvis',LeftArm:'Bip01_L_UpperArm',RightArm:'Bip01_R_UpperArm'};
+function rbUniform(r,title){r.uniT=title;if(r.uni){r.uni.forEach(o=>o.parent&&o.parent.remove(o));r.uni=null}if(!title||typeof modUniformOld!=='function')return;
+ const ren=[];for(const k in RB_BONEMAP){const b=r.Bn&&r.Bn[RB_BONEMAP[k]];if(b){ren.push([b,b.name]);b.name=k}}
+ try{modUniformOld(r,title)}catch(e){}ren.forEach(([b,n])=>b.name=n);
+ // الموديل فيه قبعة ونطاق وجيوب أصلًا: نخلي بس الكتافيات (الرتبة)
+ if(r.uni&&r.uni.length>=5){[r.uni[0],r.uni[3],r.uni[4]].forEach(o=>o&&o.parent&&o.parent.remove(o));r.uni=[r.uni[1],r.uni[2]]}}
+(function(){try{
+ // نحفظ الدوال القديمة ونبدّلها
+ window.modRigOld=modRig;window.modUniformOld=modUniform;const _dress=modDress,_rs=modRigSpeed,_df=modDressFull;
+ modRig=function(o){if(RB.ready)return rbRig(o);return window.modRigOld(o)};
+ modRigSpeed=function(r,v,dt){if(r&&r.rb)return rbSpeed(r,v,dt);return _rs(r,v,dt)};
+ modDress=function(r,k){if(r&&r.rb){const o=RB.out[k];r.outfit=k;if(o)rbSwap(r,o[r.f?'f':'m']);return}return _dress(r,k)};
+ modUniform=function(r,t){if(r&&r.rb)return rbUniform(r,t);return window.modUniformOld(r,t)};
+ modDressFull=function(r,u,k){if(r&&r.rb){const t=modTitle(u);const ut=(k==='police'||k==='army')&&t?t:null;r.uniT=ut;r.outfit=k;const o=RB.out[k],key=o&&o[r.f?'f':'m'];if(key&&key!==r.key)rbSwap(r,key);else rbUniform(r,ut);return}return _df(r,u,k)};
+ // التحميل: الحركات + مجموعة مدنيين، وبعدين الأزياء
+ const t0=performance.now();
+ rbScript('chars/rb_anims.js').then(()=>{if(!rbParseClips())throw new Error('anims');
+   const want=[];for(let i=0;i<8;i++){if(i<RB.nCiv.m)want.push(RB.civ.m[i]);if(i<RB.nCiv.f)want.push(RB.civ.f[i])}
+   return Promise.all(want.slice(0,4).map(rbLoad)).then(()=>{start();want.slice(4).reduce((p,k)=>p.then(()=>rbLoad(k).catch(()=>{})),Promise.resolve())})})
+  .catch(e=>{console.warn('rb fail → old characters',e);RB.fail=true;try{MOD.chrOld&&MOD.chrOld()}catch(_){}});
+ function start(){RB.ready=true;const C=MOD.chr;
+  // نشيل الشخصيات القديمة اللي انبنت قبل (إن وجدت) عشان تنبني من جديد بالموديلات الجديدة
+  try{if(C.rigs)C.rigs.filter(r=>!r.rb).forEach(r=>{r.root.parent&&r.root.parent.remove(r.root)});C.rigs=C.rigs?C.rigs.filter(r=>r.rb):[];
+   MOD.heroG=null;MOD.ppl0=null;(MOD.peds||[]).forEach(p=>{if(p.rig&&!p.rig.rb){p.g.remove(p.rig.root);p.rig=null}});
+   if(typeof NET!=='undefined'&&NET.peers)for(const[,p]of NET.peers){if(p._rig&&!p._rig.rb){p._rig.root.parent&&p._rig.root.parent.remove(p._rig.root);p._rig=null}}
+   if(MOD.cb){[...MOD.cb.act].forEach(c=>{try{modCbDetach(c)}catch(e){}});MOD.cb.pool={m:[],f:[]}}}catch(e){console.warn('rb reset',e)}
+  C.ready=true;console.log('rb ready',{ms:Math.round(performance.now()-t0),n:Object.keys(RB.T).length})}
+}catch(e){console.warn('rb',e)}})();
+// كل الكرتون القديم: الأقرب يلبس شخصية حقيقية، والباقي يختفي (ما نعرض أي شكل بدائي)
+(function(){try{const N=QLV==='high'?30:QLV==='mid'?20:12,RAD=170;
+ const hideAll=c=>{if(c.ghost)return;c.ghost=true;c.vis0=c.body.visible;c.gsaved=c.g.children.filter(x=>!(x.userData&&x.userData.rbRig)).map(x=>[x,x.visible]);c.gsaved.forEach(([x])=>x.visible=false)};
+ const unhide=c=>{if(!c.ghost)return;c.ghost=false;(c.gsaved||[]).forEach(([x,v])=>{if(x.parent===c.g)x.visible=v});c.gsaved=null};
+ const _att=modCbAttach,_det=modCbDetach;
+ modCbAttach=function(c){unhide(c);return _att(c)};modCbDetach=function(c){return _det(c)};
+ modCbTick=function(t){const C=MOD.chr;if(!C||!C.ready||!RB.ready)return;const S=MOD.cb;const now=t/1000;const dt=Math.min(.1,Math.max(.001,now-(S.lt||now)));S.lt=now;
+  if(now-S.scan>3){S.scan=now;try{modScanChibi()}catch(e){}}const cam=camera.position,v3=modTick.v||(modTick.v=new THREE.Vector3());
+  if(now-S.t>.4){S.t=now;const cand=[];
+   for(const c of S.list){if(c.seed==null){c.seed=Math.floor(Math.random()*1000)}c.F=!!(c.g.userData&&c.g.userData.F);
+    if(!c.g.parent){if(c.r)modCbDetach(c);c.ghost=false;continue}
+    const own=c.r||c.ghost?(c.ghost?c.vis0:true):c.body.visible;c.g.getWorldPosition(v3);const d=v3.distanceTo(cam);
+    if(own&&modWorldVis(c.g))cand.push([d,c]);else{if(c.r)modCbDetach(c);unhide(c)}}
+   cand.sort((a,b)=>a[0]-b[0]);const keep=new Set(cand.filter(x=>x[0]<RAD).slice(0,N).map(x=>x[1]));
+   for(const c of [...S.act])if(!keep.has(c)){modCbDetach(c);hideAll(c)}
+   for(const [,c] of cand){if(keep.has(c)){if(!c.r)modCbAttach(c)}else if(!c.r)hideAll(c)}}
+  for(const c of S.act){if(!c.r)continue;c.g.getWorldPosition(v3);const v=v3.distanceTo(c.lp)/dt;c.lp.copy(v3);c.v+=(Math.min(v,8)-c.v)*.2;
+   for(const x of c.g.children)if(x!==c.r.root&&x.visible&&!(x.userData&&x.userData.modKeep)){x.visible=false;c.saved.push([x,true])}
+   modRigSpeed(c.r,c.v,dt)}};
+}catch(e){console.warn('rb cb',e)}})();
+// ميزانية العرض: أقرب الشخصيات بس تنرسم (سلاسة على الآيفون)
+function rbBudget(t){if(!RB.ready)return;const K=QLV==='high'?(RB.small?32:56):QLV==='mid'?28:16;
+ if(t-(RB.bt||0)>500){RB.bt=t;const cp=camera.position,L=[];RB.rigs=RB.rigs.filter(r=>{let p=r.root;while(p&&p!==scene)p=p.parent;if(!p)return !!r.root.parent;return true});
+  for(const r of RB.rigs){if(!r.root.parent)continue;r.root.getWorldPosition(RB_V3);L.push([RB_V3.distanceTo(cp),r])}L.sort((a,b)=>a[0]-b[0]);
+  RB.allow=new Set(L.slice(0,K).map(x=>x[1]));for(const [d,r] of L){r.inner.traverse(o=>{if(o.isMesh)o.castShadow=d<60})}}
+ if(RB.allow)for(const r of RB.rigs)if(r.root.visible&&!RB.allow.has(r))r.root.visible=false}
+// دخول/خروج السيارة واللكمة للاعب
+function rbHeroTick(dt){const r=MOD.heroRig;if(!r||!r.rb)return;if(r.vehT>0)try{r.root.visible=true;rbSpeed(r,0,dt)}catch(e){}const riding=(typeof RIDE!=='undefined'&&RIDE.on)||(typeof drvActive==='function'&&drvActive());
+ if(riding!==r.wasRide){r.wasRide=riding;r.vehT=.55;r.vehIn=riding}
+ if(r.vehT>0){r.vehT-=dt;const k=Math.max(0,r.vehT)/.55;r.veh=r.vehIn?1-k*.0:k;
+  // نخلي الشخصية ظاهرة لحظة الدخول/النزول وهي تنحني وتجلس
+  if(r.vehIn&&r.vehT>0){r.root.visible=true;r.veh=1-k}if(!r.vehIn)r.veh=k}else r.veh=0}
+addEventListener('keydown',e=>{if(e.code==='KeyF'||e.code==='KeyQ'){const r=MOD.heroRig;if(r&&r.rb&&game.on&&r.punch<=0)r.punch=.42}});
+addEventListener('pointerdown',e=>{try{const t=e.target;if(t&&t.textContent&&/👊/.test(t.textContent)&&t.closest&&t.closest('button')){const r=MOD.heroRig;if(r&&r.rb&&r.punch<=0)r.punch=.42}}catch(_){}},{capture:true,passive:true});
+
 // ===== رسومات سينمائية (٢٧ ديسمبر — طلب الوليد) =====
 // ضجيج إجرائي + خرائط نتوء وخشونة، إضاءة من سماء HDRI حقيقية، ظلال ناعمة (PCSS)، انعكاس مستوٍ على النهر،
 // تشتّت تحت الجلد للشخصيات، جسيمات غبار، أشعة شمس حجمية ومخاريط ضوء للأعمدة بالليل، تعتيم محيطي، ضبابية حركة، وتلوين سينمائي.
@@ -5114,14 +5254,14 @@ vec3 hkGN=normalize(cross(dFdx(vHkW),dFdy(vHkW)));vec4 hkA=hkTri(vHkW,hkGN,.11),
 float hkDist=length(vViewPosition);float hkFd=1.-smoothstep(18.,90.,hkDist);float hkNr=1.-smoothstep(6.,24.,hkDist);
 float hkH=(hkA.r*.55+hkA.b*.45)*.6+hkB.g*.28*hkNr;
 roughnessFactor=clamp(roughnessFactor*(1.+((hkA.r-.5)*.8+(hkB.g-.5)*.6*hkNr)*uHkR),.04,1.);
-diffuseColor.rgb*=1.+((hkA.r-.5)*1.1+(hkB.g-.5)*.35*hkNr+(hkA.b-.35)*.18)*uHkA;`;
+diffuseColor.rgb*=1.+((hkA.r-.5)*1.1+(hkB.g-.5)*.18*hkNr+(hkA.b-.35)*.18)*uHkA;`;
  const PBR_F_NORM=`#include <normal_fragment_maps>
 {vec3 hsp=-vViewPosition;vec3 hsx=dFdx(hsp),hsy=dFdy(hsp);vec2 hdh=vec2(dFdx(hkH),dFdy(hkH))*uHkB*hkFd;
  vec3 hr1=cross(hsy,normal),hr2=cross(normal,hsx);float hdet=dot(hsx,hr1)*faceDirection;vec3 hgr=sign(hdet)*(hdh.x*hr1+hdh.y*hr2);normal=normalize(abs(hdet)*normal-hgr);}`;
  const pbrKind=m=>{const src=m.onBeforeCompile&&m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile?String(m.onBeforeCompile):'';
-  if(/uFloor/.test(src)){m.userData.noBatch=1;return[.4,.22,.05]}if((m.metalness||0)>=.5)return[.25,.12,.03];if((m.roughness||0)>=.7)return[1.1,.35,.13];return[.6,.25,.08]};
+  if(/uFloor/.test(src)){m.userData.noBatch=1;return null}if((m.metalness||0)>=.5)return[.25,.12,.03];if((m.roughness||0)>=.7)return[.5,.28,.1];return[.6,.25,.08]};
  const addPBR=m=>{if(!m||!m.isMeshStandardMaterial||m.userData.hkPBR||m.normalMap||m.bumpMap)return;
-  if(m.emissive&&m.emissiveIntensity>.4&&(m.emissive.r+m.emissive.g+m.emissive.b)>.3)return;const [B,R,A]=pbrKind(m);
+  if(m.emissive&&m.emissiveIntensity>.4&&(m.emissive.r+m.emissive.g+m.emissive.b)>.3)return;const pk=pbrKind(m);if(!pk){m.userData.hkPBR=1;return}const [B,R,A]=pk;
   chain(m,'PBR',sh=>{sh.uniforms.tHkN={value:noiseTex};sh.uniforms.uHkB={value:B};sh.uniforms.uHkR={value:R};sh.uniforms.uHkA={value:A};
    sh.vertexShader=sh.vertexShader.replace(PBR_V[0],PBR_V[1]).replace(PBR_V[2],PBR_V[3]);
    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',PBR_F_COMMON).replace('#include <roughnessmap_fragment>',PBR_F_ROUGH).replace('#include <normal_fragment_maps>',PBR_F_NORM)})};
@@ -5136,6 +5276,7 @@ diffuseColor.rgb*=1.+((hkA.r-.5)*1.1+(hkB.g-.5)*.35*hkNr+(hkA.b-.35)*.18)*uHkA;`
 #endif`;
  const addSSS=(m,k)=>{if(!m||!m.isMeshStandardMaterial)return;m.roughness=Math.max(.5,Math.min(m.roughness,.62));
   chain(m,'SSS',sh=>{sh.uniforms.uHkSSS={value:k};sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uHkSSS;').replace('#include <lights_fragment_end>',SSS_F)})};
+ VFX.addSSS=addSSS;
  const sssRig=root=>{try{root.traverse(o=>{if(!o.isMesh||!o.material)return;const n=(o.material.name||'')+' '+(o.name||'');if(/Eye|Teeth|Hair|Outfit|Footwear|Headwear|Glass/i.test(n))return;if(/Skin|Body|Head/.test(n))addSSS(o.material,1);else if(/Ch03/.test(n))addSSS(o.material,.55)})}catch(e){}};
  if(typeof modRig==='function'){const _mr=modRig;modRig=function(o){const r=_mr.apply(this,arguments);if(r&&r.root)sssRig(r.root);return r}}
  try{(MOD.chr&&MOD.chr.rigs||[]).forEach(r=>r&&r.root&&sssRig(r.root))}catch(e){}
@@ -5253,7 +5394,7 @@ void main(){vec2 uv=vUv;float d=dep(uv);bool sky=d>.99999;vec3 P=vpos(uv,min(d,.
  col*=mix(.88,1.,smoothstep(1.3,.4,length((uv-.5)*vec2(uRes.x/uRes.y,1.))));col+=(ign(gl_FragCoord.xy+fract(uT)*517.)-.5)*.016;
  gl_FragColor=vec4(col,1.);}`;
  const pm=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,extensions:{derivatives:true},
-  uniforms:{tCol:{value:rt.texture},tDep:{value:rt.depthTexture},uRes:{value:new THREE.Vector2(4,4)},uSun:{value:new THREE.Vector2()},uPInv:{value:new THREE.Matrix4()},uReproj:{value:new THREE.Matrix4()},uP11:{value:1},uProj:{value:new THREE.Matrix4()},uUpV:{value:new THREE.Vector3(0,1,0)},uSSR:{value:HI?.3:0},uSunI:{value:0},uAO:{value:HI?.75:.6},uMB:{value:HI?.85:.6},uNight:{value:0},uT:{value:0},uGR:{value:.9},uSunC:{value:new THREE.Color(1,.9,.7)}},
+  uniforms:{tCol:{value:rt.texture},tDep:{value:rt.depthTexture},uRes:{value:new THREE.Vector2(4,4)},uSun:{value:new THREE.Vector2()},uPInv:{value:new THREE.Matrix4()},uReproj:{value:new THREE.Matrix4()},uP11:{value:1},uProj:{value:new THREE.Matrix4()},uUpV:{value:new THREE.Vector3(0,1,0)},uSSR:{value:HI?.08:0},uSunI:{value:0},uAO:{value:HI?.75:.6},uMB:{value:HI?.85:.6},uNight:{value:0},uT:{value:0},uGR:{value:.9},uSunC:{value:new THREE.Color(1,.9,.7)}},
   vertexShader:'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:PF});
  const tri=new THREE.BufferGeometry();tri.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
  const pq=new THREE.Mesh(tri,pm);pq.frustumCulled=false;const pS=new THREE.Scene();pS.add(pq);const pC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
