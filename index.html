@@ -4425,7 +4425,7 @@ function loop(t){
  if(window.__saw)window.__saw.m.position.x=window.__saw.x+Math.sin(t/180)*.18;
  caravanTick(t);if(typeof gateTick==='function')gateTick(t);{const sdt=Math.min(.1,(t-(window.__sgT||t))/1000);window.__sgT=t;siegeTick(sdt)}partyTick(t);autoTick();acadTick();acadDrillTick();{const hdt=Math.min(.1,(t-(window.__hlT||t))/1000);window.__hlT=t;heliTick(hdt)}{const ddt=Math.min(.1,(t-(window.__dfT||t))/1000);window.__dfT=t;defendersTick(ddt)}if(t-(window.__nT||0)>60000){window.__nT=t;autoNight()}if(game.on){jobTick();landTick();gamesTick();dlvTick();if(t-(window.__trT||0)>3000){window.__trT=t;treRefresh()}if(t-(window.__hpT||0)>1000){window.__hpT=t;if(game.hp>0&&game.hp<100&&Date.now()-(game.lastHit||0)>8000){game.hp=Math.min(100,game.hp+2)}hpUI()}if($('gMapUI').style.display==='flex'&&t-(window.__mapT||0)>700){window.__mapT=t;drawMap()}}
  if(window.__coin)window.__coin.position.y=1.05+Math.abs(Math.sin(t/260))*.5;
- try{const _d=Math.min(.1,(t-(RB.ht||t))/1000);RB.ht=t;rbHeroTick(_d);rbBudget(t)}catch(e){}try{vfxTick(t)}catch(e){}try{window.instTick&&instTick()}catch(e){}try{window.PHYS&&PHYS.tick(Math.min(.1,(t-(PHYS.lt||t))/1000));if(window.PHYS)PHYS.lt=t}catch(e){}
+ try{const _d=Math.min(.1,(t-(RB.ht||t))/1000);RB.ht=t;rbHeroTick(_d);rbBudget(t)}catch(e){}try{vfxTick(t)}catch(e){}try{window.instTick&&instTick()}catch(e){}try{window.ANIMALS&&ANIMALS.ready&&ANIMALS.tick(Math.min(.1,(t-(ANIMALS.lt||t))/1000),t/1000);if(window.ANIMALS)ANIMALS.lt=t}catch(e){}try{window.PHYS&&PHYS.tick(Math.min(.1,(t-(PHYS.lt||t))/1000));if(window.PHYS)PHYS.lt=t}catch(e){}
  if(OUT&&game.on&&!PERF.low){try{OUT.render(inside?inScene:scene,camera)}catch(e){OUT=null;VFX.render(inside?inScene:scene,camera)}}else VFX.render(inside?inScene:scene,camera);
  const W=innerWidth,H=innerHeight;
  if(game.on&&!inside)gameLabels(W,H);else{
@@ -5574,7 +5574,7 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
  const TR=new Map();PH.TR=TR;
  const C_HI=G.CAR,C_CH=G.NPC,C_AN=G.ANIMAL;
  function frameBox(root){root.updateMatrixWorld(true);root.matrixWorld.decompose(V,Q,S);M4.compose(V,Q,V2.set(1,1,1)).invert();BX2.makeEmpty();
-  root.traverse(c=>{if(!c.isMesh||!c.geometry||c===PH.dbgLines||c.isSprite)return;const mm=c.material;if(mm&&!Array.isArray(mm)&&(mm.depthWrite===false||(mm.transparent&&mm.opacity<.95)||mm.isShadowMaterial))return;const gt=c.geometry.type;if(/Plane|Circle|Ring/.test(gt))return;if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();if(!isFinite(c.geometry.boundingBox.min.x))return;M5.multiplyMatrices(M4,c.matrixWorld);BX.copy(c.geometry.boundingBox).applyMatrix4(M5);BX2.union(BX)});return BX2.clone()}
+  root.traverse(c=>{if(!c.isMesh||!c.geometry||c===PH.dbgLines||c.isSprite)return;{let p=c,hid=false;while(p&&p!==root){if(!p.visible){hid=true;break}p=p.parent}if(hid)return}const mm=c.material;if(mm&&!Array.isArray(mm)&&(mm.depthWrite===false||(mm.transparent&&mm.opacity<.95)||mm.isShadowMaterial))return;const gt=c.geometry.type;if(/Plane|Circle|Ring/.test(gt))return;if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();if(!isFinite(c.geometry.boundingBox.min.x))return;M5.multiplyMatrices(M4,c.matrixWorld);BX.copy(c.geometry.boundingBox).applyMatrix4(M5);BX2.union(BX)});return BX2.clone()}
  function track(root,kind){if(TR.has(root))return TR.get(root);const b=frameBox(root);if(b.isEmpty())return null;root.getWorldPosition(V);root.getWorldQuaternion(Q);
   const body=W.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(V.x,V.y,V.z).setRotation({x:Q.x,y:Q.y,z:Q.z,w:Q.w}));
   const sx=b.max.x-b.min.x,sy=b.max.y-b.min.y,sz=b.max.z-b.min.z,cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;const cols=[];
@@ -5690,6 +5690,104 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
  const go=()=>init().catch(e=>{console.warn('[PHYS] تعذّر التشغيل، نكمل بالنظام القديم',e);PH.on=false});
  if(document.readyState==='complete')setTimeout(go,1200);else addEventListener('load',()=>setTimeout(go,1200));
 }catch(e){console.warn('phys',e)}})();
+
+// ===== 🐎 حيوانات واقعية: حصان عربي (Grab3D · رخصة CC0) بهيكل عظمي وحركات حقيقية =====
+// يستبدل كل الخيول البدائية (الشوارع، البوابة، الإسطبل، حصان الركوب) · مزج سلس بين الوقوف/المشي/الخبب/الركض بسرعة متزامنة
+// حركات إضافية إجرائية: الرعي (الرأس للأرض)، تنفّس، ذيل، التفات الرأس · تحديث حسب المسافة (LOD) · ظلال
+(function(){try{
+ let off=false;try{off=localStorage.getItem('hakaya-anim')==='0'}catch(e){}if(off)return;
+ const AN=window.ANIMALS={T:{},list:[],ready:false};
+ const SMALL=(typeof TOUCH!=='undefined'&&TOUCH)||QLV!=='high';
+ const V=new THREE.Vector3(),V2=new THREE.Vector3(),E=new THREE.Euler();
+ // سرعة الحافر على الأرض لكل حركة (م/ث بمقياس 1) — عشان ما تنزلق الحوافر
+ const GAIT={idle:0,walk:1.55,canter:5.2,run:8.4};
+ function load(key){if(AN.T[key])return Promise.resolve(AN.T[key]);const f='chars/an_'+key+(SMALL?'_s':'')+'.js';
+  return rbScript(f).then(()=>new Promise((res,rej)=>{const s=atob(window.__RB['an_'+key]);delete window.__RB['an_'+key];const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+   new THREE.GLTFLoader().parse(u.buffer,'',g=>{const sc=g.scene;sc.updateMatrixWorld(true);
+    sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;const m=o.material;if(m){m.envMapIntensity=.6;m.side=THREE.FrontSide;for(const k of ['map','normalMap','roughnessMap','metalnessMap'])if(m[k])m[k].anisotropy=4;if(m.map)m.map.encoding=THREE.sRGBEncoding;try{if(typeof VFX!=='undefined'&&VFX.addSSS)VFX.addSSS(m,.25)}catch(e){}}}});
+    let head=null;sc.traverse(o=>{if(o.isBone&&o.name==='head')head=o});const fz=head?(head.getWorldPosition(V),V.z>0):true;
+    const b=new THREE.Box3().setFromObject(sc);const T={scene:sc,clips:{},fz,h:b.max.y-b.min.y,minY:b.min.y};for(const c of g.animations)T.clips[c.name]=c;AN.T[key]=T;res(T)},rej)}))}
+ function bones(inner){const B={};inner.traverse(o=>{if(o.isBone)B[o.name]=o});return B}
+ // نحوّل مجموعة حصان قديمة (أشكال بدائية) لحصان حقيقي
+ function horsify(g,o={}){if(!g||g.userData.anReal)return null;const T=AN.T.horse;if(!T)return null;g.userData.anReal=1;g.userData.hkAnim=1;
+  for(const c of g.children)if(!c.userData.anKeep){c.userData.anHidden=1;c.visible=false}
+  const inner=THREE.SkeletonUtils.clone(T.scene);inner.userData.anKeep=1;inner.position.y=-T.minY;if(!T.fz)inner.rotation.y=Math.PI;
+  const k=(o.scale||1)*(typeof MOD!=='undefined'&&MOD.CHS||1.45)*1.0;inner.scale.setScalar(k);
+  // لون الحصان من لون القديم (بني، أسود، أبيض…) بتدرّج خفيف على الخامة
+  if(o.tint!=null){inner.traverse(m=>{if(m.isMesh){m.material=m.material.clone();const c=new THREE.Color(o.tint);const l=c.getHSL({}).l;m.material.color.setRGB(1,1,1).lerp(c.multiplyScalar(1.6),.55);if(l<.12)m.material.color.multiplyScalar(.45)}})}
+  g.add(inner);const mx=new THREE.AnimationMixer(inner);const A={};for(const n in T.clips){A[n]=mx.clipAction(T.clips[n]);A[n].setEffectiveWeight(0)}
+  A.idle.play();A.idle.setEffectiveWeight(1);A.idle.time=Math.random()*2;
+  const r={g,inner,mx,A,B:bones(inner),k,cur:'idle',lp:null,v:0,ph:Math.random()*100,graze:0,gT:4+Math.random()*8,look:0,lookT:2,fr:0,acc:0,mount:!!o.mount};
+  AN.list.push(r);return r}
+ function setGait(r,name){if(r.cur===name)return;const a=r.A[r.cur],b=r.A[name];if(!b)return;b.reset();b.setEffectiveWeight(1);b.play();a.crossFadeTo(b,name==='idle'||r.cur==='idle'?.45:.3,false);
+  // نزامن مرحلة الخطوة عشان الانتقال ما يتعثّر
+  if(a&&b&&a.getClip().duration&&b.getClip().duration)b.time=(a.time/a.getClip().duration)*b.getClip().duration;r.cur=name}
+ function tick(dt,t){const cam=camera.position;try{riderTick()}catch(e){if(!AN.re){AN.re=1;console.warn('rider',e)}}
+  for(let i=AN.list.length-1;i>=0;i--){const r=AN.list[i];if(!r.g.parent){AN.list.splice(i,1);continue}
+   r.g.getWorldPosition(V);const d=V.distanceTo(cam);
+   // سرعة الحيوان من حركته الفعلية (تشتغل للخيول اللي تمشي بمسار، وحصان الركوب، والواقفة)
+   const now=performance.now()/1000;if(r.lp){const el=Math.max(1e-3,now-r.lt);const sp=Math.hypot(V.x-r.lp.x,V.z-r.lp.z)/el;r.v+=(Math.min(sp,14)-r.v)*Math.min(1,el*6)}else r.lp=new THREE.Vector3();r.lp.copy(V);r.lt=now;
+   const vis=d<(SMALL?140:220)&&modVis(r.g);r.inner.visible=vis;if(!vis)continue;
+   const step=d>80?4:d>40?2:1;r.fr=(r.fr+1)%step;r.acc+=dt;if(r.fr!==0)continue;const DT=r.acc;r.acc=0;
+   const vs=r.v/r.k;let gait=vs<.25?'idle':vs<2.9?'walk':vs<6.8?'canter':'run';setGait(r,gait);
+   if(gait!=='idle'){const a=r.A[gait];a.timeScale=Math.max(.55,Math.min(1.8,vs/GAIT[gait]))}
+   r.mx.update(DT);
+   // ---- إجرائي فوق الحركة ----
+   const B=r.B,tt=t+r.ph;
+   if(gait==='idle'&&!r.mount){r.gT-=DT;if(r.gT<=0){r.graze=r.graze>0?0:1;r.gT=r.graze?5+Math.random()*7:6+Math.random()*10}}else r.graze=0;
+   r.gw=(r.gw||0)+((r.graze?1:0)-(r.gw||0))*Math.min(1,DT*1.6);
+   if(r.gw>.01){const w=r.gw;for(const [n,a] of [['neck_01',.32],['neck_02',.28],['neck1',.22],['neck_04',.18],['head',.25]])if(B[n])B[n].rotation.x+=a*w;
+    if(B.head)B.head.rotation.z+=Math.sin(tt*2.3)*.05*w} // يمضغ
+   r.lookT-=DT;if(r.lookT<=0){r.look=(Math.random()-.5)*(gait==='idle'?.9:.25);r.lookT=2+Math.random()*4}r.lk=(r.lk||0)+(r.look-(r.lk||0))*Math.min(1,DT*2);
+   if(B.neck_04)B.neck_04.rotation.y+=r.lk*.5;if(B.head)B.head.rotation.y+=r.lk*.5;
+   const br=Math.sin(tt*(gait==='idle'?1.6:3.2))*(gait==='idle'?.012:.02);if(B.chest)B.chest.scale.set(1+br,1+br*.6,1);
+   const sw=Math.sin(tt*1.3)*.12+Math.sin(tt*3.1)*.04;for(const n of ['tail_01','tail1','tail_03','tail2'])if(B[n])B[n].rotation.y+=sw*(gait==='idle'?1:.5);
+  }}
+
+ // ---- الراكب: شخصيتك الحقيقية تقعد على ظهر الحصان (بدل الشكل الكرتوني) ----
+ const RP={pose:null};const VL=new THREE.Vector3(),QA=new THREE.Quaternion();
+ function local(o){o.getWorldPosition(VL);return hero.g.worldToLocal(VL.clone())}
+ function bestAxis(bone,probe,score,ang){const q0=bone.quaternion.clone();let best=null,bs=-1e9;for(const ax of [[1,0,0],[0,1,0],[0,0,1]])for(const sg of [1,-1]){bone.quaternion.copy(q0).multiply(QA.setFromAxisAngle(new THREE.Vector3(...ax),ang*sg));bone.updateMatrixWorld(true);const sc=score(local(probe));if(sc>bs){bs=sc;best={ax,sg}}}bone.quaternion.copy(q0);bone.updateMatrixWorld(true);return best}
+ function riderTick(){const r=typeof MOD!=='undefined'&&MOD.heroRig;const riding=typeof RIDE!=='undefined'&&RIDE.on&&RIDE.k==='horse'&&hero.mt&&hero.mt.userData.anReal;
+  if(!r||!r.rb||!r.inner){return}
+  if(!riding){if(RP.on){RP.on=false;r.root.position.set(0,0,0);if(hero.body)hero.body.visible=!(typeof RIDE!=='undefined'&&RIDE.on&&isCarKind&&isCarKind(RIDE.k))}return}
+  RP.on=true;if(hero.body)hero.body.visible=false;r.root.visible=!game.fp;
+  const B={};r.inner.traverse(o=>{if(o.isBone)B[o.name]=o});const LT=B.Bip01_L_Thigh,RT=B.Bip01_R_Thigh,LC=B.Bip01_L_Calf,RC=B.Bip01_R_Calf,LF=B.Bip01_L_Foot,RF=B.Bip01_R_Foot,PV=B.Bip01_Pelvis;if(!LT||!RT||!LC||!RC||!PV)return;
+  r.root.position.set(0,0,0);r.root.updateMatrixWorld(true);
+  if(!RP.pose){const kx=local(LC).x>0?1:-1;
+   RP.pose={lt:bestAxis(LT,LC,v=>v.z+v.y*.6,1.2),lc:null,ls:null};
+   const pl=RP.pose.lt;LT.quaternion.multiply(QA.setFromAxisAngle(new THREE.Vector3(...pl.ax),1.2*pl.sg));LT.updateMatrixWorld(true);
+   RP.pose.lc=bestAxis(LC,LF||LC.children[0],v=>-v.z-v.y*.3,1.3);RP.pose.ls=bestAxis(LT,LC,v=>v.x*kx,.35);RP.kx=kx}
+  const P_=RP.pose;
+  const ap=(b,a,ang,mir)=>{if(!b||!a)return;b.quaternion.multiply(QA.setFromAxisAngle(new THREE.Vector3(...a.ax),ang*a.sg*(mir||1)))};
+  // نطبّق نفس الوضعية على الرجلين (اليمين معكوس للتباعد)
+  ap(LT,P_.lt,1.2);ap(LT,P_.ls,.35);ap(LC,P_.lc,1.3);
+  ap(RT,P_.lt,1.2);ap(RT,P_.ls,.35,-1);ap(RC,P_.lc,1.3);
+  // ارتفاع السرج من عظام ظهر الحصان نفسه
+  const hr=AN.list.find(x=>x.g===hero.mt);r.root.updateMatrixWorld(true);
+  if(hr){const sb=hr.B.spine_04||hr.B.spine_03;if(sb){const sv=local(sb),pv=local(PV);r.root.position.y=sv.y+.18*hr.k-pv.y;r.root.position.z=(sv.z-pv.z)*.9}}}
+ const modVis=o=>{let p=o;while(p){if(!p.visible)return false;if(p===scene)return true;p=p.parent}return false};
+ AN.tick=tick;AN.horsify=horsify;
+ // ---- التركيب ----
+ function apply(){let n=0;
+  try{for(const h of horses){const col=(()=>{let c=null;h.g.traverse(o=>{if(!c&&o.isMesh&&o.material&&o.material.color)c=o.material.color.getHex()});return c})();if(horsify(h.g,{tint:col}))n++;
+    // الأرجل والذيل القديمة مخفية — نوقف تحريكها
+    h.legs&&h.legs.forEach(l=>l.visible=false);if(h.tail)h.tail.visible=false}}catch(e){console.warn('horses',e)}
+  // حصان الإسطبل (انبنى قبل ما نوسم mountMesh): نلقاه بمكانه
+  try{for(const o of scene.children){if(o.userData.anReal||o.userData.hkHorse||!o.isGroup)continue;if(Math.abs(o.position.x+19.5)<.6&&Math.abs(o.position.z-64.3)<.6){o.userData.hkHorse=1;o.userData.hkAnim=1;o.userData.hkTint=MOUNTS.horse&&MOUNTS.horse.c}}}catch(e){}
+  // أي حصان ركوب/إسطبل موجود الحين
+  scene.traverse(o=>{if(o.userData&&o.userData.hkHorse&&!o.userData.anReal&&horsify(o,{mount:o.userData.hkMount,tint:o.userData.hkTint}))n++});
+  return n}
+ // حصان الركوب والإسطبل: نوسم المجموعة ونحوّلها أول ما يتحمّل الموديل
+ try{const _mm=mountMesh;mountMesh=function(kind){const g=_mm.apply(this,arguments);try{if(kind==='horse'&&g&&g.isObject3D){g.userData.hkHorse=1;g.userData.hkAnim=1;g.userData.hkTint=(MOUNTS.horse&&MOUNTS.horse.c);if(AN.ready)horsify(g,{tint:g.userData.hkTint});
+     // الراكب يقعد على ظهر الحصان الحقيقي
+     g.userData.seatY=1.55}}catch(e){}return g}}catch(e){console.warn('mount wrap',e)}
+ const go=()=>load('horse').then(()=>{AN.ready=true;const n=apply();console.log('[ANIMALS] حصان حقيقي',n);
+   // الحصان اللي يركبه اللاعب الحين (لو راكب)
+   try{if(hero.mt&&hero.mk==='horse'&&!hero.mt.userData.anReal){hero.mt.userData.hkMount=1;horsify(hero.mt,{mount:true,tint:MOUNTS.horse.c})}}catch(e){}
+   setInterval(()=>{try{apply();if(hero.mt&&hero.mk==='horse'&&!hero.mt.userData.anReal)horsify(hero.mt,{mount:true,tint:MOUNTS.horse.c})}catch(e){}},3000)}).catch(e=>console.warn('[ANIMALS] تعذّر تحميل الحصان',e));
+ if(document.readyState==='complete')setTimeout(go,2500);else addEventListener('load',()=>setTimeout(go,2500));
+}catch(e){console.warn('animals',e)}})();
 
 $('loading').remove();requestAnimationFrame(loop);
 }
