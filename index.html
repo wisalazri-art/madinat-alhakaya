@@ -3687,30 +3687,33 @@ function updateGame(t){const dt=Math.min(.05,(t-(game.last||t))/1000);game.last=
  if(game.fly){const tv=(up?1:0)-(down?1:0);game.vy+=(tv*11-game.vy)*Math.min(1,dt*5)}
  else{game.vy-=26*dt;if(game.jumpQ&&game.onG){game.vy=8.4;game.onG=false}}
  game.jumpQ=false;
+ if(window.PHYS&&PHYS.on&&!drvActive()){PHYS.move(dt,down)}else{
  const stuck=blocked(P.x,P.z,P.y);const nx=P.x+game.vx*dt,nz=P.z+game.vz*dt;
  if(drvActive())drvMove(dt);else if(stuck||!blocked(nx,nz,P.y)){P.x=nx;P.z=nz}else if(!blocked(nx,P.z,P.y)){P.x=nx;game.vz*=.3}else if(!blocked(P.x,nz,P.y)){P.z=nz;game.vx*=.3}else{game.vx*=.2;game.vz*=.2}
  P.y+=game.vy*dt;if(P.y>1020){P.y=1020;game.vy=Math.min(0,game.vy)}
  const fl=floorAt(P.x,P.z,Math.max(P.y,old.y));
  if(P.y<=fl){P.y=fl;if(game.vy<0)game.vy=0;game.onG=true;if(game.fly&&down)setFly(false,true)}else game.onG=!game.fly&&P.y-fl<.05;
+ if(window.PHYS){PHYS.rp.copy(P);PHYS.prev.copy(P)}}
+ const RP=(window.PHYS&&PHYS.on&&!drvActive())?PHYS.rp:P;
  const hs=Math.hypot(game.vx,game.vz),moving=hs>.4;
  if(game.fp)hero.g.rotation.y=game.yaw+Math.PI;
  else if(drvActive()){hero.g.rotation.y=DRV.h;let d=(DRV.h+Math.PI)-game.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(DRV.v)>.5)game.yaw+=d*Math.min(1,dt*2.2)}
  else if(moving){const ty=Math.atan2(game.vx,game.vz);let d=ty-hero.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));hero.g.rotation.y+=d*Math.min(1,dt*(game.fly?5:14))}
  game.step+=dt*hs*(game.onG?1.5:0);
  const bob=(!game.fly&&game.onG&&moving)?Math.abs(Math.sin(game.step))*.06:0,hov=game.fly?Math.sin(t/420)*.12:0;
- hero.g.position.set(P.x,P.y+bob+hov,P.z);hero.g.visible=!game.fp;
+ hero.g.position.set(RP.x,RP.y+bob+hov,RP.z);hero.g.visible=!game.fp;
  hero.carpet.visible=game.fly;hero.carpet.rotation.x=game.fly?Math.sin(t/300)*.05:0;hero.carpet.rotation.z=game.fly?Math.sin(t/380)*.04:0;
  hero.body.rotation.x=game.fly?Math.min(.3,hs/60):0;
  const sw=moving&&game.onG?Math.sin(game.step)*.55:0;const mwk=MW.on&&moving&&game.onG&&!game.fly&&!(typeof RIDE!=='undefined'&&RIDE.on);if(mwk){const s=Math.sin(game.step);hero.arms[0].rotation.x=s>0?-1.45*s:.5*-s;hero.arms[1].rotation.x=s<0?1.45*s:.5*s;hero.body.rotation.x=-.04;const n=Math.floor(game.step/Math.PI);if(n!==MW.n){MW.n=n;if(typeof sfxPlay==='function')sfxPlay('heel',.42)}}else{hero.arms[0].rotation.x=sw;hero.arms[1].rotation.x=-sw}{const k=(performance.now()-ATK.t)/350;if(k<1)hero.arms[1].rotation.x=-2.4+k*2.6}
  updateCop(dt,P);if(typeof embTick==='function')embTick(dt);if(typeof rofTick==='function')try{rofTick()}catch(e){}if(typeof phqTick==='function'&&((updateCop.f|0)%20===0)){phqTick();if(typeof brkTick==='function')brkTick()}
  const spread=game.fly?1.1:(!game.onG?.5:0);hero.arms[0].rotation.z=-spread;hero.arms[1].rotation.z=spread;
- meTagPos.set(P.x,P.y+2.5+hov,P.z);
+ meTagPos.set(RP.x,RP.y+2.5+hov,RP.z);
  // الكاميرا
- const tgt=new THREE.Vector3(P.x,P.y+(game.fp?1.62:1.7)+hov,P.z),o=camOffset();
+ const tgt=new THREE.Vector3(RP.x,RP.y+(game.fp?1.62:1.7)+hov,RP.z),o=camOffset();
  if(game.fp){camera.position.copy(tgt);controls.target.copy(tgt).sub(o)}
- else{let cd=game.dist;for(let k=1;k<=14;k++){const t=k/14,px=tgt.x+o.x*cd*t,py=tgt.y+o.y*cd*t,pz=tgt.z+o.z*cd*t;let hit=false;for(const b of game.obs){if(px>b[0]&&px<b[1]&&pz>b[2]&&pz<b[3]&&py<b[4]+.3){hit=true;break}}if(hit){cd=Math.max(2.2,cd*(t-1/14)-.4);break}}
+ else{let cd=game.dist;if(window.PHYS&&PHYS.on)cd=PHYS.camDist(tgt,o,cd);else for(let k=1;k<=14;k++){const t=k/14,px=tgt.x+o.x*cd*t,py=tgt.y+o.y*cd*t,pz=tgt.z+o.z*cd*t;let hit=false;for(const b of game.obs){if(px>b[0]&&px<b[1]&&pz>b[2]&&pz<b[3]&&py<b[4]+.3){hit=true;break}}if(hit){cd=Math.max(2.2,cd*(t-1/14)-.4);break}}
   const want=tgt.clone().addScaledVector(o,cd);const gy=groundY(want.x,want.z)+.35;if(want.y<gy)want.y=gy;
-  if(!game.camP)game.camP=want.clone();game.camP.lerp(want,1-Math.exp(-dt*12));camera.position.copy(game.camP);controls.target.copy(tgt)}
+  if(!game.camP)game.camP=want.clone();if(window.PHYS&&PHYS.camSnap){PHYS.camSnap=false;game.camP.lerp(want,.85)}else game.camP.lerp(want,1-Math.exp(-dt*12));camera.position.copy(game.camP);controls.target.copy(tgt)}
  if(typeof drvTick==='function')drvTick(dt);
  camera.lookAt(controls.target);
  netTick(t,moving||!game.onG);
@@ -4422,7 +4425,7 @@ function loop(t){
  if(window.__saw)window.__saw.m.position.x=window.__saw.x+Math.sin(t/180)*.18;
  caravanTick(t);if(typeof gateTick==='function')gateTick(t);{const sdt=Math.min(.1,(t-(window.__sgT||t))/1000);window.__sgT=t;siegeTick(sdt)}partyTick(t);autoTick();acadTick();acadDrillTick();{const hdt=Math.min(.1,(t-(window.__hlT||t))/1000);window.__hlT=t;heliTick(hdt)}{const ddt=Math.min(.1,(t-(window.__dfT||t))/1000);window.__dfT=t;defendersTick(ddt)}if(t-(window.__nT||0)>60000){window.__nT=t;autoNight()}if(game.on){jobTick();landTick();gamesTick();dlvTick();if(t-(window.__trT||0)>3000){window.__trT=t;treRefresh()}if(t-(window.__hpT||0)>1000){window.__hpT=t;if(game.hp>0&&game.hp<100&&Date.now()-(game.lastHit||0)>8000){game.hp=Math.min(100,game.hp+2)}hpUI()}if($('gMapUI').style.display==='flex'&&t-(window.__mapT||0)>700){window.__mapT=t;drawMap()}}
  if(window.__coin)window.__coin.position.y=1.05+Math.abs(Math.sin(t/260))*.5;
- try{const _d=Math.min(.1,(t-(RB.ht||t))/1000);RB.ht=t;rbHeroTick(_d);rbBudget(t)}catch(e){}try{vfxTick(t)}catch(e){}try{window.instTick&&instTick()}catch(e){}
+ try{const _d=Math.min(.1,(t-(RB.ht||t))/1000);RB.ht=t;rbHeroTick(_d);rbBudget(t)}catch(e){}try{vfxTick(t)}catch(e){}try{window.instTick&&instTick()}catch(e){}try{window.PHYS&&PHYS.tick(Math.min(.1,(t-(PHYS.lt||t))/1000));if(window.PHYS)PHYS.lt=t}catch(e){}
  if(OUT&&game.on&&!PERF.low){try{OUT.render(inside?inScene:scene,camera)}catch(e){OUT=null;VFX.render(inside?inScene:scene,camera)}}else VFX.render(inside?inScene:scene,camera);
  const W=innerWidth,H=innerHeight;
  if(game.on&&!inside)gameLabels(W,H);else{
@@ -5494,6 +5497,199 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
   INST.cur=gi};
  setTimeout(pass,4000);setInterval(()=>{if(document.hidden)return;pass()},30000);
 }catch(e){console.warn('instancing',e)}})();
+
+// ===== 🧱 محرك الفيزياء والتصادم (Rapier 0.21 · رخصة Apache-2.0) =====
+// كبسولة للاعب بمقاس موديله + متحكم شخصية (انزلاق على الجدران، درج، منحدرات، خروج من الاختراق)
+// مصادمات تلقائية لكل المجسّمات الثابتة (صناديق/أسطوانات/كرات/شبكات مثلثات) + مصادمات مركّبة للسيارات
+// كبسولات للشخصيات القريبة + صناديق للحيوانات · خطوة ثابتة 60Hz مع استيفاء · طبقات تصادم
+// تصادم الكاميرا · الوقوف فوق السيارات (منصّة متحركة) · نقطة ظهور آمنة · وضع تصحيح · لوحة تشخيص
+(function(){try{
+ let off=false;try{off=localStorage.getItem('hakaya-phys')==='0'}catch(e){}if(off||/nophys/.test(location.hash))return;
+ // وسوم: السيارات والشخصيات والحيوانات أجسام متحركة مو جدران ثابتة
+ {const w=(f,k,c)=>function(){const g=f.apply(this,arguments);try{const r=g&&(g.isObject3D?g:g.g);if(r&&(!c||c(arguments)))r.userData[k]=1}catch(e){}return g};
+  try{realCar=w(realCar,'hkCar')}catch(e){}try{carMesh=w(carMesh,'hkCar')}catch(e){}try{patrolMesh=w(patrolMesh,'hkCar')}catch(e){}try{makeChar=w(makeChar,'hkChar')}catch(e){}
+  try{for(const q of [...(GTA.cars||[]),...(GTA.parked||[]),...((MOD&&MOD.dt)||[])])q.g.userData.hkCar=1}catch(e){}}
+ const PH=window.PHYS={on:false,dbg:false,h:1/60,acc:0,rp:new THREE.Vector3(),prev:new THREE.Vector3(),camSnap:false,
+  st:{stat:0,tri:0,dyn:0,steps:0,pen:0,ms:0,build:0},issues:[],log:[],G:{STATIC:1,CAR:2,NPC:4,PLAYER:8,ANIMAL:16,GROUND:32}};
+ const G=PH.G,ALLW=G.STATIC|G.CAR|G.NPC|G.ANIMAL|G.GROUND;
+ const grp=m=>(((m&0xffff)<<16)|0xffff)>>>0, qry=m=>((0xffff<<16)|(m&0xffff))>>>0;
+ const D2R=Math.PI/180,V=new THREE.Vector3(),V2=new THREE.Vector3(),Q=new THREE.Quaternion(),Q2=new THREE.Quaternion(),S=new THREE.Vector3(),M4=new THREE.Matrix4(),M5=new THREE.Matrix4(),BX=new THREE.Box3(),BX2=new THREE.Box3(),UP=new THREE.Vector3(0,1,0);
+ let R,W,kcc,pCol,pShape,pR=.42,pHH=.75,pH=2.5,F_EX=8,plat=null,ROT0={x:0,y:0,z:0,w:1};
+ const logI=(sev,what,obj,pos,cause,fix)=>{const k=sev+what+(obj||'');const now=performance.now();const o=PH.issues.find(i=>i.k===k);if(o){o.n++;o.t=now;if(pos)o.pos=pos;return}PH.issues.push({k,sev,what,obj:obj||'',pos:pos?pos.map(v=>+v.toFixed(1)):null,cause,fix,n:1,t:now});if(PH.issues.length>60)PH.issues.shift()};
+ PH.logI=logI;
+ const effVis=o=>{let p=o;while(p){if(!p.visible)return false;if(p===scene)return true;p=p.parent}return false};
+ const tagged=o=>{let p=o;while(p&&p!==scene){if(p===hero.g)return 'hero';const u=p.userData;if(u&&(u.hkCar||u.hkChar||u.hkAnim||u.noColl))return 'x';p=p.parent}return p===scene?'':'x'};
+
+ // ---------- التحميل ----------
+ const load=()=>new Promise((res,rej)=>{if(window.RAPIER)return res();const s=document.createElement('script');s.src='rapier.js';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('rapier.js'));document.head.appendChild(s)});
+ async function init(){const t0=performance.now();await load();R=window.RAPIER;await R.init();F_EX=R.QueryFilterFlags.EXCLUDE_SENSORS;
+  W=new R.World({x:0,y:-26,z:0});W.timestep=PH.h;PH.W=W;PH.R=R;
+  W.createCollider(R.ColliderDesc.cuboid(3000,2,3000).setTranslation(0,-2,0).setFriction(.9).setCollisionGroups(grp(G.GROUND)));
+  measureHero();
+  pShape=new R.Capsule(pHH,pR);
+  pCol=W.createCollider(R.ColliderDesc.capsule(pHH,pR).setCollisionGroups(grp(G.PLAYER)).setTranslation(game.p.x,game.p.y+pHH+pR,game.p.z));
+  kcc=W.createCharacterController(.04);kcc.setUp({x:0,y:1,z:0});kcc.enableAutostep(.5,.15,false);kcc.enableSnapToGround(.4);
+  kcc.setMaxSlopeClimbAngle(52*D2R);kcc.setMinSlopeSlideAngle(38*D2R);kcc.setSlideEnabled(true);kcc.setApplyImpulsesToDynamicBodies(true);kcc.setCharacterMass(80);
+  PH.kcc=kcc;PH.pCol=pCol;
+  PH.dbgLines=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({vertexColors:true,depthTest:false,transparent:true,opacity:.9}));PH.dbgLines.renderOrder=999;PH.dbgLines.frustumCulled=false;PH.dbgLines.visible=false;PH.dbgLines.userData.noColl=1;scene.add(PH.dbgLines);
+  scanStatic(true);PH.prev.copy(game.p);PH.rp.copy(game.p);
+  PH.st.ms=Math.round(performance.now()-t0);PH.on=true;console.log('[PHYS] جاهز',PH.st);
+  setInterval(()=>{try{scanStatic(false)}catch(e){console.warn('phys scan',e)}},9000);
+  setInterval(()=>{try{scanDyn()}catch(e){console.warn('phys dyn',e)}},700);scanDyn()}
+ function measureHero(){let H=0;try{const r=MOD.heroRig;if(r&&r.root){r.root.updateMatrixWorld(true);let head=null,foot=null;r.root.traverse(o=>{if(o.isBone){if(/Head$/i.test(o.name)&&!head)head=o;if(/(Toe0|Foot)$/i.test(o.name)&&!foot)foot=o}});
+   if(head){head.getWorldPosition(V);hero.g.getWorldPosition(V2);H=(V.y-V2.y)*1.08+.06}}}catch(e){}
+  if(!(H>1.2&&H<4))H=1.8*(hero.g.scale.y||1)*1.45;pH=H;pR=Math.max(.3,Math.min(.55,H*.17));pHH=Math.max(.2,H/2-pR);PH.pH=pH;PH.pR=pR}
+
+ // ---------- مصادمات العالم الثابت (من المجسّمات نفسها، تلقائيًا للحالي والمستقبلي) ----------
+ const SM=new Map(); // mesh -> collider
+ PH.SM=SM;
+ function candidates(){scene.updateMatrixWorld();const out=[];scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||SM.has(o)||o===PH.dbgLines)return;const m=o.material;if(!m||Array.isArray(m))return;if(m.userData&&m.userData.hkMerged)return;
+   if(m.depthWrite===false||(m.transparent&&m.opacity<.3)||m.blending===THREE.AdditiveBlending||m.isPointsMaterial||m.isSpriteMaterial)return;if(o.userData.noColl)return;out.push([o,Float32Array.from(o.matrixWorld.elements)])});return out}
+ function colliderFor(o){const g=o.geometry;if(!g||!g.attributes||!g.attributes.position)return null;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox;if(!isFinite(bb.min.x))return null;
+  BX.copy(bb).applyMatrix4(o.matrixWorld);const sx=BX.max.x-BX.min.x,sy=BX.max.y-BX.min.y,sz=BX.max.z-BX.min.z;
+  if(Math.max(sx,sz)>160||Math.max(sx,sy,sz)<.12||BX.max.y<.1||BX.min.y>45)return null;
+  o.matrixWorld.decompose(V,Q,S);const ax=Math.abs(S.x),ay=Math.abs(S.y),az=Math.abs(S.z);bb.getCenter(V2).applyMatrix4(o.matrixWorld);
+  const T=g.type,P=g.parameters||{};let d=null;
+  if(T==='BoxGeometry'||T==='BoxBufferGeometry'){d=R.ColliderDesc.cuboid(Math.max(.03,(bb.max.x-bb.min.x)*ax/2),Math.max(.03,(bb.max.y-bb.min.y)*ay/2),Math.max(.03,(bb.max.z-bb.min.z)*az/2))}
+  else if((T==='CylinderGeometry'||T==='CylinderBufferGeometry')&&Math.abs(ax-az)<.02*ax&&(P.thetaLength===undefined||P.thetaLength>6.2)){d=R.ColliderDesc.cylinder(Math.max(.03,(bb.max.y-bb.min.y)*ay/2),Math.max(.03,Math.max(P.radiusTop||0,P.radiusBottom||0)*ax))}
+  else if((T==='SphereGeometry'||T==='SphereBufferGeometry')&&Math.abs(ax-ay)<.02*ax&&Math.abs(ax-az)<.02*ax&&(P.phiLength===undefined||P.phiLength>6.2)&&(P.thetaLength===undefined||P.thetaLength>3.1)){d=R.ColliderDesc.ball(Math.max(.03,P.radius*ax))}
+  else if(T==='PlaneGeometry'||T==='PlaneBufferGeometry'){d=R.ColliderDesc.cuboid(Math.max(.03,(bb.max.x-bb.min.x)*ax/2),Math.max(.03,(bb.max.y-bb.min.y)*ay/2),Math.max(.04,(bb.max.z-bb.min.z)*az/2))}
+  else{const pa=g.attributes.position,n=g.index?g.index.count/3:pa.count/3;
+   if(n>0&&n<=6000){const vs=new Float32Array(pa.count*3);for(let i=0;i<pa.count;i++){V.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);vs[i*3]=V.x;vs[i*3+1]=V.y;vs[i*3+2]=V.z}
+    let ix;if(g.index){ix=new Uint32Array(g.index.count);for(let i=0;i<ix.length;i++)ix[i]=g.index.getX(i)}else{ix=new Uint32Array(pa.count);for(let i=0;i<ix.length;i++)ix[i]=i}
+    PH.st.tri+=n;return W.createCollider(R.ColliderDesc.trimesh(vs,ix).setCollisionGroups(grp(G.STATIC)).setFriction(.8))}
+   o.matrixWorld.decompose(V,Q,S);bb.getCenter(V2).applyMatrix4(o.matrixWorld);d=R.ColliderDesc.cuboid(Math.max(.03,(bb.max.x-bb.min.x)*ax/2),Math.max(.03,(bb.max.y-bb.min.y)*ay/2),Math.max(.03,(bb.max.z-bb.min.z)*az/2))}
+  o.matrixWorld.decompose(V,Q,S);bb.getCenter(V2).applyMatrix4(o.matrixWorld);
+  d.setTranslation(V2.x,V2.y,V2.z).setRotation({x:Q.x,y:Q.y,z:Q.z,w:Q.w}).setCollisionGroups(grp(G.STATIC)).setFriction(.8);return W.createCollider(d)}
+ let pend=null;
+ function scanStatic(first){const t0=performance.now();
+  // إزالة مصادمات الأشياء اللي انشالت أو اختفت أو تحرّكت
+  for(const [o,c] of SM){if(!c)continue;let gone=!o.parent;if(!gone){if(effVis(o))c.__inv=0;else if((c.__inv=(c.__inv|0)+1)>=3)gone=true}if(!gone&&c.__e){const e=o.matrixWorld.elements;for(let i=12;i<15;i++)if(Math.abs(e[i]-c.__e[i])>1e-3){gone=true;break}}if(gone){W.removeCollider(c,false);SM.delete(o);PH.st.stat--}}
+  const c=candidates();if(pend)clearTimeout(pend);
+  pend=setTimeout(()=>{try{const tb=performance.now();let n=0;for(const [o,e] of c){if(SM.has(o))continue;const m=o.matrixWorld.elements;let mv=false;for(let i=0;i<16;i++)if(Math.abs(m[i]-e[i])>1e-5){mv=true;break}
+     if(mv||!effVis(o)||tagged(o))continue;const col=colliderFor(o);SM.set(o,col);if(col){col.__e=Float32Array.from(m);n++;PH.st.stat++}}
+    PH.st.build=Math.round(performance.now()-tb);PH.st.scan=Math.round(tb-t0);if(n&&W)W.step()}catch(e){console.warn('phys build',e)}},first?1800:2400)}
+
+ // ---------- الأجسام المتحركة: سيارات (مصادم مركّب) · شخصيات (كبسولة) · حيوانات ----------
+ const TR=new Map();PH.TR=TR;
+ const C_HI=G.CAR,C_CH=G.NPC,C_AN=G.ANIMAL;
+ function frameBox(root){root.updateMatrixWorld(true);root.matrixWorld.decompose(V,Q,S);M4.compose(V,Q,V2.set(1,1,1)).invert();BX2.makeEmpty();
+  root.traverse(c=>{if(!c.isMesh||!c.geometry||c===PH.dbgLines||c.isSprite)return;const mm=c.material;if(mm&&!Array.isArray(mm)&&(mm.depthWrite===false||(mm.transparent&&mm.opacity<.95)||mm.isShadowMaterial))return;const gt=c.geometry.type;if(/Plane|Circle|Ring/.test(gt))return;if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();if(!isFinite(c.geometry.boundingBox.min.x))return;M5.multiplyMatrices(M4,c.matrixWorld);BX.copy(c.geometry.boundingBox).applyMatrix4(M5);BX2.union(BX)});return BX2.clone()}
+ function track(root,kind){if(TR.has(root))return TR.get(root);const b=frameBox(root);if(b.isEmpty())return null;root.getWorldPosition(V);root.getWorldQuaternion(Q);
+  const body=W.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(V.x,V.y,V.z).setRotation({x:Q.x,y:Q.y,z:Q.z,w:Q.w}));
+  const sx=b.max.x-b.min.x,sy=b.max.y-b.min.y,sz=b.max.z-b.min.z,cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;const cols=[];
+  if(kind==='car'){const longZ=sz>=sx,L=longZ?sz:sx,Wd=longZ?sx:sz;const y0=b.min.y+Math.min(.18,sy*.1),yH=b.min.y+sy*.52;
+    const ch=R.ColliderDesc.cuboid((longZ?Wd:L)*.49,(yH-y0)/2,(longZ?L:Wd)*.49).setTranslation(cx,(y0+yH)/2,cz);
+    const off=-L*.06,cab=R.ColliderDesc.cuboid((longZ?Wd*.44:L*.27),(b.max.y-yH)/2,(longZ?L*.27:Wd*.44)).setTranslation(cx+(longZ?0:off),(yH+b.max.y)/2,cz+(longZ?off:0));
+    for(const d of [ch,cab]){d.setCollisionGroups(grp(C_HI)).setFriction(.9);cols.push(W.createCollider(d,body))}}
+  else if(kind==='char'){const r=Math.max(.22,Math.min(.5,Math.min(sx,sz)*.32,sy*.17)),hh=Math.max(.1,sy/2-r);cols.push(W.createCollider(R.ColliderDesc.capsule(hh,r).setTranslation(cx,b.min.y+sy/2,cz).setCollisionGroups(grp(C_CH)),body))}
+  else{cols.push(W.createCollider(R.ColliderDesc.cuboid(sx*.42,sy*.4,sz*.42).setTranslation(cx,b.min.y+sy*.5,cz).setCollisionGroups(grp(C_AN)),body))}
+  const t={root,kind,body,cols,box:b,on:true,lp:null,still:0};TR.set(root,t);PH.st.dyn=TR.size;return t}
+ function untrack(t){try{W.removeRigidBody(t.body)}catch(e){}TR.delete(t.root);PH.st.dyn=TR.size}
+ function scanDyn(){if(!W)return;const P=game.p;const near=(o,r)=>{o.getWorldPosition(V);return V.distanceToSquared(P)<r*r};
+  for(const o of scene.children){if(o.userData&&o.userData.hkCar&&near(o,140))track(o,'car');else if(o.userData&&o.userData.hkAnim&&near(o,120))track(o,'anim')}
+  try{for(const q of [...((typeof GTA!=='undefined'&&GTA.cars)||[]),...((typeof GTA!=='undefined'&&GTA.parked)||[]),...((typeof MOD!=='undefined'&&MOD.dt)||[])])if(q&&q.g&&near(q.g,140))track(q.g,'car')}catch(e){}
+  try{if(typeof RB!=='undefined'&&RB.rigs){const L=[];for(const r of RB.rigs){if(!r.root||!r.root.parent||r===MOD.heroRig||!r.root.visible)continue;r.root.getWorldPosition(V);const d=V.distanceToSquared(P);if(d<45*45)L.push([d,r.root])}L.sort((a,b)=>a[0]-b[0]);for(const [d,root] of L.slice(0,28))track(root,'char')}}catch(e){}
+  try{const A=[];if(typeof horses!=='undefined')for(const h of horses)A.push(h.g);if(typeof amb!=='undefined'&&amb.camels)for(const c of amb.camels)A.push(c.g);if(typeof CARAVAN!=='undefined')for(const g of CARAVAN.g)A.push(g);for(const g of A)if(g&&g.parent&&near(g,90))track(g,'anim')}catch(e){}
+  for(const t of [...TR.values()]){const alive=t.root.parent&&effVis(t.root);if(!alive){untrack(t);continue}t.root.getWorldPosition(V);const far=V.distanceToSquared(P)>(t.kind==='car'?160:t.kind==='char'?55:100)**2;if(far){untrack(t)}}}
+ function syncDyn(){for(const t of TR.values()){t.root.getWorldPosition(V);t.root.getWorldQuaternion(Q);t.body.setNextKinematicTranslation({x:V.x,y:V.y,z:V.z});t.body.setNextKinematicRotation({x:Q.x,y:Q.y,z:Q.z,w:Q.w})}}
+ PH.track=track;PH.scanDyn=scanDyn;
+
+ // ---------- متحكم اللاعب ----------
+ const center=P=>({x:P.x,y:P.y+pHH+pR+.02,z:P.z});
+ function pushOut(P,mask){let px=0,py=0,pz=0,n=0;const c0=center(P);
+  W.intersectionsWithShape(c0,ROT0,pShape,c=>{const ct=c.contactShape(pShape,c0,ROT0,0);if(ct&&ct.distance<-.005){const k=-ct.distance;px+=ct.normal1.x*k;py+=ct.normal1.y*k;pz+=ct.normal1.z*k;n++}return true},F_EX,qry(mask),pCol);
+  if(!n)return false;const L=Math.hypot(px,py,pz),mx=.4;if(L>mx){px*=mx/L;py*=mx/L;pz*=mx/L}P.x+=px;P.z+=pz;if(py>0)P.y+=py;PH.st.pen++;return true}
+ function stepPlayer(h,down){const P=game.p;
+  // الوقوف فوق سيارة أو حيوان يتحرك: ننتقل معه
+  if(plat){const b=plat.body;if(!b.isValid||!b.isValid()){plat=null}else{const t=b.translation(),r=b.rotation();Q.set(r.x,r.y,r.z,r.w);Q2.set(plat.r.x,plat.r.y,plat.r.z,plat.r.w).invert();Q.multiply(Q2);
+    V.set(P.x-plat.t.x,P.y-plat.t.y,P.z-plat.t.z).applyQuaternion(Q);P.set(t.x+V.x,t.y+V.y,t.z+V.z);const e=new THREE.Euler().setFromQuaternion(Q,'YXZ');if(Math.abs(e.y)>1e-5){hero.g.rotation.y+=e.y;game.yaw+=e.y}plat.t={x:t.x,y:t.y,z:t.z};plat.r={x:r.x,y:r.y,z:r.z,w:r.w}}}
+  const des={x:game.vx*h,y:game.vy*h,z:game.vz*h};pCol.setTranslation(center(P));
+  kcc.computeColliderMovement(pCol,des,F_EX,qry(ALLW));const m=kcc.computedMovement();PH.lastDes=des;PH.lastM={x:m.x,y:m.y,z:m.z,g:kcc.computedGrounded(),nc:kcc.numComputedCollisions()};
+  let nx=P.x+m.x,ny=P.y+m.y,nz=P.z+m.z;
+  // بوابات اللعب القديمة (مناطق ممنوعة، أسوار، أكاديمية…) تبقى شغالة
+  const stuck=blocked(P.x,P.z,P.y);if(!stuck&&blocked(nx,nz,ny)){if(!blocked(nx,P.z,ny)){nz=P.z;game.vz*=.3}else if(!blocked(P.x,nz,ny)){nx=P.x;game.vx*=.3}else{nx=P.x;nz=P.z;game.vx*=.2;game.vz*=.2}}
+  const dh=Math.hypot(des.x,des.z),mh=Math.hypot(m.x,m.z);if(dh>1e-5&&mh<dh*.85){game.vx=m.x/h;game.vz=m.z/h}
+  if(des.y>0&&m.y<des.y*.4)game.vy=Math.min(0,game.vy); // سقف
+  const gr=kcc.computedGrounded();const fl=floorAt(nx,nz,Math.max(ny,P.y));
+  if(ny<=fl){ny=fl;if(game.vy<0)game.vy=0;game.onG=true}else if(gr&&!game.fly){if(game.vy<0)game.vy=0;game.onG=true}else game.onG=!game.fly&&ny-fl<.05;
+  if(ny>1020){ny=1020;game.vy=Math.min(0,game.vy)}P.set(nx,ny,nz);
+  pCol.setTranslation(center(P));if(pushOut(P,G.STATIC|G.CAR|G.NPC|G.ANIMAL))pCol.setTranslation(center(P));
+  if(game.onG&&game.fly&&down)try{setFly(false,true)}catch(e){}
+  plat=null;if(game.onG){const hit=W.castShape(center(P),ROT0,{x:0,y:-1,z:0},pShape,0,.3,false,F_EX,qry(G.CAR|G.ANIMAL),pCol);if(hit&&hit.collider){const b=hit.collider.parent();if(b){const t=b.translation(),r=b.rotation();plat={body:b,t:{x:t.x,y:t.y,z:t.z},r:{x:r.x,y:r.y,z:r.z,w:r.w}}}}}
+  PH.onCar=!!plat}
+ PH.stepped=false;
+ function fixed(dt,player,down){const t0=performance.now();PH.acc=Math.min(PH.acc+dt,.25);let n=0;
+  while(PH.acc>=PH.h){PH.acc-=PH.h;if(player)PH.prev.copy(game.p);syncDyn();W.step();if(player)stepPlayer(PH.h,down);n++;if(n>6){PH.acc=0;break}}
+  PH.st.steps+=n;if(player){const a=PH.acc/PH.h;PH.rp.lerpVectors(PH.prev,game.p,a)}else PH.rp.copy(game.p);PH.stepped=true;PH.cpu=(PH.cpu||0)*.95+(performance.now()-t0)*.05}
+ let lastP=null;
+ PH.move=function(dt,down){if(!PH.on)return;const P=game.p;
+  if(lastP&&lastP.distanceTo(P)>4){PH.safe(P);PH.prev.copy(P);plat=null}   // انتقال مفاجئ (خريطة/نزول من سيارة) ← تحقق من مكان آمن
+  fixed(dt,true,down);lastP=(lastP||new THREE.Vector3()).copy(P)};
+ PH.tick=function(dt){if(!PH.on)return;if(!PH.stepped){fixed(dt,false);lastP=(lastP||new THREE.Vector3()).copy(game.p);pCol&&pCol.setTranslation(center(game.p))}PH.stepped=false;if(PH.dbg&&((PH.df=(PH.df|0)+1)%8===0))dbgDraw();qaTick(dt)};
+
+ // ---------- نقطة ظهور/نزول آمنة ----------
+ PH.free=function(x,y,z,mask=G.STATIC|G.CAR|G.NPC|G.ANIMAL){let hit=false;W.intersectionsWithShape({x,y:y+pHH+pR+.45,z},ROT0,pShape,()=>{hit=true;return false},F_EX,qry(mask),pCol);return !hit};
+ PH.safe=function(P){if(!PH.on||PH.free(P.x,P.y,P.z))return true;for(let r=.6;r<=8;r+=.6)for(let a=0;a<16;a++){const x=P.x+Math.cos(a/16*Math.PI*2)*r,z=P.z+Math.sin(a/16*Math.PI*2)*r;const y=floorAt(x,z,P.y+.5);if(PH.free(x,y,z)&&!blocked(x,z,y)){P.set(x,y,z);return true}}logI('high','مكان ظهور غير آمن','اللاعب',[P.x,P.y,P.z],'نقطة الظهور داخل جسم صلب ولا فيه مكان فاضي قريب','راجع إحداثيات نقطة الظهور');return false};
+
+ // ---------- تصادم سيارة اللاعب مع السيارات والشخصيات والحيوانات ----------
+ try{const _ch=carHits;let ext=null;carHits=function(x,z,h){if(_ch(x,z,h))return true;return PH.carDyn(x,z,h)};PH.carDyn=function(x,z,h){if(!PH.on)return false;
+   if(!ext){let a=0,b=0;try{for(const [p,q] of CAR_PTS){a=Math.max(a,Math.abs(p));b=Math.max(b,Math.abs(q))}}catch(e){}ext=new R.Cuboid(Math.max(.8,a),.6,Math.max(1.6,b))}
+   Q.setFromAxisAngle(UP,h);let hit=false;W.intersectionsWithShape({x,y:(game.p.y||0)+.8,z},{x:Q.x,y:Q.y,z:Q.z,w:Q.w},ext,()=>{hit=true;return false},F_EX,qry(G.CAR|G.NPC|G.ANIMAL),pCol);return hit}}catch(e){console.warn('carHits wrap',e)}
+
+ // ---------- تصادم الكاميرا ----------
+ let camShape=null;
+ PH.camDist=function(tgt,o,cd){if(!PH.on)return cd;if(!camShape)camShape=new R.Ball(.28);const L=Math.hypot(o.x,o.y,o.z)||1;
+  const hit=W.castShape({x:tgt.x,y:tgt.y,z:tgt.z},ROT0,{x:o.x/L,y:o.y/L,z:o.z/L},camShape,0,cd,true,F_EX,qry(G.STATIC|G.CAR),pCol);
+  if(!hit)return cd;const d=Math.max(.9,hit.time_of_impact-.12);if(camera.position.distanceTo(tgt)>d+.25)PH.camSnap=true;return d};
+
+ // ---------- وضع التصحيح: يرسم كل أشكال التصادم القريبة ----------
+ function dbgDraw(){const P=game.p,r2=70*70;const b=W.debugRender(undefined,c=>{const t=c.translation();return (t.x-P.x)**2+(t.z-P.z)**2<r2||c.shape.type===R.ShapeType.TriMesh&&false});
+  const v=b.vertices,c=b.colors,n=v.length/3,col=new Float32Array(n*3);for(let i=0;i<n;i++){col[i*3]=c[i*4];col[i*3+1]=c[i*4+1];col[i*3+2]=c[i*4+2]}
+  const g=PH.dbgLines.geometry;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(v),3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeBoundingSphere()}
+ PH.debug=function(on){PH.dbg=on===undefined?!PH.dbg:!!on;if(PH.dbgLines){PH.dbgLines.visible=PH.dbg;if(PH.dbg)dbgDraw()}try{toast(PH.dbg?'🧱 وضع تصحيح الفيزياء: شغّال':'🧱 وضع تصحيح الفيزياء: طافي',1400)}catch(e){}};
+ addEventListener('keydown',e=>{if(e.code==='Backquote'&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)))PH.debug()});
+
+ // ---------- ضمان الجودة: فحوصات تلقائية + تقرير ----------
+ const QA={fr:[],t:0,geo0:0,tex0:0,lastGeo:0,load:[]};PH.QA=QA;
+ try{const LM=THREE.DefaultLoadingManager,oe=LM.onError;LM.onError=u=>{logI('high','فشل تحميل ملف',String(u).slice(-60),null,'الملف مفقود أو الرابط غلط أو الشبكة قطعت','ارفع الملف أو صحّح المسار');oe&&oe(u)}}catch(e){}
+ addEventListener('error',e=>{const s=(e.target&&(e.target.src||e.target.href))||'';if(s)logI('high','فشل تحميل ملف',s.slice(-60),null,'الملف مفقود أو محجوب','تأكد إن الملف منشور مع اللعبة')},true);
+ function qaTick(dt){QA.fr.push(dt);if(QA.fr.length>240)QA.fr.shift();const now=performance.now();if(now-QA.t<2000)return;QA.t=now;try{PH.runChecks(false)}catch(e){}}
+ PH.runChecks=function(full){if(!PH.on)return PH.issues;const P=game.p,R3=[P.x,P.y,P.z];
+  // ١) اللاعب داخل جسم صلب
+  if(game.on&&!inside&&!(typeof drvActive==='function'&&drvActive())&&!PH.free(P.x,P.y,P.z,G.STATIC|G.CAR))logI('high','اللاعب مخترق جسم صلب','اللاعب',R3,'حركة تخطّت متحكم الفيزياء أو جسم ظهر فوق اللاعب','خروج تلقائي من الاختراق شغّال؛ لو تكرر راجع الكود اللي يغيّر game.p مباشرة');
+  // ٢) سقوط تحت الأرض
+  if(game.on&&!inside&&P.y<floorAt(P.x,P.z,P.y)-.6)logI('critical','اللاعب طاح تحت الأرض','اللاعب',R3,'الأرضية ناقصة في هذا المكان','floorAt يرجّعه فوق تلقائيًا');
+  // ٣) الكاميرا داخل جسم
+  if(game.on&&!inside&&!game.fp){const c=camera.position;const pp=W.projectPoint({x:c.x,y:c.y,z:c.z},true,F_EX,qry(G.STATIC|G.CAR),pCol);if(pp&&pp.isInside)logI('medium','الكاميرا مخترقة جسم','الكاميرا',[c.x,c.y,c.z],'ما فيه مسافة كافية خلف اللاعب','تصادم الكاميرا يقرّبها تلقائيًا')}
+  // ٤) سيارات المرور داخل المباني
+  for(const t of TR.values()){if(t.kind!=='car')continue;for(const col of t.cols){let hit=false;const ct0=col.translation(),cr0=col.rotation();W.intersectionsWithShape(ct0,cr0,col.shape,c=>{const k=c.contactShape(col.shape,ct0,cr0,0);if(k&&k.distance<-.12&&Math.abs(k.normal1.y)<.5){hit=true;return false}return true},F_EX,qry(G.STATIC));if(hit){const p=col.translation();logI('medium','سيارة متداخلة مع مبنى/جدار','سيارة مرور',[p.x,p.y,p.z],'مسار المرور يمر قرب جسم ثابت','عدّل نقاط مسار المرور هنا');break}}}
+  // ٥) شخصيات داخل الجدران أو طايرة
+  for(const t of TR.values()){if(t.kind!=='char')continue;const col=t.cols[0];let hit=false;W.intersectionsWithShape(col.translation(),col.rotation(),col.shape,()=>{hit=true;return false},F_EX,qry(G.STATIC));t.root.getWorldPosition(V);if(hit)logI('low','شخصية متداخلة مع جسم ثابت','شخصية',[V.x,V.y,V.z],'مسار المشي يمر خلال جسم','تجنّب العوائق للمشاة (المرحلة الرابعة)');const fl=floorAt(V.x,V.z,V.y);if(V.y-fl>.6&&V.y<20&&t.box.min.y>-0.2){const hh=W.castRay(new R.Ray({x:V.x,y:V.y+.2,z:V.z},{x:0,y:-1,z:0}),.9,true,F_EX,qry(G.STATIC|G.CAR|G.GROUND));if(!hh)logI('low','شخصية طايرة فوق الأرض','شخصية',[V.x,V.y,V.z],'ارتفاع المسار ما يطابق الأرض','اربط ارتفاع المشاة بـ floorAt')}}
+  // ٦) أداء وذاكرة
+  const fr=QA.fr;if(fr.length>60){const avg=fr.reduce((a,b)=>a+b,0)/fr.length;const fps=1/avg;PH.fps=fps;if(fps<24)logI('medium','هبوط معدل الإطارات','الرسم',null,'الجهاز مضغوط ('+Math.round(fps)+' إطار/ث)','الجودة التكيفية تخفّض الدقة؛ جرّب الجودة الخفيفة')}
+  const inf=renderer.info;PH.calls=inf.render.calls;if(inf.render.calls>1800)logI('low','أوامر رسم كثيرة','الرسم',null,inf.render.calls+' أمر رسم في الإطار','دمج/استنساخ إضافي أو تقليل المسافة');
+  const geo=inf.memory.geometries,tex=inf.memory.textures;if(!QA.geo0){QA.geo0=geo;QA.tex0=tex;QA.tg=performance.now()}else if(performance.now()-QA.tg>120000&&geo>QA.geo0*1.6+300)logI('medium','احتمال تسرّب ذاكرة','الهندسات',null,'عدد الهندسات زاد من '+QA.geo0+' إلى '+geo,'تأكد من dispose للأشياء اللي تنشال');
+  // ٧) خامات مفقودة (فحص كامل فقط)
+  if(full){scene.traverse(o=>{if(!o.isMesh||!o.material)return;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms)for(const k of ['map','normalMap','roughnessMap']){const t=m[k];if(t&&(!t.image||(t.image.complete===false)||(t.image.width===0))){o.getWorldPosition(V);logI('medium','خامة مفقودة',(o.name||o.type)+' · '+k,[V.x,V.y,V.z],'صورة الخامة ما تحمّلت','تأكد من مسار الخامة')}}});
+   // أزرار الجوال موجودة وقابلة للضغط
+   for(const id of ['joy','gJumpB','gPhB2']){const el=document.getElementById(id);if(el&&TOUCH){const r=el.getBoundingClientRect();if(r.width<20||r.height<20)logI('high','زر جوال صغير أو مخفي','#'+id,null,'الزر حجمه '+Math.round(r.width)+'×'+Math.round(r.height),'كبّر الزر أو أظهره')}}}
+  return PH.issues};
+ PH.report=function(){const sevO={critical:0,high:1,medium:2,low:3};return PH.issues.slice().sort((a,b)=>sevO[a.sev]-sevO[b.sev]||b.n-a.n)};
+ // لوحة التشخيص داخل الهاتف
+ PH.panel=function(){try{PH.runChecks(true);$('gPhT').textContent='🩺 التشخيص';const B=$('gPhBd');B.innerHTML='';const p=document.createElement('div');p.style.cssText='font-size:12.5px;line-height:1.7;direction:rtl;text-align:right;padding:4px 6px';
+  const inf=renderer.info;const mem=performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' م.ب':'—';
+  p.innerHTML='<b>الأداء</b><br>الإطارات: '+(PH.fps?Math.round(PH.fps):'—')+' · أوامر الرسم: '+inf.render.calls+' · المثلثات: '+Math.round(inf.render.triangles/1000)+' ألف<br>الهندسات: '+inf.memory.geometries+' · الخامات: '+inf.memory.textures+' · الذاكرة: '+mem+'<br><b>الفيزياء</b><br>مصادمات ثابتة: '+PH.st.stat+' · متحركة: '+PH.st.dyn+' · خطوات: '+PH.st.steps+' · خروج من اختراق: '+PH.st.pen+' · وقت المعالج: '+(PH.cpu||0).toFixed(2)+' م.ث<br><b>المشاكل ('+PH.issues.length+')</b>';
+  const sevT={critical:'🟥 حرجة',high:'🟧 عالية',medium:'🟨 متوسطة',low:'⬜ منخفضة'};for(const i of PH.report().slice(0,25)){const d=document.createElement('div');d.style.cssText='border-top:1px solid rgba(255,255,255,.15);padding:4px 0';d.textContent=sevT[i.sev]+' · '+i.what+(i.obj?' · '+i.obj:'')+(i.pos?' · ('+i.pos.join('، ')+')':'')+' ×'+i.n+' — السبب: '+i.cause+' — الحل: '+i.fix;p.appendChild(d)}
+  if(!PH.issues.length){const d=document.createElement('div');d.textContent='ما فيه مشاكل مسجّلة ✅';p.appendChild(d)}
+  const bt=(t,f)=>{const b=document.createElement('button');b.className='row';b.innerHTML='<b></b>';b.firstChild.textContent=t;b.onclick=f;B.appendChild(b)};
+  bt(PH.dbg?'🧱 إطفاء رسم المصادمات':'🧱 عرض المصادمات (تصحيح)',()=>{PH.debug();PH.panel()});bt('📋 نسخ التقرير',()=>{try{navigator.clipboard.writeText(JSON.stringify(PH.report(),null,1));toast('انسخ التقرير ✅',1200)}catch(e){}});bt('🧹 مسح المشاكل',()=>{PH.issues.length=0;PH.panel()});B.appendChild(p)}catch(e){console.warn('panel',e)}};
+ try{const _h=gtaPhHome;gtaPhHome=function(){_h.apply(this,arguments);try{const A=$('gPhBd').querySelector('.apps');if(!A)return;const b=document.createElement('button');b.className='app';b.innerHTML='<span>🩺</span>التشخيص';b.onclick=()=>PH.panel();A.appendChild(b)}catch(e){}}}catch(e){}
+
+ // ---------- البدء ----------
+ const go=()=>init().catch(e=>{console.warn('[PHYS] تعذّر التشغيل، نكمل بالنظام القديم',e);PH.on=false});
+ if(document.readyState==='complete')setTimeout(go,1200);else addEventListener('load',()=>setTimeout(go,1200));
+}catch(e){console.warn('phys',e)}})();
 
 $('loading').remove();requestAnimationFrame(loop);
 }
