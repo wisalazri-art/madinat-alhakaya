@@ -49,6 +49,7 @@ body.cine #cineExit{display:block;background:transparent}
 #loading{position:fixed;inset:0;display:grid;place-items:center;font-family:'Aref Ruqaa',serif;font-size:32px;color:var(--gold)}
 @media(max-width:600px){h1{font-size:28px}button{padding:0 12px;font-size:15px}.count{width:100%;order:3}}
 </style>
+<style>#gDrv,#gDrv *,.gb,#joy,#joy *,#gAct button,#gGear,#gGear *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}</style>
 </head>
 <body>
 <div id="loading">تُبنى المدينة…</div>
@@ -164,7 +165,7 @@ const box=(w,h,d,m,x,y,z)=>{const o=shadowy(new THREE.Mesh(new THREE.BoxGeometry
 const cyl=(r1,r2,h,m,x,y,z,seg=16)=>{const o=shadowy(new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m));o.position.set(x,y,z);scene.add(o);return o};
 
 // الأرض والنهر
-const g=new THREE.Mesh(new THREE.PlaneGeometry(1500,1500),mat.ground);g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),mat.ground);g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
 const pave=new THREE.Mesh(new THREE.CircleGeometry(57,10),mat.pave);pave.rotation.x=-Math.PI/2;pave.position.y=.05;pave.receiveShadow=true;scene.add(pave);
 box(5.5,.1,112,mat.street,0,.1,-2).castShadow=false;box(5.5,.1,20,mat.street,0,.1,65.5).castShadow=false;box(112,.1,5.5,mat.street,0,.1,0).castShadow=false;
 const river=new THREE.Mesh(new THREE.PlaneGeometry(330,22),mat.water);river.rotation.x=-Math.PI/2;river.position.set(0,.15,86);scene.add(river);
@@ -1818,7 +1819,8 @@ const WALLH=7;
 function onWall(x,z){const r=Math.hypot(x,z);return r>55.4&&r<60&&!(Math.abs(x)<3.4&&z>0)}
 function parCarZone(x,z){return x>-153&&x<153&&z>-473&&z<-328}
 function carWarn(){const n=performance.now();if(n-(carWarn.t||0)<4000)return;carWarn.t=n;toast('🚫 ممنوع منعًا باتًا دخول السيارات إلى ميدان الاستعراض العسكري… انزل من الدورية وادخل مشيًا',3500)}
-function blocked(x,z,y=0){if(typeof RIDE!=='undefined'&&RIDE.on&&(RIDE.k==='patrol'||(MOUNTS[RIDE.k]&&MOUNTS[RIDE.k].car))&&parCarZone(x,z)){carWarn();return true}if(typeof darBlk==='function'&&darBlk(x,z))return true;const r=Math.hypot(x,z);if(r>250&&!(typeof acadZone==='function'&&acadZone(x,z))&&!(typeof polZone==='function'&&polZone(x,z))&&!(typeof embZone==='function'&&embZone(x,z))&&!(typeof darZone==='function'&&darZone(x,z)))return true;if(typeof embBlk==='function'&&x<-170&&embBlk(x,z,y))return true;if(typeof polBlk==='function'&&polBlk(x,z,y))return true;if(Math.abs(x)>100&&typeof brkBlk==='function'&&brkBlk(x,z,y))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk())return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>5.3&&Math.abs(x)<165&&Math.abs(x+150)>7.4&&Math.abs(x-108.5)>4.1)return true;if(typeof gateBlk==='function'&&z>140&&z<180&&gateBlk(x,z,y))return true;
+const WORLD_LIM=1950;
+function blocked(x,z,y=0){if(typeof RIDE!=='undefined'&&RIDE.on&&(RIDE.k==='patrol'||(MOUNTS[RIDE.k]&&MOUNTS[RIDE.k].car))&&parCarZone(x,z)){carWarn();return true}if(typeof darBlk==='function'&&darBlk(x,z))return true;if(Math.abs(x)>WORLD_LIM||Math.abs(z)>WORLD_LIM)return true;if(typeof embBlk==='function'&&x<-170&&embBlk(x,z,y))return true;if(typeof polBlk==='function'&&polBlk(x,z,y))return true;if(Math.abs(x)>100&&typeof brkBlk==='function'&&brkBlk(x,z,y))return true;if(typeof acadIn==='function'&&acadIn(x,z)&&!acadOk())return true;if(typeof voxBlocked==='function'&&voxBlocked(x,z,y))return true;if(y<WALLH-.1&&onWall(x,z))return true;if(y<.5&&z>74.5&&z<97.5&&Math.abs(x)>5.3&&Math.abs(x)<165&&Math.abs(x+150)>7.4&&Math.abs(x-108.5)>4.1)return true;if(typeof gateBlk==='function'&&z>140&&z<180&&gateBlk(x,z,y))return true;
  for(const b of game.obs)if(y+.45<b[4]&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;return false}
 function floorAt(x,z,y){let f=groundY(x,z);if(onWall(x,z)&&y>=WALLH-.6)f=Math.max(f,WALLH);
  for(const b of game.obs)if(b[4]<=y+.6&&b[4]>f&&x>b[0]+.3&&x<b[1]-.3&&z>b[2]+.3&&z<b[3]-.3)f=b[4];if(typeof voxFloor==='function')f=Math.max(f,voxFloor(x,z,y));if(typeof PHQ!=='undefined'&&x>190&&x<223&&z>-73&&z<-19)f=Math.max(f,polFloor(x,z,y));if(Math.abs(x)>100&&z<-170&&typeof brkFloor==='function')f=Math.max(f,brkFloor(x,z,y));return f}
@@ -4180,7 +4182,7 @@ const DRV={on:false,h:0,v:0,kst:0,gas:0,brk:0,gear:1,wheelA:0,wDrag:null,grid:nu
 function isCarKind(k){return k==='patrol'||!!(MOUNTS[k]&&MOUNTS[k].car)}
 function drvActive(){return game.on&&!inside&&typeof RIDE!=='undefined'&&RIDE.on&&isCarKind(RIDE.k)&&!game.fly}
 // شبكة تصادم السيارات: كل المباني والأعمدة والنخل والأسوار (من أشكال المشهد نفسه)
-function drvGrid(){if(DRV.grid)return DRV.grid;const X0=-700,Z0=-700,R=.5,W=2800,H=2240;const g=new Uint8Array(W*H);const bx=new THREE.Box3();
+function drvGrid(){if(DRV.grid)return DRV.grid;const X0=-760,Z0=-760,R=.5,W=3040,H=3040;const g=new Uint8Array(W*H);const bx=new THREE.Box3();
  const mark=(x0,x1,z0,z1)=>{const a=Math.max(0,Math.floor((x0-X0)/R)),c=Math.min(W-1,Math.floor((x1-X0)/R)),d=Math.max(0,Math.floor((z0-Z0)/R)),e=Math.min(H-1,Math.floor((z1-Z0)/R));for(let j=d;j<=e;j++){const o=j*W;for(let i=a;i<=c;i++)g[o+i]=1}};
  const test=b=>{if(!isFinite(b.min.x)||b.max.y<.6||b.min.y>2.3)return;const sx=b.max.x-b.min.x,sz=b.max.z-b.min.z;if(sx>120||sz>120)return;if(sx*sz<4&&b.max.y<3.2)return;mark(b.min.x,b.max.x,b.min.z,b.max.z)};
  scene.updateMatrixWorld(true);const m4=new THREE.Matrix4(),w4=new THREE.Matrix4();const ex=new Set([hero.g]);if(COP.g)ex.add(COP.g.g);for(const p of NET.peers.values())if(p.c)ex.add(p.c.g);if(ROADS&&ROADS.G)ex.add(ROADS.G);
@@ -4188,7 +4190,7 @@ function drvGrid(){if(DRV.grid)return DRV.grid;const X0=-700,Z0=-700,R=.5,W=2800
    if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);w4.multiplyMatrices(o.matrixWorld,m4);bx.copy(geo.boundingBox).applyMatrix4(w4);test(bx)}}else{bx.copy(geo.boundingBox).applyMatrix4(o.matrixWorld);test(bx)}}}
   for(const c of o.children)walk(c)};
  for(const c of scene.children)walk(c);DRV.grid={g,X0,Z0,R,W,H};return DRV.grid}
-function drvCell(x,z){const G=DRV.grid;const i=Math.floor((x-G.X0)/G.R),j=Math.floor((z-G.Z0)/G.R);if(i<0||j<0||i>=G.W||j>=G.H)return true;return G.g[j*G.W+i]===1}
+function drvCell(x,z){const G=DRV.grid;const i=Math.floor((x-G.X0)/G.R),j=Math.floor((z-G.Z0)/G.R);if(i<0||j<0||i>=G.W||j>=G.H)return Math.abs(x)>WORLD_LIM||Math.abs(z)>WORLD_LIM;return G.g[j*G.W+i]===1}
 const CAR_PTS=[[-1,2.15],[1,2.15],[0,2.25],[-1,-2.15],[1,-2.15],[0,-2.25],[-1.05,0],[1.05,0],[-1.05,1.1],[1.05,1.1],[-1.05,-1.1],[1.05,-1.1]];
 function carHits(x,z,h){const s=Math.sin(h),c=Math.cos(h);for(const [a,b] of CAR_PTS){const px=x+c*a+s*b,pz=z-s*a+c*b;if(drvCell(px,pz)||blocked(px,pz,game.p.y))return true}return false}
 // السرعة القصوى المسموحة حسب الشارع
@@ -4425,7 +4427,7 @@ function loop(t){
  if(window.__saw)window.__saw.m.position.x=window.__saw.x+Math.sin(t/180)*.18;
  caravanTick(t);if(typeof gateTick==='function')gateTick(t);{const sdt=Math.min(.1,(t-(window.__sgT||t))/1000);window.__sgT=t;siegeTick(sdt)}partyTick(t);autoTick();acadTick();acadDrillTick();{const hdt=Math.min(.1,(t-(window.__hlT||t))/1000);window.__hlT=t;heliTick(hdt)}{const ddt=Math.min(.1,(t-(window.__dfT||t))/1000);window.__dfT=t;defendersTick(ddt)}if(t-(window.__nT||0)>60000){window.__nT=t;autoNight()}if(game.on){jobTick();landTick();gamesTick();dlvTick();if(t-(window.__trT||0)>3000){window.__trT=t;treRefresh()}if(t-(window.__hpT||0)>1000){window.__hpT=t;if(game.hp>0&&game.hp<100&&Date.now()-(game.lastHit||0)>8000){game.hp=Math.min(100,game.hp+2)}hpUI()}if($('gMapUI').style.display==='flex'&&t-(window.__mapT||0)>700){window.__mapT=t;drawMap()}}
  if(window.__coin)window.__coin.position.y=1.05+Math.abs(Math.sin(t/260))*.5;
- try{const _d=Math.min(.1,(t-(RB.ht||t))/1000);RB.ht=t;rbHeroTick(_d);rbBudget(t)}catch(e){}try{vfxTick(t)}catch(e){}try{window.instTick&&instTick()}catch(e){}try{window.ANIMALS&&ANIMALS.ready&&ANIMALS.tick(Math.min(.1,(t-(ANIMALS.lt||t))/1000),t/1000);if(window.ANIMALS)ANIMALS.lt=t}catch(e){}try{window.PHYS&&PHYS.tick(Math.min(.1,(t-(PHYS.lt||t))/1000));if(window.PHYS)PHYS.lt=t}catch(e){}
+ try{const _d=Math.min(.1,(t-(RB.ht||t))/1000);RB.ht=t;rbHeroTick(_d);rbBudget(t)}catch(e){}try{vfxTick(t)}catch(e){}try{window.instTick&&instTick()}catch(e){}try{window.ANIMALS&&ANIMALS.ready&&ANIMALS.tick(Math.min(.1,(t-(ANIMALS.lt||t))/1000),t/1000);if(window.ANIMALS)ANIMALS.lt=t}catch(e){}try{window.PHYS&&PHYS.tick(Math.min(.1,(t-(PHYS.lt||t))/1000));if(window.PHYS)PHYS.lt=t}catch(e){}try{window.VEH&&VEH.tick(t)}catch(e){console.warn('veh tick',e)}
  if(OUT&&game.on&&!PERF.low){try{OUT.render(inside?inScene:scene,camera)}catch(e){OUT=null;VFX.render(inside?inScene:scene,camera)}}else VFX.render(inside?inScene:scene,camera);
  const W=innerWidth,H=innerHeight;
  if(game.on&&!inside)gameLabels(W,H);else{
@@ -4905,11 +4907,11 @@ function modWideTick(t,dt){const cam=camera.position;
  try{if(typeof hero!=='undefined'&&hero&&hero.g){if(MOD.heroG!==hero.g){MOD.heroG=hero.g;const fem=typeof FEMALE!=='undefined'&&game.user&&FEMALE.includes(game.user.u);const r=modRig(fem?{f:1}:{top:0x1d2c4f,bot:0x23262b,shoe:0x111111,skin:0xd6b49a,hat:false});r.root.userData.modKeep=1;hero.g.add(r.root);MOD.heroRig=r;MOD.heroU=null}
   if(MOD.heroRig&&game.user&&MOD.heroU!==game.user.u){MOD.heroU=game.user.u;modDressFull(MOD.heroRig,game.user.u,modMyOutfit())}
   const r=MOD.heroRig,riding=(typeof RIDE!=='undefined'&&RIDE.on)||(typeof drvActive==='function'&&drvActive())||game.fp;if(hero.carpet)hero.carpet.userData.modKeep=1;
-  r.root.visible=!riding;if(!riding)modHide(hero.g,r.root);else hero.g.children.forEach(c=>{if(c!==r.root&&c!==hero.carpet)c.visible=true});
+  const inCar=riding&&hero.mt&&hero.mt.userData&&hero.mt.userData.veh;r.root.visible=!riding||!!r.seated;if(!riding)modHide(hero.g,r.root);else hero.g.children.forEach(c=>{if(c!==r.root&&c!==hero.carpet)c.visible=!(inCar&&c===hero.body)});
   modRigSpeed(r,game.fly?0:Math.hypot(game.vx,game.vz),dt)}}catch(e){}
  // اللاعبين الثانيين
  try{if(typeof NET!=='undefined'&&NET.peers)for(const[id,p]of NET.peers){if(!p.c||!p.c.g)continue;if(!p._rig||p._rigG!==p.c.g){p._rigG=p.c.g;p._rig=modRig({f:typeof FEMALE!=='undefined'&&FEMALE.includes(p.u)});{const k=modAutoOutfit(p.u);if(k)modDressFull(p._rig,p.u,k)}p._rig.root.userData.modKeep=1;p.c.g.add(p._rig.root);p._lp=p.c.g.position.clone()}
-  modHide(p.c.g,p._rig.root);const v=p.c.g.position.distanceTo(p._lp)/Math.max(dt,.001);p._lp.copy(p.c.g.position);p._v=(p._v||0)+(v-(p._v||0))*.2;modRigSpeed(p._rig,p.f?0:p._v,dt)}}catch(e){}
+  {const _car=p.c.mt&&p.c.mt.userData&&p.c.mt.userData.veh;if(_car&&window.VEH){modHide(p.c.g,p.c.mt);p.c.mt.visible=true;VEH.attach(p._rig,p.c.mt,'drv')}else{if(p._rig.seated&&window.VEH)VEH.detach(p._rig,p.c.g);modHide(p.c.g,p._rig.root)}}const v=p.c.g.position.distanceTo(p._lp)/Math.max(dt,.001);p._lp.copy(p.c.g.position);p._v=(p._v||0)+(v-(p._v||0))*.2;modRigSpeed(p._rig,p.f?0:p._v,dt)}}catch(e){}
  // سكان المدينة: أقرب ٢٤ يمشون بشخصيات حقيقية والباقين يختفون
  try{if(typeof people!=='undefined'){if(MOD.ppl0!==people[0]){MOD.ppl0=people[0];people.forEach((q,i)=>{q._rig=null;if(i<(QLV==='high'?18:12)){q._rig=modRig({f:i%3===2,h:.95+((i*7)%5)*.025});q._rig.root.userData.modKeep=1;q.g.add(q._rig.root);q._lp=q.g.position.clone()}modHide(q.g,q._rig&&q._rig.root)})}
   for(const q of people){if(!q._rig)continue;const d=Math.hypot(q.g.position.x-cam.x,q.g.position.z-cam.z);q._rig.root.visible=d<140;if(d>140)continue;const v=q.g.position.distanceTo(q._lp)/Math.max(dt,.001);q._lp.copy(q.g.position);q._v=(q._v||1)+(v-(q._v||1))*.2;modRigSpeed(q._rig,Math.min(q._v,3),dt)}}}catch(e){}
@@ -5129,7 +5131,7 @@ function rbSwap(r,key){if(!r||!r.rb||r.key===key)return;const go=()=>{const keep
  if(RB.T[key])go();else rbLoad(key).then(go).catch(()=>{})}
 // المزج: شجرة حركة أحادية بمرحلة متزامنة — سرعة تشغيل كل خطوة = سرعة الشخصية الفعلية ÷ سرعة الخطوة الأصلية (ما في انزلاق)
 const RB_V3=new THREE.Vector3();
-function rbSpeed(r,v,dt){if(!r.mx||!r.root.visible)return;const A=r.A,S=RB.spd[r.g];const s=r.root.scale.x/(r.T.scale||1)*(r.T.scale||1);
+function rbSpeed(r,v,dt){if(!r.mx||!r.root.visible||r.seated)return;const A=r.A,S=RB.spd[r.g];const s=r.root.scale.x/(r.T.scale||1)*(r.T.scale||1);
  const sc=r.root.scale.x*r.T.h/(r.f?1.66:1.78);const vc=Math.max(0,v)/Math.max(.2,sc);
  // LOD: البعيد يتحدّث أقل
  r.root.getWorldPosition(RB_V3);const dcam=RB_V3.distanceTo(camera.position);r.acc=(r.acc||0)+dt;const step=dcam>90?4:dcam>45?2:1;r.fc=((r.fc||0)+1)%step;if(r.fc!==0)return;const DT=r.acc;r.acc=0;
@@ -5217,7 +5219,7 @@ function rbBudget(t){if(!RB.ready)return;const K=QLV==='high'?(RB.small?32:56):Q
   RB.allow=new Set(L.slice(0,K).map(x=>x[1]));for(const [d,r] of L){r.inner.traverse(o=>{if(o.isMesh)o.castShadow=d<60})}}
  if(RB.allow)for(const r of RB.rigs)if(r.root.visible&&!RB.allow.has(r))r.root.visible=false}
 // دخول/خروج السيارة واللكمة للاعب
-function rbHeroTick(dt){const r=MOD.heroRig;if(!r||!r.rb)return;if(r.vehT>0)try{r.root.visible=true;rbSpeed(r,0,dt)}catch(e){}const riding=(typeof RIDE!=='undefined'&&RIDE.on)||(typeof drvActive==='function'&&drvActive());
+function rbHeroTick(dt){const r=MOD.heroRig;if(!r||!r.rb||r.seated||r.occAnim)return;if(r.vehT>0)try{r.root.visible=true;rbSpeed(r,0,dt)}catch(e){}const riding=(typeof RIDE!=='undefined'&&RIDE.on)||(typeof drvActive==='function'&&drvActive());
  if(riding!==r.wasRide){r.wasRide=riding;r.vehT=.55;r.vehIn=riding}
  if(r.vehT>0){r.vehT-=dt;const k=Math.max(0,r.vehT)/.55;r.veh=r.vehIn?1-k*.0:k;
   // نخلي الشخصية ظاهرة لحظة الدخول/النزول وهي تنحني وتجلس
@@ -5620,7 +5622,7 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
   PH.onCar=!!plat}
  PH.stepped=false;
  function fixed(dt,player,down){const t0=performance.now();PH.acc=Math.min(PH.acc+dt,.25);let n=0;
-  while(PH.acc>=PH.h){PH.acc-=PH.h;if(player)PH.prev.copy(game.p);syncDyn();W.step();if(player)stepPlayer(PH.h,down);n++;if(n>6){PH.acc=0;break}}
+  while(PH.acc>=PH.h){PH.acc-=PH.h;if(player)PH.prev.copy(game.p);syncDyn();if(PH.pre)for(const f of PH.pre)try{f(PH.h)}catch(e){console.warn('phys pre',e)}W.step();if(PH.post)for(const f of PH.post)try{f(PH.h)}catch(e){console.warn('phys post',e)}if(player)stepPlayer(PH.h,down);n++;if(n>6){PH.acc=0;break}}
   PH.st.steps+=n;if(player){const a=PH.acc/PH.h;PH.rp.lerpVectors(PH.prev,game.p,a)}else PH.rp.copy(game.p);PH.stepped=true;PH.cpu=(PH.cpu||0)*.95+(performance.now()-t0)*.05}
  let lastP=null;
  PH.move=function(dt,down){if(!PH.on)return;const P=game.p;
@@ -5788,6 +5790,357 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
    setInterval(()=>{try{apply();if(hero.mt&&hero.mk==='horse'&&!hero.mt.userData.anReal)horsify(hero.mt,{mount:true,tint:MOUNTS.horse.c})}catch(e){}},3000)}).catch(e=>console.warn('[ANIMALS] تعذّر تحميل الحصان',e));
  if(document.readyState==='complete')setTimeout(go,2500);else addEventListener('load',()=>setTimeout(go,2500));
 }catch(e){console.warn('animals',e)}})();
+
+// ===== 🚗 نظام المركبات والركّاب (٣٠ ديسمبر — طلب الوليد) =====
+// ١) مقياس السيارات = مقياس الشخصيات (MOD.CHS) عشان تكون النسب واقعية، وكل سيارة فيها مقصورة: طبلون، مقاعد، دركسون، دواسات، باب سائق يفتح
+// ٢) الركّاب: الشخصية الحقيقية تقعد في مقعد السائق بإحداثيات السيارة نفسها، وضعية جلوس بعظام الهيكل + IK لليدين (على الدركسون وتلف معاه) والرجلين (على الدواسات)
+//    + فحص تلقائي للمسافة بين الراس والسقف (يعدّل ارتفاع المقعد وميلانه لين ما يصير فيه اختراق) + دخول ونزول من الباب
+// ٣) فيزياء حقيقية لسيارة اللاعب (Rapier: جسم صلب + ٤ عجلات بتعليق شعاعي، نوابض وممتصات، احتكاك جانبي/طولي، محرك بمنحنى عزم وناقل حركة تلقائي)
+// ٤) أنوار فرامل/رجوع/إشارات، كاميرات (مطاردة/داخلية/غطاء/سينمائية)، صوت محرك حسب الدورات، سائقين حقيقيين لسيارات المرور
+(function(){try{
+ if(typeof realCar!=='function'||typeof MOD==='undefined')return;
+ const VS=MOD.CHS||1.45;const VEH=window.VEH={VS,on:false,cam:0,dbg:{},occ:new Map(),cars:new Set()};
+ const V3=THREE.Vector3,Qt=THREE.Quaternion;const v1=new V3(),v2=new V3(),v3=new V3(),v4=new V3(),v5=new V3(),q1=new Qt(),q2=new Qt(),q3=new Qt(),UPV=new V3(0,1,0);
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ // ---------- ١) هيكل السيارة: مقياس + مقصورة ----------
+ const IM={};const imat=(k,f)=>IM[k]||(IM[k]=f());
+ const BXG=new THREE.BoxGeometry(1,1,1);
+ function roofUnderFn(S){const c=S.cab.map(([u,v])=>[-u,v]);// z (للأمام موجب) ، y
+  return z=>{if(z>c[0][0]||z<c[3][0])return c[0][1];for(let i=0;i<3;i++){const a=c[i],b=c[i+1];if(z<=a[0]&&z>=b[0]){const k=(a[0]-z)/Math.max(1e-4,a[0]-b[0]);return a[1]+(b[1]-a[1])*k-.07}}return c[0][1]}}
+ function layoutOf(kind){carInit();const S=CAR_SPEC[kind]||CAR_SPEC.sedan;const zf=-S.cab[0][0],belt=S.cab[0][1];
+  const floorY=S.body[0][1]+.02,dx=S.W*.23,wheelZ=zf-.46,wheelY=belt-.02;
+  const rec0={sport:.42,lux:.3,sedan:.32,taxi:.32,patrol:.32,suv:.26,pickup:.27}[kind]||.3;
+  return {S,zf,belt,floorY,dx,wheelZ,wheelY,rec0,roofUnder:roofUnderFn(S),cabHW:(S.W-.3)/2-.1}}
+ VEH.layoutOf=layoutOf;try{VEH.DRV=DRV}catch(e){}
+ function upgrade(g,kind){if(!g||g.userData.veh)return g;carInit();const L=layoutOf(kind),S=L.S;
+  const wheels=g.userData.wheels||[];const inner=new THREE.Group();inner.scale.setScalar(VS);const chassis=new THREE.Group();inner.add(chassis);
+  for(const c of [...g.children]){if(wheels.includes(c))inner.add(c);else chassis.add(c)}g.add(inner);
+  const dk=imat('dash',()=>new THREE.MeshStandardMaterial({color:0x1b1c1f,roughness:.62,metalness:.05}));
+  const lea=imat('lea',()=>new THREE.MeshStandardMaterial({color:0x2a211b,roughness:.48,metalness:0}));
+  const trim=imat('trim',()=>new THREE.MeshStandardMaterial({color:0x8c8f94,roughness:.3,metalness:.85}));
+  const bx=(m,sx,sy,sz,x,y,z,par=chassis,rx=0)=>{const o=new THREE.Mesh(BXG,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=false;o.receiveShadow=true;o.userData.noColl=1;par.add(o);return o};
+  // طبلون + كونسول وسط
+  bx(dk,S.W-.34,.2,.42,0,L.belt-.1,L.zf-.2);bx(dk,.22,.3,.9,0,L.floorY+.18,L.zf-.75);bx(trim,S.W-.5,.015,.02,0,L.belt-.005,L.zf-.41);
+  // عدّاد السرعة (خلف الدركسون)
+  const gc=document.createElement('canvas');gc.width=gc.height=128;{const c=gc.getContext('2d');c.fillStyle='#08090b';c.fillRect(0,0,128,128);c.strokeStyle='#cfd6de';c.lineWidth=2;c.beginPath();c.arc(64,70,50,Math.PI*.8,Math.PI*2.2);c.stroke();for(let i=0;i<=10;i++){const a=Math.PI*.8+i/10*Math.PI*1.4;c.beginPath();c.moveTo(64+Math.cos(a)*42,70+Math.sin(a)*42);c.lineTo(64+Math.cos(a)*50,70+Math.sin(a)*50);c.stroke()}}
+  const gm=imat('gauge',()=>new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc)}));const gp=new THREE.Mesh(new THREE.PlaneGeometry(.2,.2),gm);gp.position.set(L.dx,L.belt+.005,L.zf-.36);gp.rotation.set(-.35,Math.PI,0);chassis.add(gp);
+  const ndl=bx(imat('ndl',()=>new THREE.MeshBasicMaterial({color:0xff5a1f})),.006,.085,.004,0,.035,0,new THREE.Group());const ng=ndl.parent;ng.position.copy(gp.position);ng.position.z+=.004;ng.rotation.copy(gp.rotation);chassis.add(ng);ndl.position.set(0,.04,0);
+  // الدركسون: محور مائل + طوق + أذرع + عمود
+  const wp=new THREE.Group();wp.position.set(L.dx,L.wheelY,L.wheelZ);wp.rotation.x=-.42;chassis.add(wp);const ws=new THREE.Group();wp.add(ws);
+  const rim=new THREE.Mesh(imat('wrg',()=>new THREE.TorusGeometry(.19,.018,8,28)),lea);ws.add(rim);for(const a of[0,2.1,-2.1]){const s=bx(dk,.022,.17,.016,0,0,0,ws);s.rotation.z=a;s.position.set(Math.sin(a)*.085,-Math.cos(a)*.085,0)}
+  bx(dk,.07,.07,.03,0,0,.01,ws);const col=bx(dk,.05,.05,.32,0,0,.17,wp);
+  // المقاعد (السائق + الراكب + الخلفي) — تنحط مكانها بعد حساب الوضعية
+  const seats=[];for(const sx of[1,-1]){const sg=new THREE.Group();chassis.add(sg);bx(lea,.5,.12,.5,0,-.06,.07,sg);const bk=bx(lea,.5,.62,.11,0,.3,-.2,sg);bk.rotation.x=-.3;bx(lea,.3,.16,.08,0,.68,-.3,sg);sg.position.set(sx*L.dx,L.floorY+.24,L.wheelZ-.62);seats.push(sg)}
+  if(L.wheelZ-.62-.95>-S.cab[3][0]+.1||kind==='suv'||kind==='lux')bx(lea,S.W-.5,.14,.5,0,L.floorY+.2,L.wheelZ-1.62);
+  // دواسات
+  for(const px of[.1,-.06,-.2])bx(trim,.06,.1,.02,L.dx+px,L.floorY+.08,L.zf-.08,chassis,.6);
+  // باب السائق (يفتح ويسكّر وقت الدخول والنزول)
+  const doorZ1=L.zf-.06,doorZ0=L.wheelZ-1.25,dl=doorZ1-doorZ0,y0=S.body[0][1]+.16,y1=L.belt-.04;const dpv=new THREE.Group();dpv.position.set(S.W/2-.002,0,doorZ1);chassis.add(dpv);
+  const bodyMat=(()=>{let m=null;chassis.traverse(o=>{if(!m&&o.isMesh&&o.material&&o.material.clearcoat!==undefined&&o.material.transparent!==true)m=o.material});return m||dk})();
+  const dpn=bx(bodyMat,.016,y1-y0,dl,0,(y0+y1)/2,-dl/2,dpv);dpn.castShadow=true;bx(dk,.012,(y1-y0)*.8,dl*.9,-.024,(y0+y1)/2,-dl/2,dpv);bx(trim,.02,.03,.14,.022,y1-.12,-dl+.25,dpv);
+  // الزجاج: شفاف بلون خفيف (يبيّن السائق والمقصورة)
+  chassis.traverse(o=>{if(o.isMesh&&o.material&&o.material.transparent&&o.material.isMeshPhysicalMaterial&&!o.material.userData.vGlass){const m=o.material;if(!IM.glass){IM.glass=m;m.opacity=.24;m.color.setHex(0x6f8590);m.metalness=0;m.roughness=.04;m.envMapIntensity=.85;m.depthWrite=false;m.userData.vGlass=1;m.needsUpdate=true}o.renderOrder=3}});
+  // أنوار لكل سيارة: فرامل، رجوع، إشارات، أمامية
+  const lights={brk:[],rev:[],indL:[],indR:[],head:[]};
+  chassis.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){const e=o.material.emissive.getHex();if(e===0xa00000)lights.brk.push(o);else if(e===0xfff4d6)lights.head.push(o)}});
+  const brkM=new THREE.MeshStandardMaterial({color:0xd01010,emissive:0xa00000,emissiveIntensity:.9});lights.brk.forEach(o=>o.material=brkM);lights.brkM=brkM;
+  const revM=new THREE.MeshStandardMaterial({color:0xf4f4f4,emissive:0xffffff,emissiveIntensity:0});const indM=[0,1].map(()=>new THREE.MeshStandardMaterial({color:0xff9a1a,emissive:0xff8a00,emissiveIntensity:0}));
+  const fr=Math.max(...S.body.map(p=>-p[0])),rr=Math.min(...S.body.map(p=>-p[0]));const ty=(S.body[S.body.length-3][1]+S.body[S.body.length-4][1])/2,hy=(S.body[2][1]+S.body[3][1])/2;
+  for(const s of[-1,1]){bx(revM,.14,.06,.04,s*(S.W/2-.62),ty-.1,rr-.005);const im=indM[s>0?0:1];bx(im,.12,.06,.04,s*(S.W/2-.1),hy-.02,fr-.03);bx(im,.1,.05,.04,s*(S.W/2-.08),ty+.04,rr-.008);bx(im,.05,.03,.12,s*(S.W/2+.15),L.belt+.1,L.zf-.08)}
+  lights.revM=revM;lights.indM=indM;
+  const veh={kind,L,S,inner,chassis,wheels,wheelPivot:wp,wheelSpin:ws,needle:ndl,door:dpv,seats,lights,steer:0,lastYaw:null,occ:null};
+  g.userData.veh=veh;VEH.cars.add(g);return g}
+ VEH.upgrade=upgrade;
+ // نلف realCar (فوق تغليف الفيزياء اللي يوسمها hkCar)
+ {const _rc=realCar;realCar=function(kind,opt){const o=Object.assign({},opt||{});const wantDrv=!!o.drv;o.drv=false;const g=_rc.call(this,kind,o);try{upgrade(g,kind);if(kind==='patrol'&&wantDrv)g.userData.npcDrv='police'}catch(e){console.warn('veh upgrade',e)}return g}}
+ try{const _cm=carMesh;carMesh=function(k){return realCar(k)};const _pm=patrolMesh;patrolMesh=function(d){return realCar('patrol',{drv:!!d})}}catch(e){}
+ // بصمة التصادم القديمة للسيارة تكبر بنفس المقياس
+ try{for(const p of CAR_PTS){p[0]*=VS;p[1]*=VS}}catch(e){}
+ // السيارات اللي انبنت قبل (مرور الداون تاون + سيارات GTA): نبنيها من جديد بنفس النوع
+ function rebuildExisting(){let n=0;try{for(const c of [...(MOD.dt||[]),...((typeof GTA!=='undefined'&&GTA.cars)||[]),...((typeof GTA!=='undefined'&&GTA.parked)||[])])if(c&&c.g&&c.kind&&!c.g.userData.vKind)c.g.userData.vKind=c.kind}catch(e){}
+  const L=[];scene.traverse(o=>{if(o.userData&&o.userData.wheels&&!o.userData.veh)L.push(o)});
+  for(const g of L){const kind=g.userData.vKind||guessKind(g);
+   // السائق البدائي القديم (صندوق + كرة) في سيارات الدورية: يتشال ويحل محله سائق حقيقي
+   for(const c of [...g.children]){const gt=c.geometry&&c.geometry.type;if(gt==='SphereGeometry'&&c.geometry.parameters&&Math.abs(c.geometry.parameters.radius-.15)<1e-3){g.remove(c);g.userData.npcDrv='police';g.userData.vKind='patrol'}
+    else if(gt==='BoxGeometry'&&c.scale&&((Math.abs(c.scale.x-.46)<1e-3&&Math.abs(c.scale.y-.4)<1e-3)||(Math.abs(c.scale.x-.3)<1e-3&&Math.abs(c.scale.y-.06)<1e-3&&Math.abs(c.position.y-1.52)<1e-3)))g.remove(c)}
+   try{upgrade(g,g.userData.vKind||kind);n++}catch(e){console.warn('veh rebuild',e)}}return n}
+ function guessKind(g){let L=0;try{const b=new THREE.Box3().setFromObject(g),s=b.getSize(v1);L=Math.max(s.x,s.z);var H=s.y}catch(e){}return H>1.75?'suv':L>5?'lux':H<1.25?'sport':'sedan'}
+ {const _rc=realCar;realCar=function(kind,opt){const g=_rc.apply(this,arguments);g.userData.vKind=kind;return g}}
+
+ // ---------- ٢) الركّاب: جلوس + IK ----------
+ const BN={pel:'Bip01_Pelvis',sp:'Bip01_Spine1',sp2:'Bip01_Spine2',nk:'Bip01_Neck',hd:'Bip01_Head',lt:'Bip01_L_Thigh',lc:'Bip01_L_Calf',lf:'Bip01_L_Foot',rt:'Bip01_R_Thigh',rc:'Bip01_R_Calf',rf:'Bip01_R_Foot',lu:'Bip01_L_UpperArm',lfa:'Bip01_L_Forearm',lh:'Bip01_L_Hand',ru:'Bip01_R_UpperArm',rfa:'Bip01_R_Forearm',rh:'Bip01_R_Hand'};
+ const bone=(r,k)=>r.Bn&&r.Bn[BN[k]];
+ const pa=new V3(),pb=new V3(),pc=new V3(),tm=new V3(),pp=new V3(),bd=new V3(),en=new V3(),pq=new Qt(),dq=new Qt();
+ function rotTo(b,from,to){if(from.lengthSq()<1e-10||to.lengthSq()<1e-10)return;dq.setFromUnitVectors(from.normalize(),to.normalize());b.parent.getWorldQuaternion(pq);const inv=q3.copy(pq).invert();inv.multiply(dq).multiply(pq);b.quaternion.premultiply(inv);b.updateMatrixWorld(true)}
+ function ik2(A,B,C,T,P){A.getWorldPosition(pa);B.getWorldPosition(pb);C.getWorldPosition(pc);const la=pa.distanceTo(pb),lb=pb.distanceTo(pc);
+  tm.subVectors(T,pa);let d=tm.length();d=clamp(d,Math.abs(la-lb)+1e-3,la+lb-1e-3);const dir=tm.normalize();
+  pp.subVectors(P,pa);pp.addScaledVector(dir,-pp.dot(dir));if(pp.lengthSq()<1e-8)pp.set(0,1,0);pp.normalize();
+  const ca=clamp((la*la+d*d-lb*lb)/(2*la*d),-1,1),sa=Math.sqrt(1-ca*ca);bd.copy(pa).addScaledVector(dir,ca*la).addScaledVector(pp,sa*la);
+  rotTo(A,v4.subVectors(pb,pa),v5.subVectors(bd,pa));B.getWorldPosition(pb);C.getWorldPosition(pc);en.copy(pa).addScaledVector(dir,d);rotTo(B,v4.subVectors(pc,pb),v5.subVectors(en,pb))}
+ // قياسات الشخصية (بوحدات السيارة الحقيقية) مرة وحدة لكل موديل
+ const MEAS={};
+ function measure(r){const k=r.key+'|'+(r.h||1).toFixed(3);if(MEAS[k])return MEAS[k];const ch=VEH._mroot||(VEH._mroot=new THREE.Group());if(!ch.parent)scene.add(ch);ch.position.set(0,-500,0);ch.scale.setScalar(VS);ch.updateMatrixWorld(true);
+  const par=r.root.parent,ps=r.root.position.clone(),pr=r.root.quaternion.clone(),sc=r.root.scale.x;ch.add(r.root);r.root.position.set(0,0,0);r.root.quaternion.identity();r.root.scale.setScalar(stdS(r)/VS);
+  try{const A=r.A;for(const n in A)A[n].setEffectiveWeight(n==='Idle'?1:0);r.mx.update(0)}catch(e){}r.root.updateMatrixWorld(true);
+  const ks=stdS(r)/VS;r.root.updateMatrixWorld(true);const P=n=>{const b=bone(r,n);b.updateWorldMatrix(true,false);v1.setFromMatrixPosition(b.matrixWorld);return r.root.worldToLocal(v1.clone()).multiplyScalar(ks)};const pel=P('pel'),hd=P('hd'),lu=P('lu'),lfa=P('lfa'),lh=P('lh'),lt=P('lt'),lc=P('lc'),lf=P('lf');
+  const Ht=(r.f?1.66:1.78)*(r.h||1);const m={pelY:pel.y,headAbove:hd.y-pel.y,shAbove:lu.y-pel.y,shX:Math.abs(lu.x),arm:lu.distanceTo(lfa)+lfa.distanceTo(lh),leg:lt.distanceTo(lc)+lc.distanceTo(lf),hipX:Math.abs(lt.x),H:Ht};m.headR=clamp(Ht-hd.y,.1,.24);
+  if(par)par.add(r.root);else ch.remove(r.root);r.root.position.copy(ps);r.root.quaternion.copy(pr);r.root.scale.setScalar(sc);return MEAS[k]=m}
+ // تخطيط المقعد لكل (نوع سيارة × موديل): المقعد بمسافة الذراعين من الدركسون، والراس تحت السقف
+ const LAY={};
+ function seatLayout(car,r){const V=car.userData.veh;const k=V.kind+'|'+r.key+'|'+(r.h||1).toFixed(3);if(LAY[k])return LAY[k];const L=V.L,m=measure(r);let rec=L.rec0,hipY=L.floorY+.3,hipZ=L.wheelZ-.62;
+  for(let it=0;it<12;it++){const sy=hipY+m.shAbove*Math.cos(rec),dy=L.wheelY-sy;const reach=.8*m.arm;const dz=Math.sqrt(Math.max(.01,reach*reach-dy*dy));hipZ=L.wheelZ-dz+m.shAbove*Math.sin(rec);
+   const hz=hipZ-m.headAbove*Math.sin(rec),top=L.roofUnder(hz)-.035;let want=top-m.headAbove*Math.cos(rec)-m.headR*Math.cos(rec);const lo=L.floorY+(V.kind==='sport'?.03:.08);if(want<lo){hipY=lo;rec=Math.min(.75,rec+.05)}else hipY=Math.min(want,L.floorY+.36)}
+  const footY=L.floorY+.06;const fz=hipZ+Math.sqrt(Math.max(.04,(.88*m.leg)**2-(hipY-footY)**2));
+  return LAY[k]={hipY,hipZ,rec,footY,footZ:Math.min(fz,L.zf+.3),m,adj:0}}
+ VEH.seatLayout=seatLayout;
+ const SAVE=['pel','sp','sp2','hd','lt','lc','lf','rt','rc','rf','lu','lfa','lh','ru','rfa','rh'];
+ const tq=[],sq=[];for(let i=0;i<SAVE.length;i++){tq.push(new Qt());sq.push(new Qt())}
+ function poseSeated(r,car,role,w,dt){const V=car.userData.veh,L=V.L,lay=seatLayout(car,r),ch=V.chassis,m=lay.m;const side=role==='pass'?-1:1;const sx=side*L.dx;
+  r.root.scale.setScalar(stdS(r)/VS);// rbSwap يرجّع المقياس الأصلي: نثبّته كل إطار
+  // الحركة الأساسية: تنفّس هادي
+  try{const A=r.A;for(const n in A)A[n].setEffectiveWeight(n==='Idle'?1:0);r.mx.update(dt)}catch(e){}
+  // موضع الجذر: الحوض فوق نقطة المقعد + ميلان الظهر
+  const hipL=v2.set(sx,lay.hipY,lay.hipZ);
+  if(w<1&&r.occOut){const o=r.occOut;const k=w;r.root.position.lerpVectors(o.p,hipL,0);q1.setFromEuler(new THREE.Euler(-lay.rec,0,0));r.root.quaternion.slerpQuaternions(o.q,q1,k)}else r.root.quaternion.setFromEuler(new THREE.Euler(-lay.rec,0,0));
+  r.root.position.set(0,0,0);r.root.updateMatrixWorld(true);const pel=bone(r,'pel');pel.getWorldPosition(v1);ch.worldToLocal(v1);
+  if(w<1&&r.occOut){const o=r.occOut;tm.copy(hipL).sub(v1);v3.copy(o.p).lerp(tm,w);r.root.position.copy(v3)}else r.root.position.copy(hipL).sub(v1);r.root.updateMatrixWorld(true);
+  if(w<=0)return;
+  for(let i=0;i<SAVE.length;i++){const b=bone(r,SAVE[i]);if(b)sq[i].copy(b.quaternion)}
+  // الرجلين على الدواسات
+  const W=n=>ch.localToWorld(n);
+  for(const s of[1,-1]){const T=bone(r,s>0?'lt':'rt'),C=bone(r,s>0?'lc':'rc'),F=bone(r,s>0?'lf':'rf');if(!T||!C||!F)continue;const fx=sx+(s*(r.f?.1:.12))*1+(role==='pass'?0:(s>0?.05:-.02));
+   const tgt=W(v3.set(fx,lay.footY+.03,lay.footZ));T.getWorldPosition(v1);const pole=v4.copy(v1).add(W(v5.set(0,0,0)).negate().add(W(new V3(s*.05,.6,.5))));ik2(T,C,F,tgt.clone(),pole.clone())}
+  // اليدين على الدركسون (السائق) أو على الفخذ (الراكب)
+  const steer=V.steer||0;
+  for(const s of[1,-1]){const U=bone(r,s>0?'lu':'ru'),Fa=bone(r,s>0?'lfa':'rfa'),H=bone(r,s>0?'lh':'rh');if(!U||!Fa||!H)continue;let tgt;
+   if(role==='drv'){const a=s*1.05-steer*2.4*.42;v3.set(Math.sin(a)*.19,Math.cos(a)*.19,-.02);V.wheelPivot.localToWorld(tgt=v3.clone())}
+   else tgt=W(new V3(sx+s*.16,lay.hipY+.12,lay.hipZ+.34));
+   U.getWorldPosition(v1);const pole=v1.clone().add(W(new V3(s*.35,-.6,-.1)).sub(W(new V3(0,0,0))));ik2(U,Fa,H,tgt,pole)}
+  // الراس يلتفت شوي مع الدركسون، ويلتفت ورا وقت الرجوع
+  const hd=bone(r,'hd');if(hd){const look=(role==='drv'?(-steer*.35+(V.rev?.7:0)):.1*Math.sin(performance.now()/2300));q1.setFromAxisAngle(UPV,look);hd.parent.getWorldQuaternion(pq);ch.getWorldQuaternion(q2);q3.copy(pq).invert().multiply(q2).multiply(q1).multiply(q2.invert()).multiply(pq);hd.quaternion.premultiply(q3)}
+  if(w<1)for(let i=0;i<SAVE.length;i++){const b=bone(r,SAVE[i]);if(!b)continue;tq[i].copy(b.quaternion);b.quaternion.copy(sq[i]).slerp(tq[i],w)}
+  r.root.updateMatrixWorld(true);
+  // فحص المسافة بين الراس والسقف (وعرض المقصورة) — تصحيح تلقائي
+  if(w>=1&&hd){const o=v1.set(0,m.headR,0);hd.getWorldPosition(v3);ch.worldToLocal(v3);const topY=v3.y+m.headR*Math.cos(lay.rec),lim=L.roofUnder(v3.z-m.headR*Math.sin(lay.rec))-.012;
+   const cl=lim-topY;V.clear=cl;V.headX=v3.x;if(cl<0&&lay.adj<40){lay.adj++;if(lay.hipY>L.floorY+.1)lay.hipY=Math.max(L.floorY+.1,lay.hipY+cl-.005);else lay.rec=Math.min(.8,lay.rec+.03)}}}
+ VEH.poseSeated=poseSeated;
+ // ربط شخصية بسيارة (أو فكّها) — يشتغل للاعب والسائقين واللاعبين الثانيين
+ const stdS=r=>(r.T&&r.T.scale||1)*(r.h||1)*(MOD.CHS||1);
+ function attach(r,car,role){if(!r||!r.root||!car||!car.userData.veh)return;const V=car.userData.veh;r.baseS=stdS(r);
+  if(r.root.parent!==V.chassis){if(!r.home&&r.root.parent&&r.root.parent!==V.chassis)r.home=r.root.parent;V.chassis.add(r.root);r.root.scale.setScalar(r.baseS/VS)}
+  r.seated=true;r.occCar=car;r.occRole=role||'drv';r.root.visible=true;VEH.occ.set(r,car);if(role!=='pass')V.occ=r}
+ function detach(r,home){if(!r||!r.root)return;const car=r.occCar;if(car&&car.userData.veh&&car.userData.veh.occ===r)car.userData.veh.occ=null;VEH.occ.delete(r);r.seated=false;r.occCar=null;r.occAnim=null;r.occOut=null;
+  const h=home||r.home;if(h){h.add(r.root)}else if(r.root.parent)r.root.parent.remove(r.root);r.root.position.set(0,0,0);r.root.quaternion.identity();r.root.scale.setScalar(stdS(r));r.home=null;try{const hd=bone(r,'hd');if(hd)hd.scale.setScalar(1)}catch(e){}}
+ VEH.attach=attach;VEH.detach=detach;
+ // ---------- ٣) فيزياء سيارة اللاعب (Rapier Raycast Vehicle) ----------
+ // لكل فئة خصائصها: الكتلة، أقصى سرعة، تسارع الغيار الأول، النوابض، الاحتكاك، زاوية التوجيه، نوع الدفع، الغيارات
+ const CLS={
+  sedan:{m:1450,vmax:27,a1:11,k:80,cz:.32,rz:.5,mu:1.9,steer:.6,drive:'f',gears:[3.4,2.05,1.38,1.0,.8],brake:1.0,cgY:.42,rpmMax:6500,idle:800,snd:[.5,1]},
+  taxi:{m:1500,vmax:26,a1:10.5,k:78,cz:.32,rz:.5,mu:1.85,steer:.6,drive:'f',gears:[3.4,2.05,1.38,1.0,.8],brake:1.0,cgY:.42,rpmMax:6200,idle:800,snd:[.48,1]},
+  patrol:{m:1600,vmax:32,a1:12.5,k:92,cz:.34,rz:.52,mu:2.0,steer:.58,drive:'r',gears:[3.2,2.0,1.4,1.05,.82],brake:1.15,cgY:.42,rpmMax:6400,idle:750,snd:[.42,1.5]},
+  lux:{m:2050,vmax:35,a1:12,k:70,cz:.36,rz:.56,mu:2.0,steer:.55,drive:'a',gears:[4.0,2.6,1.75,1.3,1.0,.78],brake:1.2,cgY:.45,rpmMax:6300,idle:650,snd:[.36,2]},
+  suv:{m:2250,vmax:28,a1:9.5,k:60,cz:.3,rz:.45,mu:1.75,steer:.55,drive:'a',gears:[3.6,2.2,1.5,1.1,.85],brake:.95,cgY:.62,rpmMax:5600,idle:700,snd:[.32,1.3]},
+  sport:{m:1350,vmax:42,a1:15,k:115,cz:.42,rz:.6,mu:2.35,steer:.52,drive:'r',gears:[3.1,2.15,1.6,1.25,1.0,.84],brake:1.35,cgY:.36,rpmMax:8200,idle:950,snd:[.62,3]},
+  pickup:{m:2100,vmax:27,a1:9,k:65,cz:.3,rz:.46,mu:1.7,steer:.55,drive:'r',gears:[3.8,2.3,1.5,1.1,.85],brake:.9,cgY:.6,rpmMax:5200,idle:700,snd:[.28,1.1]}};
+ VEH.CLS=CLS;
+ const SURF={asphalt:{mu:1,roll:1,n:'إسفلت'},concrete:{mu:.95,roll:1.05,n:'خرسانة'},stone:{mu:.85,roll:1.15,n:'حجر'},sand:{mu:.58,roll:3.2,n:'رمل'},grass:{mu:.68,roll:2,n:'عشب'},wet:{mu:.7,roll:1,n:'إسفلت مبلول'}};
+ VEH.SURF=SURF;const sCache=new Map();
+ function surfAt(x,z){const k=Math.floor(x/4)+','+Math.floor(z/4);let s=sCache.get(k);if(s)return s;s='sand';
+  try{if(Math.hypot(x,z)<57)s='stone';else{if(typeof RN!=='undefined'){for(const [cx,cz,ang,len,ty] of RN.segs){const w=(ty==='A'?11:ty==='C'?7:5.5)/2+.6,dx=x-cx,dz=z-cz,sa=Math.sin(ang),ca=Math.cos(ang);const along=dx*sa+dz*ca,across=dx*ca-dz*sa;if(Math.abs(along)<=len/2+1&&Math.abs(across)<=w){s='asphalt';break}}
+     if(s==='sand')for(const [rx,rz,rr] of RN.rb||[])if(Math.hypot(x-rx,z-rz)<rr+6){s='asphalt';break}}
+    if(s==='sand'&&MOD.roads)for(const r of MOD.roads)if(x>r[0]-3&&x<r[2]+3&&z>r[1]-3&&z<r[3]+3){s='asphalt';break}
+    if(s==='sand'&&MOD.inWide&&MOD.inWide(x,z))s='concrete';if(s==='sand'&&Math.hypot(x,z)<250)s='stone'}}catch(e){}
+  if(sCache.size>20000)sCache.clear();sCache.set(k,s);return s}
+ VEH.surfAt=surfAt;
+ const PV={};// حالة سيارة اللاعب
+ let R=null,Wd=null,G=null;
+ const grp=m=>(((m&0xffff)<<16)|0xffff)>>>0,qry=m=>((0xffff<<16)|(m&0xffff))>>>0;
+ function buildBody(car){const V=car.userData.veh,S=V.S,c=CLS[V.kind]||CLS.sedan;R=PHYS.R;Wd=PHYS.W;G=PHYS.G;
+  const rW=S.r*VS,L=S.L*VS,Wd2=S.W*VS;const yaw=hero.g.rotation.y;q1.setFromAxisAngle(UPV,yaw);const p=hero.g.position;
+  const bd=R.RigidBodyDesc.dynamic().setTranslation(p.x,p.y+.05,p.z).setRotation({x:q1.x,y:q1.y,z:q1.z,w:q1.w}).setLinearDamping(.02).setAngularDamping(.35).setCcdEnabled(true).setCanSleep(false);
+  const b=Wd.createRigidBody(bd);
+  const bodyTop=Math.max(...S.body.map(q=>q[1]))*VS,bot=(S.r*.9)*VS,cabTop=Math.max(...S.cab.map(q=>q[1]))*VS;const zf=-S.cab[0][0]*VS,zr=-S.cab[3][0]*VS;
+  const mk=(hx,hy,hz,x,y,z)=>{const cd=R.ColliderDesc.cuboid(hx,hy,hz).setTranslation(x,y,z).setDensity(0).setFriction(.55).setRestitution(.08).setCollisionGroups((((G.CAR&0xffff)<<16)|(0xffff&~G.PLAYER))>>>0);return Wd.createCollider(cd,b)};
+  const cols=[mk(Wd2/2-.04,(bodyTop-bot)/2,L/2-.05,0,(bodyTop+bot)/2,(Math.max(...S.body.map(q=>-q[0]))+Math.min(...S.body.map(q=>-q[0])))/2*VS),mk((S.W-.36)*VS/2,(cabTop-bodyTop)/2,(zf-zr)/2-.1,0,(cabTop+bodyTop)/2,(zf+zr)/2)];
+  // الكتلة ومركز الثقل (منخفض) وعزم القصور الذاتي
+  const I={x:c.m*(L*L+(bodyTop*bodyTop))/12*.9,y:c.m*(L*L+Wd2*Wd2)/12,z:c.m*(Wd2*Wd2+bodyTop*bodyTop)/12*.9};
+  b.setAdditionalMassProperties(c.m,{x:0,y:c.cgY*VS,z:0},I,{x:0,y:0,z:0,w:1},true);
+  const vc=Wd.createVehicleController(b);try{b.setEnabled(true);b.wakeUp()}catch(e){}vc.indexUpAxis=1;try{vc.setIndexForwardAxis=2}catch(e){}try{vc.indexForwardAxis=2}catch(e){}
+  const trav=.24*VS,sag=26/(4*c.k);const wb=S.wb*VS,tr=(S.W/2-.2)*VS;
+  const wl=[[tr,wb],[-tr,wb],[tr,-wb],[-tr,-wb]];// أمام يسار، أمام يمين، خلف يسار، خلف يمين
+  for(const [x,z] of wl){vc.addWheel({x,y:rW+trav,z},{x:0,y:-1,z:0},{x:-1,y:0,z:0},trav+sag,rW)}
+  for(let i=0;i<4;i++){vc.setWheelSuspensionStiffness(i,c.k);vc.setWheelSuspensionCompression(i,c.cz*2*Math.sqrt(c.k));vc.setWheelSuspensionRelaxation(i,c.rz*2*Math.sqrt(c.k));vc.setWheelMaxSuspensionForce(i,c.m*26*1.6);vc.setWheelMaxSuspensionTravel(i,trav*1.2);vc.setWheelFrictionSlip(i,c.mu);vc.setWheelSideFrictionStiffness(i,1.0)}
+  // المحرك وناقل الحركة: النسبة النهائية تخلي أقصى سرعة عند حد الدورات في آخر غيار
+  const gTop=c.gears[c.gears.length-1],eff=.88;const fd=(c.rpmMax*.97/60*2*Math.PI*rW)/(c.vmax*gTop);const tn=x=>Math.max(.2,.55+1.3*x-1.1*x*x);
+  const Tmax=c.a1*c.m*rW/(c.gears[0]*fd*eff*tn(.45));const Ftop=Tmax*tn(.97)*gTop*fd*eff/rW;const cd=Ftop*.92/(c.vmax*c.vmax);
+  Object.assign(PV,{car,V,c,b,vc,cols,rW,fd,eff,Tmax,cd,tn,gear:1,shiftT:0,rpm:c.idle,thr:0,brk:0,st:0,hb:0,yaw,prev:{p:new V3(p.x,p.y,p.z),q:q1.clone()},cur:{p:new V3(p.x,p.y,p.z),q:q1.clone()},lastV:new V3(),good:new V3(p.x,p.y,p.z),goodQ:q1.clone(),flipT:0,surf:'asphalt',slip:0,imp:0,t:0,dn:wl.length});
+  try{DRV.gear=1;drvUI()}catch(e){}
+  VEH.dbg.body={m:c.m,fd:+fd.toFixed(2),Tmax:Math.round(Tmax),cd:+cd.toFixed(2),rW:+rW.toFixed(2)};return PV}
+ function freeBody(){if(!PV.b)return;try{Wd.removeVehicleController(PV.vc)}catch(e){}try{Wd.removeRigidBody(PV.b)}catch(e){}PV.b=null;PV.vc=null;PV.car=null}
+ VEH.PV=PV;
+ // قراءة الأوامر (كيبورد + دركسون اللمس + دواسات اللمس) بدل الحركة المباشرة القديمة
+ function readInput(dt,k){const kb=(k('KeyA')||k('ArrowLeft')?1:0)-(k('KeyD')||k('ArrowRight')?1:0);DRV.kst+=(kb-DRV.kst)*Math.min(1,dt*(kb?3:6));
+  if(!DRV.wDrag)DRV.wheelA*=Math.max(0,1-dt*3.5);const st=clamp(DRV.kst-DRV.wheelA/(Math.PI*1.5),-1,1);
+  const kg=k('KeyW')||k('ArrowUp'),kbk=k('KeyS')||k('ArrowDown');const v=PV.vf||0;
+  if(kbk&&!DRV.brk&&v<.4&&DRV.gear===1){DRV.revT=(DRV.revT||0)+dt;if(DRV.revT>.35){DRV.gear=-1;drvUI()}}else if(kg&&DRV.gear===-1&&v>-.4&&!DRV.gas){DRV.gear=1;drvUI()}if(!kbk)DRV.revT=0;
+  const gas=DRV.gas||kg||(DRV.gear===-1&&kbk&&!DRV.brk),brk=DRV.brk||(DRV.gear===1&&kbk)||(DRV.gear===-1&&kg);
+  // دواسات تدريجية
+  PV.thr+=((gas?1:0)-PV.thr)*Math.min(1,dt*(gas?2.8:6));PV.brk+=((brk?1:0)-PV.brk)*Math.min(1,dt*(brk?5:8));PV.hb=k('Space')?1:0;PV.st=st;DRV.st=st}
+ let lastK=null;
+ {const _dp=drvPhys;drvPhys=function(dt,k){if(VEH.on&&PV.b){lastK=k;readInput(dt,k);return}return _dp.apply(this,arguments)}}
+ {const _dm=drvMove;drvMove=function(dt){if(VEH.on&&PV.b)return;return _dm.apply(this,arguments)}}
+ // خطوة فيزياء ثابتة (٦٠ هرتز) قبل W.step
+ function preStep(h){if(!PV.b||!VEH.on)return;const b=PV.b,vc=PV.vc,c=PV.c;PV.t+=h;try{if(!b.isEnabled()){b.setEnabled(true);VEH.dbg.reEn=(VEH.dbg.reEn|0)+1}}catch(e){}
+  const lv=b.linvel();q1.set(...['x','y','z','w'].map(a=>b.rotation()[a]));const fwd=v1.set(0,0,1).applyQuaternion(q1),up=v2.set(0,1,0).applyQuaternion(q1);
+  const vf=lv.x*fwd.x+lv.y*fwd.y+lv.z*fwd.z;PV.vf=vf;const sp=Math.hypot(lv.x,lv.z);
+  const tr=b.translation();const sname=DRV.rain?'wet':surfAt(tr.x,tr.z);const sf=SURF[sname]||SURF.asphalt;PV.surf=sname;
+  for(let i=0;i<4;i++)vc.setWheelFrictionSlip(i,c.mu*sf.mu*(i>=2&&PV.hb?.35:1));
+  // التوجيه: أقل مع السرعة + رجوع ذاتي
+  const sa=PV.st*c.steer/(1+Math.abs(vf)/16);PV.steerA=sa;vc.setWheelSteering(0,sa);vc.setWheelSteering(1,sa);
+  // ناقل الحركة التلقائي + الدورات
+  const rev=DRV.gear===-1;const gr=rev?-3.3:c.gears[PV.gear-1];const wr=Math.abs(vf)/PV.rW*Math.abs(gr)*PV.fd*60/(2*Math.PI);
+  PV.rpm+=((Math.max(c.idle+(PV.gear===1||rev?PV.thr*2600:0),wr))-PV.rpm)*Math.min(1,h*12);PV.rpm=Math.min(PV.rpm,c.rpmMax*1.01);
+  if(PV.shiftT>0)PV.shiftT-=h;else if(!rev){if(PV.rpm>c.rpmMax*.9&&PV.gear<c.gears.length&&PV.thr>.3){PV.gear++;PV.shiftT=.2;drvSndShift()}else if(PV.gear>1&&wr<c.rpmMax*.36){PV.gear--;PV.shiftT=.22}}
+  let F=0;if(PV.shiftT<=0&&PV.thr>.01){const x=PV.rpm/c.rpmMax;F=x>=1?0:PV.Tmax*PV.tn(x)*PV.thr*Math.abs(gr)*PV.fd*PV.eff/PV.rW;if(rev)F=-F*.6}
+  else if(PV.thr<.01&&PV.brk<.05&&!PV.hb&&Math.abs(vf)>.5)F=-Math.sign(vf)*PV.Tmax*.12*Math.abs(gr)*PV.fd/PV.rW*(PV.rpm/c.rpmMax);// فرملة المحرك
+  // التحكم بالجر: ما نعطي أكثر من اللي تقدر عليه الكفرات
+  const dw=c.drive==='a'?[0,1,2,3]:c.drive==='f'?[0,1]:[2,3];const Nmax=c.m*26*(dw.length/4)*c.mu*sf.mu*(c.drive==='r'?.55:c.drive==='a'?.8:.9);
+  // التحكم بالثبات (ESC): لو المؤخرة تنزلق نخفف عزم المحرك
+  if(PV.slip>2.2&&Math.abs(vf)>2.5&&!PV.hb){F*=Math.max(.25,1-(PV.slip-2.2)*.25);PV.esc=1}else PV.esc=0;if(Math.abs(F)>Nmax){F=Math.sign(F)*Nmax;PV.tc=1}else PV.tc=0;
+  for(let i=0;i<4;i++)vc.setWheelEngineForce(i,dw.includes(i)?F/dw.length:0);
+  // الفرامل (ABS: نحد قوة الفرملة بالاحتكاك المتاح) + فرامل اليد للخلفيات
+  const bmax=c.m*26*c.mu*sf.mu*h*.25*.95;const bb=PV.brk*c.brake*bmax*1.0;PV.abs=PV.brk>.9&&bb>=bmax*c.brake*.99;
+  for(let i=0;i<4;i++){let v=bb*(i<2?1.15:.85);if(i>=2&&PV.hb)v=Math.max(v,bmax*2.5);if(PV.thr<.01&&PV.brk<.01&&Math.abs(vf)<.3&&!PV.hb)v=bmax*.4;vc.setWheelBrake(i,v)}
+  // مقاومة الهواء + مقاومة التدحرج (حسب السطح)
+  b.resetForces(true);const dr=PV.cd*sp,rr=.012*c.m*26*sf.roll*(sp>.2?1:0);if(sp>.05)b.addForce({x:-lv.x*dr-lv.x/sp*rr,y:0,z:-lv.z*dr-lv.z/sp*rr},true);
+  vc.updateVehicle(h,PHYS.R.QueryFilterFlags.EXCLUDE_SENSORS,qry(G.STATIC|G.GROUND),null);
+  PV.prev.p.copy(PV.cur.p);PV.prev.q.copy(PV.cur.q)}
+ function postStep(h){if(!PV.b||!VEH.on)return;const b=PV.b,t=b.translation(),r=b.rotation();
+  // البوابات والمناطق الممنوعة القديمة (منطقة الاستعراض، أسوار، الأكاديمية…) تبقى شغالة
+  let bad=false;try{q1.set(r.x,r.y,r.z,r.w);for(const [a,c] of [[1.2,2.8],[-1.2,2.8],[1.2,-2.8],[-1.2,-2.8]]){v1.set(a*VS*.75,0,c*VS*.75).applyQuaternion(q1);if(blocked(t.x+v1.x,t.z+v1.z,t.y+.5)){bad=true;break}}}catch(e){}
+  const wasBad=PV.wasBad;PV.wasBad=bad;if(bad&&wasBad){bad=false;PV.good.set(t.x,t.y,t.z)}// كانت داخل المنطقة أصلًا: نخليها تطلع
+  if(bad){VEH.dbg.nBad=(VEH.dbg.nBad|0)+1;b.setTranslation({x:PV.good.x,y:Math.max(t.y,PV.good.y),z:PV.good.z},true);const lv=b.linvel();b.setLinvel({x:-lv.x*.25,y:lv.y,z:-lv.z*.25},true);onImpact(Math.hypot(lv.x,lv.z))}
+  else{PV.good.set(t.x,t.y,t.z)}
+  const t2=b.translation(),r2=b.rotation();PV.cur.p.set(t2.x,t2.y,t2.z);PV.cur.q.set(r2.x,r2.y,r2.z,r2.w);
+  // الصدمات: تغيّر مفاجئ في السرعة = اصطدام (يستعمل نظام الأضرار والمخالفات الموجود)
+  const lv=b.linvel();v2.set(lv.x,lv.y,lv.z);let dv=v2.distanceTo(PV.lastV);
+  // اصطدام بجسم حركي (سيارة مرور): نحد التغيّر المفاجئ في السرعة عشان ما تنقذف السيارة بشكل غير واقعي
+  if(dv>7&&PV.t>.3){v3.subVectors(v2,PV.lastV).multiplyScalar(7/dv).add(PV.lastV);b.setLinvel({x:v3.x,y:Math.min(v3.y,4),z:v3.z},true);b.setAngvel({x:b.angvel().x*.5,y:b.angvel().y*.5,z:b.angvel().z*.5},true);v2.copy(v3);VEH.dbg.clampN=(VEH.dbg.clampN|0)+1}
+  if(dv>3.2&&PV.t>.6)onImpact(Math.min(dv,14));PV.lastV.copy(v2);
+  // انقلاب: لو ظلت مقلوبة ٣ ثواني ترجع على كفراتها
+  v1.set(0,1,0).applyQuaternion(PV.cur.q);if(v1.y<.2){PV.flipT+=h;if(PV.flipT>3){const yaw=PV.yaw;q2.setFromAxisAngle(UPV,yaw);b.setRotation({x:q2.x,y:q2.y,z:q2.z,w:q2.w},true);b.setTranslation({x:t2.x,y:t2.y+1.5,z:t2.z},true);b.setAngvel({x:0,y:0,z:0},true);PV.flipT=0}}else PV.flipT=0;
+  // سرعة جانبية (انزلاق) للدخان وآثار الكفرات
+  v3.set(1,0,0).applyQuaternion(PV.cur.q);PV.slip=Math.abs(lv.x*v3.x+lv.z*v3.z)}
+ function onImpact(imp){const now=performance.now();if(imp<1.2||now-DRV.lastHit<350)return;DRV.lastHit=now;DRV.shake=Math.min(1,imp/14);try{drvSnd(imp>8?'big':'small')}catch(e){}if(navigator.vibrate)try{navigator.vibrate(imp>8?180:60)}catch(e){}
+  if(imp>2.5){HOMEF.cdmg=HOMEF.cdmg||{};const d=Math.min(100,(HOMEF.cdmg[RIDE.k]|0)+Math.round(imp*1.7));HOMEF.cdmg[RIDE.k]=d;try{homeSave();drvDmgVis();drvUI()}catch(e){}
+   toast('💥 دعمة! ضرر السيارة '+AR(d)+'%'+(d>=60?' · روح الوكالة للصيانة 🔧':''),1800);if(imp>9)try{drvFine('حادث مروري (قيادة متهورة)',25,3,false)}catch(e){}
+   if(d>=100){toast('🚫 السيارة تعطّلت تمامًا… الوكالة تسحبها وتصلّحها 🔧',3800);setTimeout(()=>rideToggle(false),600)}}}
+ VEH.onImpact=onImpact;
+ VEH.testRide=k=>{if(k){RIDE.on=true;RIDE.k=k;setMount(hero,k)}else{RIDE.on=false;RIDE.k='';setMount(hero,'')}};
+ // الضرر يأثر على الأداء
+ // ---------- صوت المحرك (حسب الدورات والحمل) ----------
+ const AU={};function audio(){try{if(!AU.c){const c=(typeof ACX!=='undefined'&&ACX)||new (window.AudioContext||window.webkitAudioContext)();try{ACX=c}catch(e){}AU.c=c;const g=c.createGain();g.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;const o1=c.createOscillator(),o2=c.createOscillator();o1.type='sawtooth';o2.type='square';const g2=c.createGain();g2.gain.value=.35;o1.connect(lp);o2.connect(g2).connect(lp);lp.connect(g).connect(c.destination);o1.start();o2.start();
+   const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const ns=c.createBufferSource();ns.buffer=nb;ns.loop=true;const nf=c.createBiquadFilter();nf.type='bandpass';nf.frequency.value=1800;nf.Q.value=.8;const ng=c.createGain();ng.gain.value=0;ns.connect(nf).connect(ng).connect(c.destination);ns.start();
+   const ws=c.createBufferSource();ws.buffer=nb;ws.loop=true;const wf=c.createBiquadFilter();wf.type='highpass';wf.frequency.value=600;const wg=c.createGain();wg.gain.value=0;ws.connect(wf).connect(wg).connect(c.destination);ws.start();Object.assign(AU,{g,lp,o1,o2,ng,wg})}return AU.c.state==='running'}catch(e){return false}}
+ function drvSndShift(){try{if(!AU.c)return;const c=AU.c,t=c.currentTime;AU.g.gain.setTargetAtTime(.02,t,.02);AU.g.gain.setTargetAtTime(.09,t+.18,.05)}catch(e){}}
+ function audioTick(on){if(!on){if(AU.g){const t=AU.c.currentTime;AU.g.gain.setTargetAtTime(0,t,.1);AU.ng.gain.setTargetAtTime(0,t,.1);AU.wg.gain.setTargetAtTime(0,t,.1)}return}
+  if(!audio())return;const c=PV.c,t=AU.c.currentTime,cyl=c.snd[1]>2?8:c.snd[1]>1.4?6:4;const f=PV.rpm/60*cyl/2*c.snd[0]*2;AU.o1.frequency.setTargetAtTime(f,t,.03);AU.o2.frequency.setTargetAtTime(f*.5,t,.03);AU.lp.frequency.setTargetAtTime(500+PV.thr*2400+PV.rpm*.15,t,.05);
+  const inside=VEH.cam===1;AU.g.gain.setTargetAtTime((.035+PV.thr*.07)*(inside?.65:1),t,.05);AU.ng.gain.setTargetAtTime(Math.min(.18,Math.max(0,PV.slip-3)*.03)*(PV.surf==='sand'?.4:1),t,.05);AU.wg.gain.setTargetAtTime(Math.min(.08,Math.abs(PV.vf||0)*.0022)*(inside?.5:1),t,.1)}
+ // ---------- ٤) الأنوار ----------
+ const headL=new THREE.SpotLight(0xfff2dc,0,95,.42,.55,1.2);headL.castShadow=false;headL.visible=true;scene.add(headL);scene.add(headL.target);VEH.headL=headL;
+ function lightsTick(car,st){const V=car.userData.veh;if(!V)return;const Lg=V.lights,t=performance.now();
+  Lg.brkM.emissiveIntensity=st.brk?3.2:(night?1.4:.9);Lg.revM.emissiveIntensity=st.rev?2.6:0;
+  const blink=Math.floor(t/380)%2===0;const L=st.haz||st.ind<0,Rr=st.haz||st.ind>0;Lg.indM[0].emissiveIntensity=L&&blink?3:0;Lg.indM[1].emissiveIntensity=Rr&&blink?3:0}
+ // ---------- ٥) السائقين الحقيقيين لسيارات المرور ----------
+ const NPC={pool:[],t:0};
+ function npcTick(t){if(typeof RB==='undefined'||!RB.ready)return;const N=QLV==='high'?6:QLV==='mid'?4:2;if(t-NPC.t<450)return;NPC.t=t;
+  const cam=camera.position,cand=[];for(const o of scene.children){const V=o.userData&&o.userData.veh;if(!V||!o.visible||o===hero.mt||o.userData.parked)continue;const lp=o.userData.vLp||(o.userData.vLp=o.position.clone());const mv=o.position.distanceTo(lp)>.02||o.userData.npcDrv;lp.copy(o.position);if(!mv&&!o.userData.hadDrv)continue;const d=o.position.distanceTo(cam);if(d<70)cand.push([d,o])}
+  cand.sort((a,b)=>a[0]-b[0]);const want=new Set(cand.slice(0,N).map(x=>x[1]));
+  for(const r of NPC.pool){if(r.occCar&&!want.has(r.occCar)){r.occCar.userData.hadDrv=0;detach(r,null);r.root.visible=false}}
+  for(const car of want){if(car.userData.veh.occ)continue;let r=NPC.pool.find(x=>!x.occCar);const pol=car.userData.npcDrv==='police'||car.userData.vKind==='patrol';
+   if(!r&&NPC.pool.length<N){try{r=rbRig({seed:NPC.pool.length*7+3});NPC.pool.push(r)}catch(e){}}if(!r)continue;
+   const key=pol?(RB.T.Police_Male_01?'Police_Male_01':null):null;if(key&&r.key!==key)try{rbSwap(r,key)}catch(e){}else if(!pol&&/Police|Military/.test(r.key)){const L=RB.civ.m.filter(k=>RB.T[k]);if(L.length)try{rbSwap(r,L[NPC.pool.indexOf(r)%L.length])}catch(e){}}
+   attach(r,car,'drv');car.userData.hadDrv=1}}
+ // ---------- ٦) دخول ونزول اللاعب ----------
+ const HO={};
+ function heroRig(){return MOD.heroRig&&MOD.heroRig.rb?MOD.heroRig:null}
+ function startEntry(car){const r=heroRig();if(!r)return;r.occAnim=null;attach(r,car,'drv');VEH.dbg.entry=(VEH.dbg.entry|0)+1;const V=car.userData.veh,L=V.L;const lay=seatLayout(car,r);
+  r.occOut={p:new V3(V.S.W/2+.55,0,lay.hipZ+.05),q:new Qt().setFromAxisAngle(UPV,-Math.PI/2)};r.occAnim={k:'in',t:0}}
+ // النزول: السيارة تبقى واقفة مكانها (ما تختفي) والشخصية تطلع من الباب
+ {const _sm=setMount;setMount=function(ch,kind){try{if(ch===hero&&ch.mt&&ch.mt.userData.veh&&!kind){const car=ch.mt;const r=heroRig();
+     car.updateMatrixWorld(true);car.matrixWorld.decompose(v1,q1,v2);ch.g.remove(car);car.position.copy(v1);car.quaternion.copy(q1);car.userData.parked=1;car.userData.hkCar=1;scene.add(car);ch.mt=null;
+     if(VEH.parked&&VEH.parked!==car)try{scene.remove(VEH.parked)}catch(e){}VEH.parked=car;
+     // نقطة النزول جنب باب السائق
+     const V=car.userData.veh;v3.set((V.S.W/2+.75)*VS,0,(V.L.wheelZ-.6)*VS).applyQuaternion(q1).add(v1);
+     if(r&&r.occCar===car){r.occAnim={k:'out',t:0};const lay=seatLayout(car,r);r.occOut={p:new V3(V.S.W/2+.55,0,lay.hipZ+.05),q:new Qt().setFromAxisAngle(UPV,-Math.PI/2)}}
+     const ret=_sm.apply(this,arguments);try{game.p.set(v3.x,floorAt(v3.x,v3.z,v1.y+.5),v3.z);if(window.PHYS&&PHYS.on){PHYS.safe(game.p);PHYS.prev.copy(game.p);PHYS.rp.copy(game.p)}hero.g.position.copy(game.p);hero.g.rotation.y=Math.atan2(q1.y,q1.w)*2-Math.PI/2}catch(e){}return ret}
+    if(ch===hero&&kind&&isCarKind(kind)&&VEH.parked){try{scene.remove(VEH.parked)}catch(e){}VEH.parked=null}}catch(e){console.warn('veh setMount',e)}
+  const out=_sm.apply(this,arguments);try{if(ch===hero&&ch.mt&&ch.mt.userData.veh){ch.body.visible=false;startEntry(ch.mt)}}catch(e){}return out}}
+ // ---------- ٧) الكاميرا ----------
+ const CAMN=['🎥 كاميرا المطاردة','👁️ من داخل السيارة','🚘 كاميرا الغطاء','🎬 كاميرا سينمائية'];
+ {const _tv=toggleView;toggleView=function(){if(typeof drvActive==='function'&&drvActive()&&VEH.on){VEH.cam=(VEH.cam+1)%4;game.fp=false;game.camP=null;toast(CAMN[VEH.cam],1400);return}return _tv.apply(this,arguments)}}
+ const CS={p:null,fov:42};
+ // تصادم الكاميرا مع المباني فقط (مو مع جسم السيارة نفسها)
+ let RAY=null;function camRay(tgt,dir,d){try{const R=PHYS.R,W=PHYS.W,G=PHYS.G;if(!RAY)RAY=new R.Ray({x:0,y:0,z:0},{x:0,y:0,z:1});RAY.origin={x:tgt.x,y:tgt.y,z:tgt.z};RAY.dir={x:dir.x,y:dir.y,z:dir.z};
+  const h=W.castRay(RAY,d,true,R.QueryFilterFlags.EXCLUDE_SENSORS,((0xffff<<16)|G.STATIC)>>>0);if(h){const toi=h.timeOfImpact!=null?h.timeOfImpact:h.toi;if(toi!=null)return Math.max(2.5,toi-.4)}}catch(e){}return d}
+ function camTick(dt,car){const V=car.userData.veh;const yaw=PV.yaw;const fwd=v1.set(Math.sin(yaw),0,Math.cos(yaw));const pos=car.getWorldPosition(CS.wp||(CS.wp=new V3()));const sp=Math.abs(PV.vf||0);
+  const wantFov=VEH.cam===1?62:42+Math.min(14,sp*.32);CS.fov+=(wantFov-CS.fov)*Math.min(1,dt*3);if(Math.abs(camera.fov-CS.fov)>.05){camera.fov=CS.fov;camera.updateProjectionMatrix()}
+  const r=heroRig();const hd=r&&bone(r,'hd');if(hd)hd.scale.setScalar(VEH.cam===1?.001:1);
+  if(VEH.cam===1&&r&&hd){hd.getWorldPosition(v2);V.chassis.getWorldQuaternion(q1);v3.set(0,.06,.08).applyQuaternion(q1);camera.position.copy(v2).add(v3);v4.set(0,0,1).applyQuaternion(q1);
+   const lk=(game.yaw-(yaw+Math.PI));v4.applyAxisAngle(UPV,Math.atan2(Math.sin(lk),Math.cos(lk))*0);v5.copy(camera.position).add(v4);v5.y-=.05;camera.lookAt(v5);CS.p=null;return}
+  if(VEH.cam===2){V.chassis.getWorldQuaternion(q1);v2.set(0,(V.S.cab[0][1]+.12)*VS,(-V.S.cab[0][0]+.25)*VS);V.chassis.localToWorld(v2);camera.position.copy(v2);v3.set(0,0,10).applyQuaternion(q1).add(v2);v3.y-=.6;camera.lookAt(v3);CS.p=null;return}
+  if(VEH.cam===3){const t=performance.now()/1000;const a=Math.floor(t/6)%3;v2.copy(pos).addScaledVector(fwd,a===0?14:a===1?-10:4);v2.x+=(a===2?9:3)*Math.cos(yaw);v2.z-=(a===2?9:3)*Math.sin(yaw);v2.y=pos.y+(a===1?1.2:2.4);CS.p=CS.p||v2.clone();CS.p.lerp(v2,1-Math.exp(-dt*1.2));camera.position.copy(CS.p);camera.lookAt(v3.copy(pos).setY(pos.y+1.2));return}
+  // مطاردة: مسافة وارتفاع حسب حجم السيارة، قصور ذاتي، تقديم بالسرعة، اهتزاز طريق خفيف
+  const L=V.S.L*VS,H=Math.max(...V.S.cab.map(q=>q[1]))*VS;const back=game.dist?Math.max(L*1.45,game.dist*1.25):L*1.5;const ly=game.yaw;const o=v3.set(Math.sin(ly)*Math.cos(game.pitch),Math.sin(game.pitch)*.75+.12,Math.cos(ly)*Math.cos(game.pitch));
+  const tgt=v4.copy(pos).setY(pos.y+H*.82).addScaledVector(fwd,Math.min(2.5,sp*.06));let cd=back+sp*.05;cd=camRay(tgt,o,cd);
+  v2.copy(tgt).addScaledVector(o,cd);try{const gy=groundY(v2.x,v2.z)+.4;if(v2.y<gy)v2.y=gy}catch(e){}
+  if(!CS.p)CS.p=v2.clone();CS.p.lerp(v2,1-Math.exp(-dt*7));camera.position.copy(CS.p);if(sp>3){const vib=Math.min(.03,sp*.0008)*(PV.surf==='sand'||PV.surf==='stone'?2.5:1);camera.position.y+=(Math.random()-.5)*vib}camera.lookAt(tgt)}
+ // ---------- ٨) التحديث كل إطار (بعد updateGame وقبل الرسم) ----------
+ const rDt={t:0};
+ VEH.tick=function(t){const dt=Math.min(.1,(t-(rDt.t||t))/1000);rDt.t=t;
+  try{if(!VEH.rebuilt&&MOD.ok){VEH.rebuilt=1;const n=rebuildExisting();console.log('[VEH] سيارات أعيد بناؤها',n)}}catch(e){}
+  const act=typeof drvActive==='function'&&drvActive()&&hero.mt&&hero.mt.userData.veh;
+  // جسم فيزيائي لسيارة اللاعب
+  if(act&&window.PHYS&&PHYS.on&&PHYS.R&&PHYS.R.DynamicRayCastVehicleController){if(PV.car!==hero.mt){freeBody();buildBody(hero.mt);VEH.on=true;CS.p=null;VEH.cam=0}}else if(PV.b){freeBody();VEH.on=false;camera.fov=42;camera.updateProjectionMatrix();audioTick(false)}else VEH.on=false;
+  if(VEH.on&&PV.b){const a=window.PHYS?Math.min(1,PHYS.acc/PHYS.h):1;v1.lerpVectors(PV.prev.p,PV.cur.p,a);q1.copy(PV.prev.q).slerp(PV.cur.q,a);
+   const e=new THREE.Euler().setFromQuaternion(q1,'YXZ');PV.yaw=e.y;q2.setFromAxisAngle(UPV,e.y);q3.copy(q2).invert().multiply(q1);
+   hero.g.position.copy(v1);hero.g.rotation.set(0,e.y,0);hero.g.visible=true;const V=hero.mt.userData.veh;V.inner.quaternion.copy(q3);hero.mt.position.set(0,0,0);
+   // العجلات: ارتفاع التعليق الفعلي
+   for(let i=0;i<4;i++){const w=V.wheels[[2,0,3,1][i]];if(!w)continue;try{const sl=PV.vc.wheelSuspensionLength(i);const cy=PV.rW+.24*VS;if(sl!=null)w.position.y=(cy-sl)/VS}catch(e){}}
+   game.p.set(v1.x,v1.y,v1.z);const lv=PV.b.linvel();game.vx=lv.x;game.vz=lv.z;game.vy=0;game.onG=true;DRV.v=PV.vf;DRV.h=e.y;if(window.PHYS){PHYS.rp.copy(game.p);PHYS.prev.copy(game.p)}
+   V.steer+=((PV.st||0)-V.steer)*Math.min(1,dt*10);V.rev=DRV.gear===-1;V.wheelSpin.rotation.z=V.steer*2.4;V.needle.parent.rotation.z=0;V.needle.rotation.z=1.25-Math.min(2.5,Math.abs(PV.vf)*3.6/220*2.5);
+   lightsTick(hero.mt,{brk:PV.brk>.1||PV.hb,rev:V.rev&&Math.abs(PV.vf)>.05,ind:Math.abs(PV.st)>.4&&Math.abs(PV.vf)<9?Math.sign(PV.st):0,haz:drvDmg()>=60});
+   if(night){headL.intensity=2.2;v2.set(0,1.0*VS,3.0*VS);V.chassis.localToWorld(v2);headL.position.copy(v2);v3.set(0,.2,14*VS);V.chassis.localToWorld(v3);headL.target.position.copy(v3)}else headL.intensity=0;
+   if(VEH.camFix){const f=VEH.camFix;hero.mt.localToWorld(v2.set(...f.p));hero.mt.localToWorld(v3.set(...f.t));camera.position.copy(v2);camera.lookAt(v3)}else camTick(dt,hero.mt);audioTick(true);hudTick()}else{headL.intensity=0}
+  // الركّاب كلهم
+  for(const [r,car] of VEH.occ){if(!car.parent||!r.root){detach(r,null);continue}const V=car.userData.veh;
+   if(car!==hero.mt&&!car.userData.parked){const yw=car.rotation.y;if(V.lastYaw!=null){let d=yw-V.lastYaw;d=Math.atan2(Math.sin(d),Math.cos(d));V.steer+=(clamp(-d/Math.max(dt,.001)*.5,-1,1)-V.steer)*Math.min(1,dt*4);V.wheelSpin.rotation.z=V.steer*2.4}V.lastYaw=yw;
+    lightsTick(car,{brk:false,rev:false,ind:Math.abs(V.steer)>.45?Math.sign(V.steer):0})}
+   const d=v1.setFromMatrixPosition(car.matrixWorld).distanceTo(camera.position);if(d>90&&r!==heroRig()){r.root.visible=false;continue}r.root.visible=true;
+   let w=1;const an=r.occAnim;if(an){an.t+=dt;const D=1.15;const k=Math.min(1,an.t/D);
+    // الباب: يفتح أول الحركة ويسكّر آخرها
+    const dk=k<.3?k/.3:k>.8?(1-k)/.2:1;V.door.rotation.y=-1.05*Math.max(0,dk);
+    w=an.k==='in'?clamp((k-.25)/.55,0,1):clamp(1-(k-.15)/.55,0,1);w=w*w*(3-2*w);
+    if(k>=1){V.door.rotation.y=0;r.occAnim=null;if(an.k==='out'){detach(r,hero.g);continue}}}
+   if(r.occAnim&&r.occAnim.k==='out'&&w<.02){}
+   try{poseSeated(r,car,r.occRole,w,dt);VEH.dbg.poseN=(VEH.dbg.poseN|0)+1;VEH.dbg.lastW=w}catch(e){console.warn('pose',e);VEH.dbg.poseErr=String(e)}}
+  VEH.dbg.tickN=(VEH.dbg.tickN|0)+1;
+  try{npcTick(t)}catch(e){console.warn('npc drv',e)}
+  // السيارة الواقفة بعد النزول: تنشال لو بعدت عنها
+  if(VEH.parked&&VEH.parked.parent&&!VEH.occ.has(heroRig()||{})&&VEH.parked.position.distanceTo(game.p)>180){scene.remove(VEH.parked);VEH.parked=null}};
+ // عدّاد الدورات والغيار في واجهة القيادة
+ function hudTick(){try{let e=document.getElementById('gRpm');if(!e&&DRV.ui){e=document.createElement('div');e.id='gRpm';e.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 6px);font:600 12px/1.2 system-ui;color:#e8edf3;background:rgba(10,14,20,.55);padding:3px 10px;border-radius:10px;pointer-events:none;direction:ltr';DRV.ui.appendChild(e)}
+  if(e&&(VEH._hf=(VEH._hf|0)+1)%6===0)e.textContent=(DRV.gear===-1?'R':'D'+PV.gear)+' · '+Math.round(PV.rpm/100)*100+' rpm · '+(SURF[PV.surf]?SURF[PV.surf].n:'')+(PV.abs?' · ABS':'')+(PV.tc?' · TC':'')+(PV.esc?' · ESC':'')}catch(e){}}
+ // ---------- ٩) خطاف الفيزياء ----------
+ const hook=()=>{if(!window.PHYS||!PHYS.on)return setTimeout(hook,800);PHYS.pre=PHYS.pre||[];PHYS.post=PHYS.post||[];PHYS.pre.push(preStep);PHYS.post.push(postStep);console.log('[VEH] فيزياء المركبات جاهزة',!!(PHYS.R&&PHYS.R.DynamicRayCastVehicleController))};hook();
+ // ---------- ١٠) فحص المسافة فوق الراس لكل نوع (للاختبار ولوحة التشخيص) ----------
+ VEH.clearance=function(car,r){const V=car.userData.veh,L=V.L;car.updateMatrixWorld(true);let worst=1e9,worstX=1e9,n=0;const vv=new V3();
+  r.root.traverse(o=>{if(!o.isSkinnedMesh)return;const pos=o.geometry.attributes.position;const step=Math.max(1,Math.floor(pos.count/2500));for(let i=0;i<pos.count;i+=step){vv.fromBufferAttribute(pos,i);o.boneTransform(i,vv);vv.applyMatrix4(o.matrixWorld);V.chassis.worldToLocal(vv);n++;
+    const lim=L.roofUnder(vv.z)+.08;// السطح الداخلي للزجاج/السقف
+    if(vv.z<L.zf&&vv.z>-V.S.cab[3][0]&&vv.y>L.belt){worst=Math.min(worst,lim-vv.y);worstX=Math.min(worstX,(V.S.W/2-.12)-Math.abs(vv.x))}}});
+  return {roof:+worst.toFixed(3),side:+worstX.toFixed(3),n}};
+ console.log('[VEH] نظام المركبات والركّاب',{VS});
+}catch(e){console.warn('veh',e)}})();
 
 $('loading').remove();requestAnimationFrame(loop);
 }
