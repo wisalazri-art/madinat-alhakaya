@@ -6488,6 +6488,12 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
  // نبني القاعدة والطائرة الواقفة بعد ما يجهز المشهد
  const boot=()=>{if(!window.PHYS||!PHYS.on||!game.on)return setTimeout(boot,1500);ensure().catch(()=>{})};setTimeout(boot,3000);
  console.log('[JET] نظام الطيران جاهز')}catch(e){console.warn('jet',e)}})();
+// ===== 💰 أموال لا نهائية للوليد (95ql) — طلب الوليد ٣١ ديسمبر =====
+(function(){try{const OWNER='95ql',BIG=999999999;
+ const isOwner=()=>{try{return !!(game.user&&String(game.user.u).toLowerCase()===OWNER)}catch(e){return false}};
+ try{const _c=coinsUI;coinsUI=function(){if(isOwner()){HOMEF.coins=BIG;const e=$('gCoins');if(e)e.textContent='💰 ∞';return}return _c.apply(this,arguments)}}catch(e){}
+ setInterval(()=>{if(!isOwner())return;if(HOMEF.coins!==BIG){HOMEF.coins=BIG;try{homeSave()}catch(e){}}try{const e=$('gCoins');if(e&&e.textContent!=='💰 ∞')e.textContent='💰 ∞'}catch(e){}},500);
+ window.__infMoney={isOwner,_h:()=>HOMEF};console.log('[MONEY] أموال لا نهائية للوليد')}catch(e){console.warn('money',e)}})();
 
 $('loading').remove();requestAnimationFrame(loop);
 }
