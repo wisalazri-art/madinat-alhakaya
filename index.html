@@ -6219,6 +6219,62 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
   return {roof:+worst.toFixed(3),side:+worstX.toFixed(3),n}};
  console.log('[VEH] نظام المركبات والركّاب',{VS});
 }catch(e){console.warn('veh',e)}})();
+// ===== 🏠🚗 الكراج: يشتريه اللاعب مع بيته، ولما يدخله يلقى سياراته اللي يملكها (٣٠ ديسمبر — طلب الوليد) =====
+(function(){try{
+ const GAR={on:false,price:600,slots:[],_h:()=>HOMEF,_in:()=>inside};window.GAR=GAR;
+ const GLBK={suv:'rangerover',sport:'concept'};// النوع ← الموديل الحقيقي لو موجود
+ const NAME=k=>{try{return (MOUNTS[k]&&(MOUNTS[k].e+' '+MOUNTS[k].n))||k}catch(e){return k}};
+ function house(){try{const h=myHouse();if(h)return 'دار '+h}catch(e){}try{if(darMine()>=0)return 'دارك في حي الأهالي'}catch(e){}return null}
+ function menu(){const B=popOpen('🚗 كراجي');B.innerHTML='';const p=document.createElement('p');p.style.cssText='font-size:14px';B.appendChild(p);
+  if(!HOMEF.garage){const h=house();
+   if(!h){p.textContent='الكراج يُبنى ملحق ببيتك… لازم يكون عندك بيت أول 🏠 (ابنِ دارك مجانًا في حي الأهالي)';B.appendChild(popClose2());return}
+   p.textContent='كراج خاص ملحق بـ«'+h+'»: كل سياراتك تنصفّ فيه وتشوفها أول ما تدخل 🚗';
+   B.appendChild(popBtn('🏷️ اشترِ الكراج · '+AR(GAR.price)+' دينار',()=>{if((HOMEF.coins|0)<GAR.price){toast('💰 تحتاج '+AR(GAR.price)+' دينار',1800);return}
+    HOMEF.coins-=GAR.price;HOMEF.garage={h,ts:Date.now()};homeSave();try{coinsUI()}catch(e){}toast('🎉 صار عندك كراج ملحق ببيتك',2400);popClose();enter()}));
+  }else{const n=(HOMEF.cars||[]).length;p.textContent='كراجك ملحق بـ«'+HOMEF.garage.h+'» · فيه '+AR(n)+' سيارة';
+   B.appendChild(popBtn('🚪 ادخل الكراج',()=>{popClose();enter()}));B.appendChild(popBtn('🚗 معرض السيارات',()=>{popClose();carMenu()},';background:#24324a'))}
+  B.appendChild(popClose2())}
+ GAR.menu=menu;
+ function lbl(txt,sub,w=3.6){return new THREE.Mesh(new THREE.PlaneGeometry(w,w*.25),new THREE.MeshBasicMaterial({map:plaqueTex(txt),transparent:false}))}
+ function fitModel(m,len){m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3());const k=len/Math.max(s.x,s.z);m.scale.multiplyScalar(k);m.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(m),c=b2.getCenter(new THREE.Vector3());m.position.x-=c.x;m.position.z-=c.z;m.position.y-=b2.min.y}
+ function slotPlate(sl){const cur=HOMEF.car===sl.k;if(sl.pl){sl.pl.material.map&&sl.pl.material.map.dispose();sl.pl.material.map=plaqueTex(NAME(sl.k)+(cur?' ✅':''));sl.pl.material.needsUpdate=true}}
+ function enter(){if(!HOMEF.garage){menu();return}if(inside)try{exitPlace()}catch(e){}
+  clearIn();const W=20,D=13,H=5.2;
+  inScene.add(new THREE.HemisphereLight(0xf4f6ff,0x2a2c30,.7));const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(5,9,6);inScene.add(sun);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),IM(0x8e9196,{roughness:.55,metalness:.05}));fl.rotation.x=-Math.PI/2;inScene.add(fl);
+  const wall=IM(0xe9e6e0),dark=IM(0x2b2f35),gold=IM(0xd4a640,{metalness:.6,roughness:.35});
+  ib(W,H,.2,wall,0,H/2,-D/2);ib(.2,H,D,wall,-W/2,H/2,0);ib(.2,H,D,wall,W/2,H/2,0);ib(W,.2,D,IM(0xdedad2),0,H,0);ib(W,.25,.22,gold,0,.12,-D/2+.12);
+  // باب الكراج (رول) في الواجهة
+  for(let y=.15;y<H-.4;y+=.32)ib(W-1,.26,.08,IM(0xbfc3c8,{metalness:.5,roughness:.4}),0,y,D/2);
+  // خطوط المواقف وإضاءة السقف
+  const N=3,bay=W/N;for(let i=0;i<=N;i++)ib(.12,.012,D*.62,IM(0xf3f3f3),-W/2+i*bay,.006,-D*.12);
+  for(let i=0;i<N;i++){const x=-W/2+bay*(i+.5);const lt=new THREE.Mesh(new THREE.BoxGeometry(.3,.06,4.4),new THREE.MeshBasicMaterial({color:0xffffff}));lt.position.set(x,H-.15,-.6);inScene.add(lt);const pl=new THREE.PointLight(0xffffff,.7,14,2);pl.position.set(x,H-.5,-.6);inScene.add(pl)}
+  // رفوف وأدوات على الجدار
+  ib(4,.08,.5,dark,-W/2+3,1.0,-D/2+.35);ib(4,.08,.5,dark,-W/2+3,1.7,-D/2+.35);ib(.5,1.1,.5,IM(0xb83a2a),W/2-1.2,.55,-D/2+.6);
+  const owner=(game.user&&(game.user.disp||game.user.u))||'';const sign=lbl('كراج '+owner,'',6);sign.position.set(0,4.35,-D/2+.13);inScene.add(sign);
+  const cars=(HOMEF.cars||[]).slice(0,N);GAR.slots=[];
+  if(!cars.length){const e=lbl('الكراج فاضي… اشترِ سيارة من المعرض','',7);e.position.set(0,1.6,-D/2+.14);inScene.add(e)}
+  cars.forEach((k,i)=>{const x=-W/2+bay*(i+.5),sl={k,g:new THREE.Group()};sl.g.position.set(x,0,-.8);sl.g.userData.garK=k;inScene.add(sl.g);
+   const ph=carMesh(k);ph.traverse(o=>{if(o.isMesh)o.userData.garK=k});fitModel(ph,4.6);sl.g.add(ph);sl.ph=ph;
+   sl.pl=lbl(NAME(k),'',3.4);sl.pl.position.set(x,2.55,-D/2+.14);inScene.add(sl.pl);slotPlate(sl);GAR.slots.push(sl);
+   const key=GLBK[k];if(key&&VEH.glbLoad)VEH.glbLoad(key).then(A=>{if(!GAR.on||!A||!A.T||!sl.g.parent)return;const m=A.T.clone(true);if(A.flip)m.rotation.y=Math.PI;
+    m.traverse(o=>{if(!o.isMesh)return;o.userData.garK=k;const mt=o.material;if(mt&&(/Window|Windshield|glass/i.test(o.name)||(mt.transmission||0)>0)){o.material=mt.clone();o.material.transparent=true;o.material.opacity=.3;o.material.depthWrite=false}});
+    const w=new THREE.Group();w.add(m);fitModel(w,4.9);sl.g.remove(sl.ph);sl.g.add(w);sl.ph=w}).catch(()=>{})});
+  saved={p:camera.position.clone(),t:controls.target.clone(),min:controls.minDistance,max:controls.maxDistance,pol:controls.maxPolarAngle,ar:controls.autoRotate};
+  try{fly=null}catch(e){}inside=true;GAR.on=true;document.body.classList.add('inside');$('bExit').style.display='block';$('inTitle').textContent='🚗 كراج '+owner;$('inTitle').style.display='block';$('gFurnBar').style.display='none';
+  camera.position.set(0,3.4,6.1);controls.target.set(0,1,-1.2);controls.minDistance=2;controls.maxDistance=7.2;controls.maxPolarAngle=Math.PI*.5;controls.autoRotate=false;controls.update();
+  if(cars.length)toast('👆 اضغط على أي سيارة عشان تخليها سيارتك الحالية',2600)}
+ GAR.enter=enter;
+ // اختيار سيارة من الكراج
+ {const el=renderer.domElement,rc=new THREE.Raycaster(),v=new THREE.Vector2();let d0=null;
+  el.addEventListener('pointerdown',e=>{d0=[e.clientX,e.clientY]});
+  el.addEventListener('pointerup',e=>{if(!GAR.on)return;if(!inside){GAR.on=false;return}if(!d0||Math.hypot(e.clientX-d0[0],e.clientY-d0[1])>6)return;
+   const r=el.getBoundingClientRect();v.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(v,camera);
+   const h=rc.intersectObjects(GAR.slots.map(s=>s.g),true)[0];if(!h)return;let o=h.object;while(o&&!o.userData.garK)o=o.parent;if(!o)return;const k=o.userData.garK;
+   HOMEF.car=k;homeSave();GAR.slots.forEach(slotPlate);toast('✅ '+NAME(k)+' صارت سيارتك الحالية — اطلع واركبها',2400)})}
+ // زر داخل الهاتف فقط
+ try{const _ph=gtaPhHome;gtaPhHome=function(){_ph.apply(this,arguments);try{const A=document.querySelector('#gPhBd .apps');if(A&&!A.querySelector('.garApp')){const b=document.createElement('button');b.className='app garApp';b.innerHTML='<span>🏠</span>كراجي';b.onclick=()=>{try{gtaPhone(false)}catch(e){}setTimeout(menu,60)};A.appendChild(b)}}catch(e){}}}catch(e){}
+ console.log('[GAR] الكراج جاهز')}catch(e){console.warn('garage',e)}})();
 
 $('loading').remove();requestAnimationFrame(loop);
 }
