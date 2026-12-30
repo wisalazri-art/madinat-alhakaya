@@ -18,3 +18,5 @@ chars/rb_*.js
 Range Rover — by VTX (Sketchfab), CC BY-NC-SA 4.0. Used unmodified in a free, non-commercial game (file chars/veh_rangerover.js).
 Jeep Wrangler Adventure Rubicon — by vecarz (Sketchfab), CC BY-NC-SA 4.0. Used unmodified in a free, non-commercial game (file chars/veh_jeep.js).
 Both obtained via gkjohnson/3d-demo-data.
+
+F-16C — "F 16 C" by Usman Zia (https://skfb.ly/6XHQo), CC BY 4.0. Converted/prepared by 135crewdog/rage (control surfaces cut, scaled to 15.06 m). Used as chars/jet_f16.js.

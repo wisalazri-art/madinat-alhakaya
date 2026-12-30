@@ -6275,6 +6275,219 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
  // زر داخل الهاتف فقط
  try{const _ph=gtaPhHome;gtaPhHome=function(){_ph.apply(this,arguments);try{const A=document.querySelector('#gPhBd .apps');if(A&&!A.querySelector('.garApp')){const b=document.createElement('button');b.className='app garApp';b.innerHTML='<span>🏠</span>كراجي';b.onclick=()=>{try{gtaPhone(false)}catch(e){}setTimeout(menu,60)};A.appendChild(b)}}catch(e){}}}catch(e){}
  console.log('[GAR] الكراج جاهز')}catch(e){console.warn('garage',e)}})();
+// ===== ✈️ الطيران الحربي: F-16 بفيزياء طيران، طيار جالس، HUD، قاعدة جوية (٣٠ ديسمبر — طلب الوليد) =====
+// الفيزياء بالمتر والثانية؛ العالم = المتر × VS. الطيارة تقدر تطير برّا حدود المدينة فوق صحرا مفتوحة.
+(function(){try{
+ const VS=VEH.VS,V3=THREE.Vector3,Qt=THREE.Quaternion,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const JET={on:false,cam:0,parked:null,dbg:{}};window.JET=JET;
+ VEH.GLB.f16={kind:'jet',file:'chars/jet_f16',one:1,st:0,T:null,credit:'F-16C — Usman Zia (CC BY 4.0)'};
+ // مواصفات قريبة من F-16C
+ const AC={m:12000,S:27.87,Tmil:79000,Tab:129000,cl0:.12,cla:4.6,aS:.36,cd0:.021,k:.11,gearH:1.37,len:15.06};
+ // ---------- القاعدة الجوية (صحرا جنوب المدينة) ----------
+ const AB={x0:300,x1:1800,z:1500,w:66,apron:new V3(470,0,1385)};JET.AB=AB;
+ function buildBase(){const G=new THREE.Group();G.name='airbase';const M_=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9},o));
+  const box=(w,h,d,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.y=ry;o.receiveShadow=true;G.add(o);return o};
+  const L=AB.x1-AB.x0,cx=(AB.x0+AB.x1)/2;const asph=M_(0x34373b),wht=M_(0xf2f2ee,{roughness:.6}),yel=M_(0xe9c13a,{roughness:.6}),con=M_(0x8f9096);
+  box(L,.08,AB.w,asph,cx,.04,AB.z);box(L+40,.05,AB.w+24,M_(0x9c8a6a),cx,.02,AB.z);// كتف المدرج
+  for(let x=AB.x0+70;x<AB.x1-70;x+=58)box(30,.1,1.3,wht,x,.09,AB.z);// خط الوسط
+  for(const s of[-1,1])box(L-10,.1,1,wht,cx,.09,AB.z+s*(AB.w/2-2.5));
+  for(const ex of[AB.x0+14,AB.x1-14])for(let i=-6;i<=6;i++){if(Math.abs(i)<1)continue;box(26,.1,2.2,wht,ex,.09,AB.z+i*4.2)}
+  for(const ex of[AB.x0+300,AB.x1-300])for(const s of[-1,1])box(40,.1,7,wht,ex,.09,AB.z+s*14);// علامات الهبوط
+  // ممر التاكسي وساحة الطائرات
+  box(34,.07,AB.z-AB.w/2-AB.apron.z+10,asph,AB.apron.x+60,.035,(AB.z-AB.w/2+AB.apron.z)/2);box(230,.07,130,con,AB.apron.x,.035,AB.apron.z-20);
+  for(let x=AB.apron.x-90;x<AB.apron.x+100;x+=45)box(.8,.1,40,yel,x,.08,AB.apron.z-10);
+  // هنقر بسقف مقوّس
+  const hx=AB.apron.x-30,hz=AB.apron.z-120;box(80,1,60,con,hx,.5,hz);const rf=new THREE.Mesh(new THREE.CylinderGeometry(30,30,80,24,1,true,0,Math.PI),M_(0x6f7378,{metalness:.6,roughness:.45,side:THREE.DoubleSide}));rf.rotation.z=Math.PI/2;rf.rotation.y=Math.PI/2;rf.position.set(hx,1,hz);rf.castShadow=true;G.add(rf);
+  box(80,30,1,M_(0x55595e),hx,15,hz-30);
+  // برج المراقبة
+  const tx=AB.apron.x+150,tz=AB.apron.z-70;const tw=new THREE.Mesh(new THREE.CylinderGeometry(4,5,34,16),M_(0xd9d4c8));tw.position.set(tx,17,tz);tw.castShadow=true;G.add(tw);
+  const cab=new THREE.Mesh(new THREE.CylinderGeometry(9,7,7,16),new THREE.MeshStandardMaterial({color:0x2a4a5a,metalness:.7,roughness:.1,emissive:0x0a1a22}));cab.position.set(tx,37.5,tz);G.add(cab);box(20,1,20,M_(0x44484c),tx,41.5,tz);
+  // كيس الرياح
+  box(.5,12,.5,M_(0x999999),AB.x0+120,6,AB.z-AB.w/2-22);const ws=new THREE.Mesh(new THREE.ConeGeometry(1.4,7,12,1,true),M_(0xff6a1a,{side:THREE.DoubleSide}));ws.rotation.z=Math.PI/2;ws.position.set(AB.x0+123.5,11.2,AB.z-AB.w/2-22);G.add(ws);JET.sock=ws;
+  // أنوار حواف المدرج
+  const lg=new THREE.BoxGeometry(.9,.6,.9),lm=new THREE.MeshBasicMaterial({color:0xfff2c0});const n=Math.floor(L/50)*2;const im=new THREE.InstancedMesh(lg,lm,n);const o=new THREE.Object3D();let k=0;
+  for(let x=AB.x0+5;x<AB.x1&&k<n;x+=50)for(const s of[-1,1]){if(k>=n)break;o.position.set(x,.3,AB.z+s*(AB.w/2+1.5));o.updateMatrix();im.setMatrixAt(k++,o.matrix)}im.count=k;G.add(im);
+  scene.add(G);JET.base=G;
+  try{const el=document.createElement('div');el.className='lb';el.innerHTML='<b>✈️ القاعدة الجوية</b><i>طائرة F-16 · اضغط F جنبها أو من 📱 الهاتف</i>';$('labels').appendChild(el);TAGS.push({el,pos:new V3(AB.apron.x,14,AB.apron.z)})}catch(e){}
+  // صحرا ممتدة للطيران برّا حدود المدينة (تظهر وقت الطيران بس)
+  const far=new THREE.Mesh(new THREE.PlaneGeometry(90000,90000),new THREE.MeshLambertMaterial({color:0xd8bd8e}));far.rotation.x=-Math.PI/2;far.position.y=-.35;far.visible=false;scene.add(far);JET.far=far}
+ // ---------- بناء الطيارة ----------
+ function bbIn(o,ref){const b=new THREE.Box3();const inv=new THREE.Matrix4().copy(ref.matrixWorld).invert();o.updateMatrixWorld(true);o.traverse(c=>{if(!c.isMesh)return;c.geometry.computeBoundingBox();b.union(c.geometry.boundingBox.clone().applyMatrix4(c.matrixWorld).applyMatrix4(inv))});return b}
+ function buildJet(A){const g=new THREE.Group();const ch=new THREE.Group();ch.scale.setScalar(VS);g.add(ch);const m=A.T.clone(true);m.rotation.y=Math.PI;ch.add(m);// المقدمة باتجاه +z مثل السيارات
+  const J={g,ch,m,surf:{}};m.traverse(o=>{if(o.name&&/^(flapL|flapR|stabL|stabR|rudder)$/.test(o.name))J.surf[o.name]=o;if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;
+   if(/Glass/i.test(o.name)||/Glass/i.test(o.material&&o.material.name||'')){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.42;o.material.depthWrite=false;o.renderOrder=3;J.glass=o}});
+  g.updateMatrixWorld(true);const all=bbIn(m,ch);J.bb=all;const gb=J.glass?bbIn(J.glass,ch):new THREE.Box3(new V3(-.4,.9,3),new V3(.4,1.6,5));J.gb=gb;
+  // لهب الحارق الخلفي
+  const nz=new V3(0,.12,all.min.z+.15);J.nozzle=nz;const fl=new THREE.Group();fl.position.copy(nz);ch.add(fl);J.flame=fl;
+  const cone=(r,l,c,op)=>{const mm=new THREE.Mesh(new THREE.ConeGeometry(r,l,18,1,true),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));mm.rotation.x=-Math.PI/2;mm.position.z=-l/2;fl.add(mm);return mm};
+  J.f1=cone(.48,4.2,0xff8a2a,.55);J.f2=cone(.3,2.6,0xa8c8ff,.7);const pl=new THREE.PointLight(0xff8a3a,0,40,2);pl.position.z=-1.5;fl.add(pl);J.fl=pl;fl.visible=false;
+  // مقعد الطيار وعصا القيادة (لنظام الجلوس الموحد)
+  const midZ=(gb.min.z+gb.max.z)/2;const floorY=gb.min.y-.62,roofY=gb.max.y-.05;
+  const stick=new THREE.Group();stick.position.set(0,floorY+.62,midZ+.95);stick.rotation.x=-.3;ch.add(stick);
+  const L={floorY,zf:gb.max.z-.2,belt:gb.min.y+.05,dx:0,wheelZ:stick.position.z,wheelY:stick.position.y,rec0:.5,cabHW:.4,roofUnder:z=>roofY-Math.pow(Math.max(0,Math.abs(z-midZ)-.4),2)*.35};
+  const door=new THREE.Object3D();ch.add(door);
+  g.userData.veh={kind:'sport',lk:'f16',chassis:ch,L,wheelPivot:stick,wheelSpin:new THREE.Object3D(),wheelR:.05,steer:0,door,S:{W:1.2,cab:[[0,0],[0,0],[0,0],[0,0]]}};g.userData.parked=true;
+  return J}
+ // ---------- الحالة ----------
+ const S={p:new V3(),v:new V3(),q:new Qt(),w:{p:0,r:0,y:0},thr:0,ab:false,gear:true,brk:false,onG:true,G:1,maxG:1,alpha:0,beta:0,V:0,M:0,agl:0,crash:false,th:0,hd:0};JET.S=S;
+ const IN={p:0,r:0,y:0,thrUp:0,thrDn:0,keys:{},touch:{p:0,r:0},tThr:null};JET.IN=IN;
+ const f=new V3(),u=new V3(),rr=new V3(),tmp=new V3(),tq=new Qt(),F=new V3();
+ function axes(){f.set(0,0,1).applyQuaternion(S.q);u.set(0,1,0).applyQuaternion(S.q);rr.set(-1,0,0).applyQuaternion(S.q)}
+ function rho(h){return 1.225*Math.exp(-Math.max(0,h)/8500)}
+ function setEuler(th,hd,rl){S.q.setFromEuler(new THREE.Euler(-th,hd,-rl,'YXZ'))}
+ function euler(){axes();S.th=Math.asin(clamp(f.y,-1,1));S.hd=Math.atan2(f.x,f.z);S.rl=Math.atan2(-rr.y,u.y)}
+ // ---------- أرض/عوائق عبر Rapier ----------
+ let RAY=null;function cast(o,d,len){try{const R=PHYS.R,W=PHYS.W,Gp=PHYS.G;if(!RAY)RAY=new R.Ray({x:0,y:0,z:0},{x:0,y:0,z:1});RAY.origin={x:o.x,y:o.y,z:o.z};RAY.dir={x:d.x,y:d.y,z:d.z};
+  const h=W.castRay(RAY,len,true,R.QueryFilterFlags.EXCLUDE_SENSORS,((0xffff<<16)|Gp.STATIC|(Gp.GROUND||0))>>>0);if(h){const t=h.timeOfImpact!=null?h.timeOfImpact:h.toi;return t}}catch(e){}return null}
+ const pw=new V3(),ppw=new V3(),dn=new V3(0,-1,0);let gY=0,gT=0;
+ // ---------- خطوة الفيزياء ----------
+ function step(dt){axes();const V=S.v.length();S.V=V;const h=S.p.y;const rh=rho(h);const qb=.5*rh*V*V;S.M=V/340;
+  const vh=V>.5?tmp.copy(S.v).divideScalar(V):tmp.copy(f);S.alpha=V>2?Math.atan2(-S.v.dot(u),S.v.dot(f)):0;S.beta=V>2?Math.asin(clamp(S.v.dot(rr)/V,-1,1)):0;
+  const a=S.alpha,aS=AC.aS;let CL=AC.cl0+AC.cla*a+(S.gear?.22:0);if(Math.abs(a)>aS){const ex=Math.abs(a)-aS;CL=Math.sign(a)*Math.max(.35,(AC.cl0+AC.cla*aS)-ex*3.2)}
+  let CD=AC.cd0+AC.k*CL*CL+(S.gear?.024:0)+(Math.abs(a)>aS?.9*Math.sin(a)**2:0);if(S.M>.88)CD+=.045*Math.min(1,(S.M-.88)/.22);if(S.brk&&!S.onG)CD+=.05;
+  F.set(0,-AC.m*9.81,0);
+  const thrust=(S.ab?AC.Tab:AC.Tmil*Math.max(.06,S.thr))*Math.pow(rh/1.225,.7);F.addScaledVector(f,thrust);
+  if(V>1){const ld=new V3().copy(u).addScaledVector(vh,-u.dot(vh));if(ld.lengthSq()>1e-6){ld.normalize();F.addScaledVector(ld,qb*AC.S*CL)}F.addScaledVector(vh,-qb*AC.S*CD);F.addScaledVector(rr,-qb*AC.S*1.1*S.beta)}
+  const aero=new V3().copy(F).addScaledVector(new V3(0,-1,0),-AC.m*9.81).addScaledVector(f,-thrust);S.G=aero.dot(u)/(AC.m*9.81);
+  // التحكم (Fly-by-wire): أوامر سرعة دوران محدودة بالسلطة الهوائية وحد الـG
+  const auth=clamp(qb/(.5*1.225*120*120),.1,1);let pin=IN.p,rin=IN.r,yin=IN.y;if(S.G>8.6&&pin>0)pin*=.2;if(a>aS*.95&&pin>0)pin*=.15;
+  if(!S.onG){const tp=pin*1.35*auth-a*1.8*auth,tr=rin*4.2*auth,ty=yin*.55*auth+S.beta*2.2*auth;const k=Math.min(1,dt*7);S.w.p+=(tp-S.w.p)*k;S.w.r+=(tr-S.w.r)*k;S.w.y+=(ty-S.w.y)*k;
+   tq.setFromAxisAngle(rr,S.w.p*dt);S.q.premultiply(tq);axes();tq.setFromAxisAngle(f,S.w.r*dt);S.q.premultiply(tq);axes();tq.setFromAxisAngle(u,-S.w.y*dt);S.q.premultiply(tq);S.q.normalize()}
+  S.v.addScaledVector(F,dt/AC.m);
+  // على الأرض: عجلات، فرامل، توجيه العجلة الأمامية، ودوران المقدمة للإقلاع
+  const gH=AC.gearH+gY;
+  if(S.onG){euler();const vf=S.v.dot(f);let th=S.th;const rot=vf>52?pin*.22:-.4;th=clamp(th+rot*dt,0,.23);
+   const steer=(yin+rin*.6)*clamp(1-Math.abs(vf)/90,.08,1)*.7;const hd=S.hd-steer*vf*dt*.06;setEuler(th,hd,0);axes();
+   const lat=S.v.dot(rr);S.v.addScaledVector(rr,-lat*Math.min(1,dt*6));const mu=S.brk?.55:.022;const dv=Math.min(Math.abs(vf),mu*9.81*dt)*Math.sign(vf);S.v.addScaledVector(f,-dv);
+   if(S.p.y<=gH){S.p.y=gH;if(S.v.y<0)S.v.y=0}
+   if(S.p.y>gH+.25&&qb*AC.S*CL>AC.m*9.81*.98){S.onG=false;S.w.p=0;S.w.r=0;S.w.y=0}}
+  S.p.addScaledVector(S.v,dt);
+  if(!S.onG&&S.p.y<=gH){euler();const ok=S.gear&&Math.abs(S.rl)<.38&&S.th>-.06&&S.th<.3&&S.v.y>-6;if(ok){S.onG=true;S.p.y=gH;S.v.y=0}else crash(S.gear?'هبوط قاسي':'هبطت والعجلات مرفوعة')}
+  if(S.p.y<gY-1)crash('اصطدام بالأرض')}
+ // ---------- الإدخال ----------
+ const KEYMAP={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,KeyW:1,KeyS:1,KeyA:1,KeyD:1,KeyQ:1,KeyE:1,KeyB:1,KeyG:1,KeyV:1,KeyF:1,ShiftLeft:1,ShiftRight:1,Space:1,KeyC:1};
+ addEventListener('keydown',e=>{if(!JET.on){if(e.code==='KeyF'&&!e.repeat&&nearParked()&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){e.preventDefault();e.stopImmediatePropagation();enter(false)}return}
+  if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(!KEYMAP[e.code])return;e.preventDefault();e.stopImmediatePropagation();IN.keys[e.code]=true;if(e.repeat)return;
+  if(e.code==='KeyG')toggleGear();if(e.code==='KeyV'||e.code==='KeyC')JET.cam=(JET.cam+1)%3;if(e.code==='KeyF')tryExit();if(e.code==='ShiftLeft'||e.code==='ShiftRight')setAB(!S.ab)},true);
+ addEventListener('keyup',e=>{if(!JET.on||!KEYMAP[e.code])return;e.preventDefault();e.stopImmediatePropagation();IN.keys[e.code]=false},true);
+ function readInput(dt){const K=IN.keys;const kp=(K.ArrowDown?1:0)-(K.ArrowUp?1:0),kr=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),ky=(K.KeyE?1:0)-(K.KeyQ?1:0);
+  const sm=(c,t,r)=>c+(t-c)*Math.min(1,dt*r);IN.p=sm(IN.p,clamp(kp+IN.touch.p,-1,1),6);IN.r=sm(IN.r,clamp(kr+IN.touch.r,-1,1),8);IN.y=sm(IN.y,ky,5);
+  if(K.KeyW)S.thr=Math.min(1,S.thr+dt*.45);if(K.KeyS){S.thr=Math.max(0,S.thr-dt*.6);if(S.ab)setAB(false)}if(IN.tThr!=null){S.thr=clamp(IN.tThr,0,1);const want=IN.tThr>1.02;if(want!==S.ab)setAB(want)}
+  S.brk=!!(K.KeyB||K.Space||IN.tBrk||(S.onG&&K.KeyS&&S.thr<=0))}
+ function setAB(on){if(on&&S.thr<.95&&IN.tThr==null)S.thr=1;S.ab=on;try{toast(on?'🔥 الحارق الخلفي شغّال':'الحارق الخلفي طافي',1000)}catch(e){}}
+ function toggleGear(){if(S.onG){toast('⚙️ ما تقدر ترفع العجلات وأنت على الأرض',1500);return}S.gear=!S.gear;toast(S.gear?'⚙️ العجلات نازلة':'⚙️ العجلات مرفوعة',1200)}
+ // ---------- الدخول والخروج ----------
+ function nearParked(){try{return game.on&&!inside&&JET.parked&&JET.parked.g.visible&&Math.hypot(game.p.x-JET.parked.g.position.x,game.p.z-JET.parked.g.position.z)<26}catch(e){return false}}
+ let J=null,SAVE=null,pilot=null;
+ let ENS=null;function ensure(){if(ENS)return ENS;buildBase();return ENS=VEH.glbLoad('f16').then(A=>{if(!A||!A.T)throw 0;J=buildJet(A);JET.J=J;scene.add(J.g);J.g.visible=false;const P=buildJet(A);JET.parked=P;P.g.position.set(AB.apron.x,AC.gearH*VS,AB.apron.z);P.g.rotation.y=Math.PI/2;scene.add(P.g)}).catch(e=>{ENS=null;throw e})}
+ JET.ensure=ensure;
+ function enter(runway){if(JET.on)return;if(!game.on){return}try{if((typeof RIDE!=='undefined'&&RIDE.on)||hero.mt){toast('🚗 انزل من مركبتك أول',1800);return}}catch(e){}
+  ensure().then(()=>{try{if(game.fly)setFly(false,true)}catch(e){}
+   S.crash=false;S.thr=0;S.ab=false;S.gear=true;S.onG=true;S.w={p:0,r:0,y:0};S.maxG=1;IN.keys={};IN.tThr=null;gY=0;
+   if(runway){S.p.set((AB.x0+40)/VS,AC.gearH,AB.z/VS);setEuler(0,Math.PI/2,0)}else{const P=JET.parked.g;S.p.set(P.position.x/VS,AC.gearH,P.position.z/VS);setEuler(0,P.rotation.y,0)}
+   S.v.set(0,0,0);JET.parked.g.visible=runway;J.g.visible=true;J.g.userData.veh.L&&0;
+   const r=(MOD.heroRig&&MOD.heroRig.rb)?MOD.heroRig:null;pilot=r;if(r){VEH.attach(r,J.g,'drv')}hero.g.visible=false;
+   SAVE={far:camera.far,fov:camera.fov,near:camera.near};camera.far=14000;camera.near=.8;camera.updateProjectionMatrix();JET.far.visible=true;
+   JET.on=true;JET.cam=0;CAMQ.copy(S.q);document.body.classList.add('jetOn');ui(true);audio(true);
+   toast(runway?'🛫 على المدرج: W للدفع · ⬇️ (أو اسحب لتحت) ترفع المقدمة عند ٢٠٠ عقدة':'✈️ داخل الطائرة: W للدفع، A/D للالتفاف، الأسهم للمقدمة، G العجلات، V الكاميرا، F للنزول',4200)}).catch(e=>{console.warn('jet',e);toast('تعذّر تحميل الطائرة',2000)})}
+ JET.enter=enter;
+ function tryExit(){if(S.onG&&S.V<4){exit(true);return}const n=performance.now();if(n-(JET.ej||0)<1400){eject();return}JET.ej=n;toast('🪂 لازم توقف على الأرض… أو اضغط F مرة ثانية للقفز بالمظلة',2200)}
+ function exit(onGround){if(!JET.on)return;JET.on=false;const r=pilot;if(r){VEH.detach(r,hero.g);try{const hd=r.root.getObjectByProperty('isBone',true)}catch(e){}}pilot=null;hero.g.visible=true;
+  pw.copy(S.p).multiplyScalar(VS);axes();if(onGround){tmp.copy(rr).multiplyScalar(-12).add(pw);game.p.set(tmp.x,0,tmp.z)}else game.p.set(pw.x,pw.y,pw.z);game.vx=game.vz=game.vy=0;
+  if(onGround){J.g.visible=false;const P=JET.parked.g;P.position.set(pw.x,AC.gearH*VS,pw.z);euler();P.rotation.set(0,S.hd,0);P.visible=true}
+  camera.far=SAVE.far;camera.near=SAVE.near;camera.fov=SAVE.fov;camera.updateProjectionMatrix();if(camera.up)camera.up.set(0,1,0);JET.far.visible=false;try{game.camP=null}catch(e){}
+  document.body.classList.remove('jetOn');ui(false);audio(false)}
+ JET.exit=exit;
+ function eject(){const keep=new V3().copy(S.p).multiplyScalar(VS);exit(false);game.p.set(keep.x,keep.y+6,keep.z);try{setFly(true,true)}catch(e){}toast('🪂 قفزت بالمظلة! نزّل نفسك بهدوء',2600);fakeCrash(keep)}
+ // ---------- التحطم ----------
+ function boom(at){const g=new THREE.Group();g.position.copy(at);scene.add(g);const fb=new THREE.Mesh(new THREE.SphereGeometry(6,20,14),new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));g.add(fb);
+  const lt=new THREE.PointLight(0xff9040,6,260,2);g.add(lt);const sm=[];for(let i=0;i<14;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(4+Math.random()*4,10,8),new THREE.MeshLambertMaterial({color:0x2a2622,transparent:true,opacity:.75}));s.position.set((Math.random()-.5)*10,Math.random()*4,(Math.random()-.5)*10);s.userData.v=new V3((Math.random()-.5)*6,6+Math.random()*8,(Math.random()-.5)*6);g.add(s);sm.push(s)}
+  const t0=performance.now();const tick=()=>{const t=(performance.now()-t0)/1000;fb.scale.setScalar(1+t*5);fb.material.opacity=Math.max(0,.9-t*.9);lt.intensity=Math.max(0,6-t*6);for(const s of sm){s.position.addScaledVector(s.userData.v,.016);s.scale.multiplyScalar(1.008);s.material.opacity=Math.max(0,.75-t*.12)}if(t<6)requestAnimationFrame(tick);else scene.remove(g)};tick();
+  try{const c=ACX2();const n=c.sampleRate*1.6,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource();s.buffer=b;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;const gg=c.createGain();gg.gain.value=1.1;s.connect(lp).connect(gg).connect(c.destination);s.start()}catch(e){}}
+ function fakeCrash(at){if(!J)return;J.g.visible=false;boom(at)}
+ function crash(why){if(S.crash)return;S.crash=true;pw.copy(S.p).multiplyScalar(VS);J.g.visible=false;boom(pw.clone());toast('💥 تحطمت الطائرة — '+why,2600);
+  setTimeout(()=>{if(!JET.on)return;exit(false);game.p.set(AB.apron.x+30,0,AB.apron.z+40);game.vx=game.vz=game.vy=0;const P=JET.parked.g;P.position.set(AB.apron.x,AC.gearH*VS,AB.apron.z);P.rotation.set(0,Math.PI/2,0);P.visible=true;toast('🛬 رجعت للقاعدة الجوية',1800)},2800)}
+ // ---------- الصوت ----------
+ let AU=null;function ACX2(){window.__jetAC=window.__jetAC||new (window.AudioContext||window.webkitAudioContext)();if(window.__jetAC.state==='suspended')window.__jetAC.resume();return window.__jetAC}
+ function audio(on){try{if(on&&!AU){const c=ACX2();const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+   const src=c.createBufferSource();src.buffer=b;src.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=.7;const g1=c.createGain();g1.gain.value=0;src.connect(bp).connect(g1).connect(c.destination);
+   const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=180;const g2=c.createGain();g2.gain.value=0;src.connect(lp).connect(g2).connect(c.destination);
+   const o=c.createOscillator();o.type='sawtooth';const g3=c.createGain();g3.gain.value=0;const lo=c.createBiquadFilter();lo.type='lowpass';lo.frequency.value=900;o.connect(lo).connect(g3).connect(c.destination);src.start();o.start();AU={c,src,bp,g1,g2,o,g3}}
+  if(!on&&AU){const a=AU;AU=null;const t=a.c.currentTime;[a.g1,a.g2,a.g3].forEach(g=>g.gain.setTargetAtTime(0,t,.15));setTimeout(()=>{try{a.src.stop();a.o.stop()}catch(e){}},900)}}catch(e){}}
+ function audioTick(){if(!AU)return;const t=AU.c.currentTime,th=S.thr,ab=S.ab?1:0;const cam1=JET.cam===1?.55:1;
+  AU.bp.frequency.setTargetAtTime(500+th*2600+ab*600,t,.1);AU.g1.gain.setTargetAtTime((.05+th*.16+ab*.06)*cam1,t,.1);AU.g2.gain.setTargetAtTime((ab*.5+th*.12)*cam1,t,.15);AU.o.frequency.setTargetAtTime(70+th*170,t,.1);AU.g3.gain.setTargetAtTime((.015+th*.03)*cam1,t,.1)}
+ // ---------- الكاميرا ----------
+ const CAMQ=new Qt(),cp=new V3(),ct=new V3(),cu=new V3();let cine=null;
+ function camTick(dt){const P=J.g.position;CAMQ.slerp(S.q,1-Math.exp(-dt*4.5));const cf=new V3(0,0,1).applyQuaternion(CAMQ),cuu=new V3(0,1,0).applyQuaternion(CAMQ);
+  if(JET.cam===0){const back=26+S.V*.02;cp.copy(P).addScaledVector(cf,-back).addScaledVector(cuu,6.5);if(cp.y<1.5)cp.y=1.5;camera.position.copy(cp);ct.copy(P).addScaledVector(cf,18);cu.set(0,1,0).lerp(cuu,.55).normalize();camera.up.copy(cu);camera.lookAt(ct);setFov(58+Math.min(12,S.V*.03))}
+  else if(JET.cam===1){let hdB=null;if(pilot)pilot.root.traverse(o=>{if(!hdB&&o.isBone&&/Head$/.test(o.name))hdB=o});axes();if(hdB)hdB.scale.setScalar(.001);
+   const gb=J.gb;J.ch.localToWorld(cp.set(0,gb.max.y-.2,(gb.min.z+gb.max.z)/2+.7));camera.position.copy(cp);camera.up.copy(u);camera.lookAt(ct.copy(cp).addScaledVector(f,50).addScaledVector(u,-3));setFov(72)}
+  else{if(!cine||cine.p.distanceTo(P)>700||(cine.t+=dt)>7){cine={p:new V3().copy(P).addScaledVector(new V3().copy(S.v).normalize(),Math.min(420,60+S.V*1.6)).add(new V3((Math.random()-.5)*80,15+Math.random()*30,(Math.random()-.5)*80)),t:0};if(cine.p.y<4)cine.p.y=4}
+   camera.position.copy(cine.p);camera.up.set(0,1,0);camera.lookAt(P);setFov(40)}
+  if(JET.cam!==1&&pilot)pilot.root.traverse(o=>{if(o.isBone&&/Head$/.test(o.name))o.scale.setScalar(1)})}
+ function setFov(v){if(Math.abs(camera.fov-v)>.3){camera.fov+=(v-camera.fov)*.1;camera.updateProjectionMatrix()}}
+ // ---------- المؤثرات: لهب، أسطح تحكم، دوامات أطراف الجناح ----------
+ const TR=[];function trails(){if(TR.length)return;for(let i=0;i<2;i++){const n=60,pos=new Float32Array(n*3);const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(pos,3));const ln=new THREE.Line(gm,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55}));ln.frustumCulled=false;scene.add(ln);TR.push({ln,pos,n,k:0,on:false})}}
+ function fxTick(dt){if(J.glass)J.glass.material.opacity=JET.cam===1?.12:.42;const fl=J.flame;const on=S.thr>.02;fl.visible=on;const s=S.ab?1:.35+S.thr*.35;J.f1.scale.set(1,1,s*(1+.08*Math.sin(performance.now()*.05)));J.f1.material.opacity=S.ab?.6:.18+S.thr*.15;J.f2.scale.set(1,1,s);J.fl.intensity=S.ab?3.2:.4*S.thr;
+  const sf=J.surf;if(sf.flapL)sf.flapL.rotation.x=IN.r*.35+(S.gear?.3:0);if(sf.flapR)sf.flapR.rotation.x=-IN.r*.35+(S.gear?.3:0);if(sf.stabL)sf.stabL.rotation.x=-IN.p*.3+IN.r*.15;if(sf.stabR)sf.stabR.rotation.x=-IN.p*.3-IN.r*.15;if(sf.rudder)sf.rudder.rotation.y=-IN.y*.4;
+  trails();const vort=!S.onG&&(S.G>4.5||S.alpha>.2)&&S.V>60;const bx=J.bb.max.x-.15;for(let i=0;i<2;i++){const T=TR[i];const w=J.ch.localToWorld(new V3(i?bx:-bx,0,J.bb.min.z*.15));
+   if(vort){T.k=Math.min(T.n,T.k+1);T.pos.copyWithin(3,0,(T.n-1)*3);T.pos[0]=w.x;T.pos[1]=w.y;T.pos[2]=w.z;if(T.k===1)for(let j=1;j<T.n;j++){T.pos[j*3]=w.x;T.pos[j*3+1]=w.y;T.pos[j*3+2]=w.z}}else T.k=Math.max(0,T.k-2);
+   T.ln.visible=T.k>2;T.ln.geometry.setDrawRange(0,T.k);T.ln.geometry.attributes.position.needsUpdate=true}
+  if(JET.sock){JET.sock.rotation.y=Math.sin(performance.now()/1500)*.2}}
+ // ---------- HUD ----------
+ let cv=null,cx=null;function hud(){if(!cv)return;const W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W*1||cv.height!==H*1){cv.width=W;cv.height=H}const g=cx;g.clearRect(0,0,W,H);
+  const C='#6dffa8';g.strokeStyle=C;g.fillStyle=C;g.lineWidth=2;g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=3;g.font='bold 15px ui-monospace,Menlo,monospace';g.textAlign='center';g.textBaseline='middle';
+  euler();const mx=W/2,my=H*.46,ppd=Math.min(W,H)/55,deg=180/Math.PI;
+  g.save();g.beginPath();g.rect(mx-W*.22,my-H*.3,W*.44,H*.6);g.clip();g.translate(mx,my);g.rotate(-S.rl);const th=S.th*deg;
+  for(let a=-90;a<=90;a+=5){const y=(th-a)*ppd;if(Math.abs(y)>H*.35)continue;const w=a===0?W*.2:a%10===0?70:36;g.beginPath();if(a<0)g.setLineDash([8,6]);else g.setLineDash([]);g.moveTo(-w,y);g.lineTo(-24,y);g.moveTo(24,y);g.lineTo(w,y);g.stroke();if(a!==0&&a%10===0){g.fillText(String(Math.abs(a)),-w-16,y);g.fillText(String(Math.abs(a)),w+16,y)}}
+  g.setLineDash([]);g.restore();
+  // رمز الطيارة ومسار الطيران
+  g.beginPath();g.moveTo(mx-30,my);g.lineTo(mx-10,my);g.lineTo(mx-5,my+7);g.lineTo(mx,my);g.lineTo(mx+5,my+7);g.lineTo(mx+10,my);g.lineTo(mx+30,my);g.stroke();
+  if(S.V>10){const fpaY=(S.alpha*deg)*ppd*Math.cos(S.rl),fpaX=(S.beta*deg)*ppd;const x=mx+fpaX,y=my+fpaY;g.beginPath();g.arc(x,y,7,0,Math.PI*2);g.moveTo(x-17,y);g.lineTo(x-7,y);g.moveTo(x+7,y);g.lineTo(x+17,y);g.moveTo(x,y-7);g.lineTo(x,y-14);g.stroke()}
+  // الاتجاه
+  const hd=((S.hd*deg)%360+360)%360;g.save();g.beginPath();g.rect(mx-150,10,300,40);g.clip();for(let d=Math.floor(hd/5)*5-30;d<=hd+30;d+=5){const x=mx+(d-hd)*5;g.beginPath();g.moveTo(x,40);g.lineTo(x,d%10===0?28:34);g.stroke();if(d%10===0)g.fillText(String(((d%360)+360)%360/10|0).padStart(2,'0'),x,18)}g.restore();g.strokeRect(mx-24,44,48,20);g.fillText(String(Math.round(hd)).padStart(3,'0'),mx,54);
+  // السرعة والارتفاع
+  const kt=Math.round(S.V*1.944),ft=Math.round(S.p.y*3.281),vs=Math.round(S.v.y*196.85);
+  g.strokeRect(mx-W*.27-46,my-16,92,32);g.fillText(String(kt),mx-W*.27,my);g.font='12px ui-monospace,monospace';g.fillText('M '+S.M.toFixed(2),mx-W*.27,my+30);g.fillText('G '+S.G.toFixed(1),mx-W*.27,my+48);g.fillText('α '+(S.alpha*deg).toFixed(1)+'°',mx-W*.27,my+66);
+  g.font='bold 15px ui-monospace,monospace';g.strokeRect(mx+W*.27-52,my-16,104,32);g.fillText(String(ft),mx+W*.27,my);g.font='12px ui-monospace,monospace';g.fillText((vs>=0?'↑':'↓')+Math.abs(vs)+' fpm',mx+W*.27,my+30);if(S.agl<1500)g.fillText('R '+Math.round(S.agl*3.281),mx+W*.27,my+48);
+  // الدفع والعجلات
+  g.font='bold 13px ui-monospace,monospace';g.textAlign='left';const bx=mx-W*.27-46,by=my+90;g.strokeRect(bx,by,12,90);const h=90*S.thr;g.fillRect(bx+2,by+90-h,8,h);g.fillText(S.ab?'AB':Math.round(S.thr*100)+'%',bx+18,by+84);
+  g.textAlign='center';const st=[];if(S.gear)st.push('GEAR');if(S.brk)st.push('BRK');if(S.onG)st.push('WOW');g.fillText(st.join('  '),mx,H*.8);
+  const blink=(performance.now()/300|0)%2===0;g.fillStyle='#ff5a4a';g.font='bold 22px ui-monospace,monospace';
+  if(!S.onG&&Math.abs(S.alpha)>AC.aS*.92&&blink)g.fillText('STALL',mx,my+H*.2);else if(!S.onG&&S.agl<220&&S.v.y<-25&&blink)g.fillText('PULL UP',mx,my+H*.2);else if(S.G>8.8&&blink)g.fillText('OVER G',mx,my+H*.2)}
+ // ---------- واجهة اللمس (تظهر وقت الطيران فقط) ----------
+ const SVG={gear:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="16" r="5"/><path d="M12 11V3M8 3h8"/></svg>',brk:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M8 12h8"/></svg>',cam:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/></svg>',out:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>',ab:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c3 4 5 6 5 10a5 5 0 01-10 0c0-2 1-3 2-5 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg>'};
+ let UI=null;function ui(on){if(!UI){UI=document.createElement('div');UI.id='jetUI';UI.innerHTML='<canvas id="jetHud"></canvas><div id="jStick"><i></i></div><div id="jThr"><b></b><span>دفع</span></div><div id="jBtns"><button data-a="ab">'+SVG.ab+'</button><button data-a="gear">'+SVG.gear+'</button><button data-a="brk">'+SVG.brk+'</button><button data-a="cam">'+SVG.cam+'</button><button data-a="out">'+SVG.out+'</button></div>';
+   const css=document.createElement('style');css.textContent='#jetUI{position:fixed;inset:0;z-index:40;pointer-events:none;display:none}#jetUI canvas{position:absolute;inset:0;width:100%;height:100%}#jStick{position:absolute;left:4vw;bottom:6vh;width:150px;height:150px;border-radius:50%;background:rgba(10,20,30,.28);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}#jStick i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 2px 8px rgba(0,0,0,.4)}#jThr{position:absolute;right:4vw;bottom:6vh;width:62px;height:190px;border-radius:14px;background:rgba(10,20,30,.3);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none;overflow:hidden}#jThr b{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ff7a2a,#6dffa8);height:0}#jThr span{position:absolute;top:6px;width:100%;text-align:center;color:#fff;font:bold 12px sans-serif}#jBtns{position:absolute;right:calc(4vw + 76px);bottom:6vh;display:flex;flex-direction:column;gap:8px;pointer-events:auto}#jBtns button{width:50px;height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(14,26,43,.62);color:#fff;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}#jBtns button.on{background:rgba(255,122,42,.75)}body.jetOn #jetUI{display:block}body.jetOn #joy,body.jetOn #gAct,body.jetOn #gDrv,body.jetOn #gGear,body.jetOn #gKeys,body.jetOn .gb{display:none!important}';document.head.appendChild(css);document.body.appendChild(UI);
+   cv=UI.querySelector('canvas');cx=cv.getContext('2d');
+   const st=UI.querySelector('#jStick'),kn=st.firstChild;let sid=null;const sm=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}IN.touch.r=x;IN.touch.p=y;kn.style.transform=`translate(${x*46}px,${y*46}px)`};
+   st.addEventListener('pointerdown',e=>{sid=e.pointerId;st.setPointerCapture(sid);sm(e);e.preventDefault()});st.addEventListener('pointermove',e=>{if(e.pointerId===sid)sm(e)});const su=e=>{if(e.pointerId!==sid)return;sid=null;IN.touch.r=IN.touch.p=0;kn.style.transform=''};st.addEventListener('pointerup',su);st.addEventListener('pointercancel',su);
+   const th=UI.querySelector('#jThr'),bar=th.firstChild;let tid=null;const tm=e=>{const r=th.getBoundingClientRect();const v=clamp(1-(e.clientY-r.top)/r.height,0,1);IN.tThr=v>.94?1.05:v/.94;bar.style.height=(v*100)+'%'};
+   th.addEventListener('pointerdown',e=>{tid=e.pointerId;th.setPointerCapture(tid);tm(e);e.preventDefault()});th.addEventListener('pointermove',e=>{if(e.pointerId===tid)tm(e)});th.addEventListener('pointerup',e=>{tid=null});
+   UI.querySelectorAll('#jBtns button').forEach(b=>{const a=b.dataset.a;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(a==='brk'){IN.tBrk=true;b.classList.add('on')}else if(a==='gear')toggleGear();else if(a==='cam')JET.cam=(JET.cam+1)%3;else if(a==='out')tryExit();else if(a==='ab'){setAB(!S.ab);if(IN.tThr!=null)IN.tThr=S.ab?1.05:1}});
+    if(a==='brk'){const up=()=>{IN.tBrk=false;b.classList.remove('on')};b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up)}})}
+  if(!on){IN.touch.p=IN.touch.r=0;IN.tBrk=false}}
+ // ---------- الحلقة ----------
+ let acc=0;function tick(t){if(!JET.on||!J)return;const dt=Math.min(.05,(t-(JET.lt||t))/1000);JET.lt=t;if(S.crash){return}
+  readInput(dt);acc+=dt;const h=1/120;let n=0;ppw.copy(S.p).multiplyScalar(VS);while(acc>=h&&n<12){step(h);acc-=h;n++;if(S.crash)return}
+  pw.copy(S.p).multiplyScalar(VS);
+  // اصطدام بالمباني والجبال (أجسام Rapier الثابتة)
+  const dl=pw.distanceTo(ppw);if(dl>.01){tmp.copy(pw).sub(ppw).normalize();const hit=cast(ppw,tmp,dl+AC.len*VS*.45);if(hit!=null&&hit<dl+AC.len*VS*.3&&!(S.onG&&S.V<30)){crash('اصطدمت بعائق');return}}
+  if((gT+=dt)>.1){gT=0;const hh=cast(new V3(pw.x,pw.y+2,pw.z),dn,4000);const gw=hh!=null?Math.max(0,pw.y+2-hh):0;gY=gw/VS;S.agl=S.p.y-gY-AC.gearH}
+  J.g.position.copy(pw);J.g.quaternion.copy(S.q);J.g.updateMatrixWorld(true);
+  game.p.set(pw.x,0,pw.z);game.vx=game.vz=game.vy=0;
+  try{if(scene.fog){scene.fog.near=900;scene.fog.far=9500}}catch(e){}
+  fxTick(dt);camTick(dt);audioTick();hud();
+  JET.dbg={V:+S.V.toFixed(1),alt:+S.p.y.toFixed(1),onG:S.onG,G:+S.G.toFixed(2),thr:S.thr,a:+S.alpha.toFixed(3),th:+S.th.toFixed(3),rl:+(S.rl||0).toFixed(3)}}
+ JET.tick=tick;JET._step=step;JET._axes=()=>{euler();return {th:S.th,hd:S.hd,rl:S.rl}};const _vt=VEH.tick;VEH.tick=function(t){_vt(t);try{tick(t)}catch(e){console.warn('jet tick',e)}};
+ // زر القاعدة الجوية داخل الهاتف فقط
+ function menu(){const B=popOpen('✈️ القاعدة الجوية');B.innerHTML='<p style="font-size:14px">طائرة F-16 بفيزياء طيران حقيقية: رفع، سحب، دفع، حارق خلفي، انهيار عند السرعة الواطية، وحد الـG. تطير فوق المدينة وتقدر تطلع برّا حدودها فوق الصحرا.</p><p style="font-size:12px;opacity:.75">الكمبيوتر: W/S الدفع · A/D الالتفاف · ⬆️⬇️ المقدمة · Q/E الدفة · Shift الحارق · G العجلات · B الفرامل · V الكاميرا · F النزول (مرتين بالجو = مظلة)</p>';
+  B.appendChild(popBtn('🛫 اقلع من المدرج',()=>{popClose();enter(true)}));B.appendChild(popBtn('📍 روح للقاعدة الجوية',()=>{popClose();ensure().then(()=>{game.p.set(AB.apron.x+26,0,AB.apron.z+30);game.vx=game.vz=game.vy=0;try{game.camP=null}catch(e){}toast('✈️ وصلت القاعدة الجوية… قرّب من الطائرة واضغط F',2600)})},';background:#24324a'));B.appendChild(popClose2())}
+ JET.menu=menu;
+ try{const _ph=gtaPhHome;gtaPhHome=function(){_ph.apply(this,arguments);try{const A=document.querySelector('#gPhBd .apps');if(A&&!A.querySelector('.jetApp')){const b=document.createElement('button');b.className='app jetApp';b.innerHTML='<span>✈️</span>الطيران';b.onclick=()=>{try{gtaPhone(false)}catch(e){}setTimeout(menu,60)};A.appendChild(b)}}catch(e){}}}catch(e){}
+ // نبني القاعدة والطائرة الواقفة بعد ما يجهز المشهد
+ const boot=()=>{if(!window.PHYS||!PHYS.on||!game.on)return setTimeout(boot,1500);ensure().catch(()=>{})};setTimeout(boot,3000);
+ console.log('[JET] نظام الطيران جاهز')}catch(e){console.warn('jet',e)}})();
 
 $('loading').remove();requestAnimationFrame(loop);
 }
