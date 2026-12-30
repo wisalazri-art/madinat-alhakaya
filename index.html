@@ -6098,18 +6098,55 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
 
  // ---------- ١١) موديلات GLB حقيقية مرخّصة — السيارة الرياضية: «Car Concept» (Khronos glTF-Sample-Assets، Eric Chadwick / Darmstadt Graphics Group، CC BY 4.0) ----------
  // مقصورة كاملة (مقاعد، طبلون، دركسون، دواسات)، أبواب منفصلة، كفرات بجنوط وأقراص فرامل، زجاج، أنوار — تنحمّل لما تركب السيارة بس
- const GLB={concept:{kind:'sport',file:'chars/veh_concept',st:0,T:null,credit:'«Car Concept» — Eric Chadwick / Darmstadt Graphics Group · CC BY 4.0'}};VEH.GLB=GLB;
+ const GLB={concept:{kind:'sport',file:'chars/veh_concept',st:0,T:null,credit:'«Car Concept» — Eric Chadwick / Darmstadt Graphics Group · CC BY 4.0'},
+  // رنج روفر وجيب رانجلر (Sketchfab، CC BY-NC-SA 4.0 — الوليد وافق لأن اللعبة مجانية): مضغوطة Draco + WebP
+  rangerover:{kind:'suv',flip:1,steerBone:'steeringwheel',file:'chars/veh_rangerover',one:1,draco:1,st:0,T:null,wheels:'wheel_lfchild',lay:{floorY:.42,roofY:1.68,belt:1.02,zf:1.0,wheelZ:.52,wheelY:1.12,dx:.38,rec0:.26},credit:'«Range Rover» — VTX (Sketchfab) · CC BY-NC-SA 4.0'},
+  jeep:{kind:'pickup',file:'chars/veh_jeep',one:1,draco:1,st:0,T:null,wheels:'wheel_lfchild',steer:'Object_157',lay:{floorY:.56,roofY:1.72,belt:1.18,zf:.95,rec0:.22},credit:'«Jeep Wrangler Adventure Rubicon» — vecarz (Sketchfab) · CC BY-NC-SA 4.0'}};VEH.GLB=GLB;
+ let DRACO=null;function draco(){if(DRACO)return Promise.resolve(DRACO);return rbScript('lib/draco/DRACOLoader.js').then(()=>{DRACO=new THREE.DRACOLoader();DRACO.setDecoderPath('lib/draco/');DRACO.setDecoderConfig({type:'js'});return DRACO})}
  function glbLoad(key){const A=GLB[key];if(A.st)return A.p;A.st=1;const small=(typeof TOUCH!=='undefined'&&TOUCH)||QLV!=='high';
-  A.p=rbScript(A.file+(small?'_s':'')+'.js').then(()=>new Promise((res,rej)=>{const s=atob(window.__VEHG[key]);delete window.__VEHG[key];const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
-    new THREE.GLTFLoader().parse(u.buffer,'',g=>{A.T=g.scene;A.st=2;res(A)},rej)})).catch(e=>{A.st=0;console.warn('glb',key,e)});return A.p}
+  A.p=(A.draco?draco():Promise.resolve(null)).then(dl=>rbScript(A.file+(small&&!A.one?'_s':'')+'.js').then(()=>new Promise((res,rej)=>{const s=atob(window.__VEHG[key]);delete window.__VEHG[key];const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+    const ld=new THREE.GLTFLoader();if(dl)ld.setDRACOLoader(dl);ld.parse(u.buffer,'',g=>{try{g.scene.traverse(o=>{if(o.isMesh&&o.geometry){const at=o.geometry.attributes;for(const k in at)if(!at[k])o.geometry.deleteAttribute(k)}});// خصائص فاضية تكسر الرسم
+     unskin(g.scene);A.T=g.scene;A.st=2;res(A)}catch(e){rej(e)}},rej)}))).catch(e=>{A.st=0;console.warn('glb',key,e)});return A.p}
+ // موديلات Sketchfab تجي SkinnedMesh ثابتة؛ النسخ (clone) يخليها مربوطة بعظام الأصل فتنرسم في مكان ثاني.
+ // نخبز وضعها مرة وحدة إلى Mesh عادية.
+ function unskin(root){root.updateMatrixWorld(true);const L=[];root.traverse(o=>{if(o.isSkinnedMesh)L.push(o)});
+  const M=new THREE.Matrix4(),T4=new THREE.Matrix4(),N3=new THREE.Matrix3(),v=new V3(),n=new V3();
+  for(const o of L){const sk=o.skeleton,gm=o.geometry;const B=sk.bones.map((b,i)=>new THREE.Matrix4().multiplyMatrices(b.matrixWorld,sk.boneInverses[i]));
+   const pre=o.bindMatrix,post=o.bindMatrixInverse;const ng=gm.clone();ng.deleteAttribute('skinIndex');ng.deleteAttribute('skinWeight');
+   const P=ng.attributes.position,Nn=ng.attributes.normal,SI=gm.attributes.skinIndex,SW=gm.attributes.skinWeight;
+   for(let i=0;i<P.count;i++){M.set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);for(let k=0;k<4;k++){const w=SW.array[i*4+k]*(SW.normalized?1/((SW.array.BYTES_PER_ELEMENT===1)?255:65535):1);if(!w)continue;const e=B[SI.array[i*4+k]].elements,me=M.elements;for(let j=0;j<16;j++)me[j]+=e[j]*w}
+    T4.multiplyMatrices(post,M).multiply(pre);v.fromBufferAttribute(P,i).applyMatrix4(T4);P.setXYZ(i,v.x,v.y,v.z);if(Nn){N3.getNormalMatrix(T4);n.fromBufferAttribute(Nn,i).applyMatrix3(N3).normalize();Nn.setXYZ(i,n.x,n.y,n.z)}}
+   ng.computeBoundingBox();ng.computeBoundingSphere();const mm=new THREE.Mesh(ng,o.material);mm.name=o.name;mm.position.copy(o.position);mm.quaternion.copy(o.quaternion);mm.scale.copy(o.scale);
+   const pa=o.parent;pa.add(mm);pa.remove(o);
+   // ما نحتاج العظام بعدين
+  }}
  function applyGLB(g,key){const V=g.userData.veh;const A=GLB[key];if(!V||V.glb||!A||!A.T)return false;const ch=V.chassis;
   for(const c of ch.children){if(c.userData&&c.userData.rbRig)continue;c.visible=false;c.userData.vHid=1}for(const w of V.wheels)w.visible=false;
-  const m=A.T.clone(true);m.userData.vGlb=1;ch.add(m);
+  const m=A.T.clone(true);m.userData.vGlb=1;if(A.flip)m.rotation.y=Math.PI;ch.add(m);
   m.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.userData.noColl=1;const mt=o.material;if(!mt)return;mt.envMapIntensity=1;
    if(/Window|Windshield|Rearwindow/i.test(o.name)||(mt.transmission||0)>0){if(!mt.userData.vGlass){mt.userData.vGlass=1;mt.transparent=true;mt.opacity=.26;try{mt.transmission=0}catch(e){}mt.depthWrite=false;mt.roughness=.04;mt.metalness=0;mt.needsUpdate=true}o.renderOrder=3}});
-  g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(ch.matrixWorld).invert();
+  g.updateWorldMatrix(true,true);const inv=new THREE.Matrix4().copy(ch.matrixWorld).invert();// نحدّث سلسلة الآباء كاملة (اتجاه السيارة) قبل القياس
   const bb=o=>{const b=new THREE.Box3();o.updateMatrixWorld(true);o.traverse(c=>{if(!c.isMesh||!c.geometry)return;if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();b.union(c.geometry.boundingBox.clone().applyMatrix4(c.matrixWorld))});return b.applyMatrix4(inv)};
   const N=n=>m.getObjectByName(n);
+  if(A.wheels){// موديلات Sketchfab: نلقى الكفرات بالاسم ونحدد مكانها، ونخلي الكفرات تلامس الأرض
+   const ws=[];m.traverse(o=>{if(o.name&&o.name.indexOf(A.wheels)===0&&!(o.parent&&o.parent.name&&o.parent.name.indexOf(A.wheels)===0))ws.push(o)});
+   let gy=1e9;for(const o of ws)gy=Math.min(gy,bb(o).min.y);if(gy<1e8){m.position.y-=gy;g.updateMatrixWorld(true)}
+   // ظلال مسطحة مرسومة في الموديل: نشيلها
+   m.traverse(o=>{if(!o.isMesh)return;const b=bb(o),s=b.getSize(new V3());if(s.y<.03&&s.x*s.z>3)o.visible=false});
+   const W2={};VEH.dbg.wh=[];for(const o of ws){const b=bb(o),c=b.getCenter(new V3());VEH.dbg.wh.push([o.name,+b.min.y.toFixed(2),+c.x.toFixed(2),+c.z.toFixed(2)]);if(b.min.y>.12||Math.abs(c.x)<.4||b.max.y-b.min.y<.4)continue;// الاحتياطي على الباب الخلفي ما ينحسب
+    const k=(c.z>0?'F':'R')+(c.x>0?'L':'R');if(W2[k])continue;const sg=new THREE.Group();sg.position.copy(c);ch.add(sg);const sp=new THREE.Group();sg.add(sp);sg.updateMatrixWorld(true);sp.attach(o);W2[k]={sg,sp,r:Math.max(.2,c.y),c}}
+   for(const o of ws){if(o.parent&&o.parent.parent&&o.parent.parent.parent===ch)continue;const b=bb(o),c=b.getCenter(new V3());if(Math.abs(c.x)<.4)continue;const k=(c.z>0?'F':'R')+(c.x>0?'L':'R');if(W2[k]&&c.distanceTo(W2[k].c)<.5)W2[k].sp.attach(o)}// الجنط والفرامل يلفّون مع الكفر
+   if(W2.FL&&W2.FR&&W2.RL&&W2.RR){const FL=W2.FL,FR=W2.FR,RL=W2.RL,RR=W2.RR;V.wheels=[FR.sg,RR.sg,FL.sg,RL.sg];V.glbSpin=[FR.sp,RR.sp,FL.sp,RL.sp];V.glbDims={r:FL.r,zF:FL.c.z,zR:RL.c.z,tF:Math.abs(FL.c.x),tR:Math.abs(RL.c.x)};g.userData.wheels=V.wheels}
+   // الدركسون: من الموديل لو معروف، وإلا محور تقديري مكان دركسون الموديل
+   const sn=A.steer&&N(A.steer);const Ly=A.lay||{};
+   if(sn){const b=bb(sn),c=b.getCenter(new V3()),sz=b.getSize(new V3());const X=new V3(1,0,0),u=new V3(0,sz.y,-sz.z).normalize(),n=new V3().crossVectors(X,u).normalize();
+    const pv=new THREE.Group();pv.position.copy(c);pv.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,u,n));ch.add(pv);const spn=new THREE.Group();pv.add(spn);pv.updateMatrixWorld(true);spn.attach(sn);V.wheelPivot=pv;V.wheelSpin=spn;V.wheelR=Math.max(sz.x,sz.y)/2*.9;V.wheelC=c}
+   else{let sb=null;if(A.steerBone)m.traverse(o=>{if(!sb&&o.name&&o.name.indexOf(A.steerBone)===0)sb=o});
+    const c=sb?sb.getWorldPosition(new V3()).applyMatrix4(inv):new V3(Ly.dx||.38,Ly.wheelY||1.1,Ly.wheelZ||.5);if(sb)VEH.dbg.sb=c.toArray();const pv=new THREE.Group();pv.position.copy(c);pv.rotation.x=-.42;ch.add(pv);const spn=new THREE.Group();pv.add(spn);V.wheelPivot=pv;V.wheelSpin=spn;V.wheelR=.18;V.wheelC=c}
+   const roofY=Ly.roofY,zf=Ly.zf,belt=Ly.belt;const ru=z=>{if(z>zf+.25)return belt;if(z>zf-.35)return roofY-.06-(z-(zf-.35))/.6*(roofY-.06-belt);return roofY-.06};
+   V.L=Object.assign({},V.L,{zf,belt,floorY:Ly.floorY,dx:Math.abs(V.wheelC.x),wheelZ:V.wheelC.z,wheelY:V.wheelC.y,rec0:Ly.rec0||.28,roofUnder:ru,cabHW:.72});V.lk=key;
+   V.lights.brkM=new THREE.MeshBasicMaterial();V.lights.revM=new THREE.MeshBasicMaterial();V.lights.indM=[new THREE.MeshBasicMaterial(),new THREE.MeshBasicMaterial()];
+   V.glb=key;V.needle={rotation:{z:0},parent:{rotation:{z:0}}};try{toast('🚗 '+A.credit,3200)}catch(e){}console.log('[VEH] GLB',key,V.glbDims);return true}
   // الكفرات: محور دوران لكل كفر (توجيه + لف) — نفس ترتيب الكفرات الإجرائية
   const wh=n=>{const o=N(n);if(!o)return null;const b=bb(o),c=b.getCenter(new V3());const sg=new THREE.Group();sg.position.copy(c);ch.add(sg);const sp=new THREE.Group();sg.add(sp);sg.updateMatrixWorld(true);sp.attach(o);return {sg,sp,r:Math.max(.2,Math.min(c.y,(b.max.y-b.min.y)/2)),c}};
   const FL=wh('WheelFrontL'),FR=wh('WheelFrontR'),RL=wh('WheelRearL'),RR=wh('WheelRearR');

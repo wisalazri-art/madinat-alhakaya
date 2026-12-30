@@ -14,3 +14,7 @@ chars/an_horse.js, chars/an_horse_s.js
 
 chars/rb_*.js
   Microsoft Rocketbox Avatar Library — MIT License
+
+Range Rover — by VTX (Sketchfab), CC BY-NC-SA 4.0. Used unmodified in a free, non-commercial game (file chars/veh_rangerover.js).
+Jeep Wrangler Adventure Rubicon — by vecarz (Sketchfab), CC BY-NC-SA 4.0. Used unmodified in a free, non-commercial game (file chars/veh_jeep.js).
+Both obtained via gkjohnson/3d-demo-data.
