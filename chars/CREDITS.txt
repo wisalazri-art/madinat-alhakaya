@@ -1,0 +1,16 @@
+Third-party 3D assets used in مدينة الحكايا
+============================================
+
+chars/veh_concept.js, chars/veh_concept_s.js
+  "Car Concept" — Khronos glTF-Sample-Assets (Models/CarConcept)
+  Model and textures by Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH
+  Based on a public-domain (CC0) model by "Unity Fan" (Sketchfab)
+  License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+  Changes: textures resized, meshes simplified and quantized, converted to an embedded JS module.
+
+chars/an_horse.js, chars/an_horse_s.js
+  Arabian horse (rigged) — Grab3D, CC0 1.0
+
+chars/rb_*.js
+  Microsoft Rocketbox Avatar Library — MIT License

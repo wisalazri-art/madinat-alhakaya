@@ -5887,7 +5887,7 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
   if(par)par.add(r.root);else ch.remove(r.root);r.root.position.copy(ps);r.root.quaternion.copy(pr);r.root.scale.setScalar(sc);return MEAS[k]=m}
  // تخطيط المقعد لكل (نوع سيارة × موديل): المقعد بمسافة الذراعين من الدركسون، والراس تحت السقف
  const LAY={};
- function seatLayout(car,r){const V=car.userData.veh;const k=V.kind+'|'+r.key+'|'+(r.h||1).toFixed(3);if(LAY[k])return LAY[k];const L=V.L,m=measure(r);let rec=L.rec0,hipY=L.floorY+.3,hipZ=L.wheelZ-.62;
+ function seatLayout(car,r){const V=car.userData.veh;const k=(V.lk||V.kind)+'|'+r.key+'|'+(r.h||1).toFixed(3);if(LAY[k])return LAY[k];const L=V.L,m=measure(r);let rec=L.rec0,hipY=L.floorY+.3,hipZ=L.wheelZ-.62;
   for(let it=0;it<12;it++){const sy=hipY+m.shAbove*Math.cos(rec),dy=L.wheelY-sy;const reach=.8*m.arm;const dz=Math.sqrt(Math.max(.01,reach*reach-dy*dy));hipZ=L.wheelZ-dz+m.shAbove*Math.sin(rec);
    const hz=hipZ-m.headAbove*Math.sin(rec),top=L.roofUnder(hz)-.035;let want=top-m.headAbove*Math.cos(rec)-m.headR*Math.cos(rec);const lo=L.floorY+(V.kind==='sport'?.03:.08);if(want<lo){hipY=lo;rec=Math.min(.75,rec+.05)}else hipY=Math.min(want,L.floorY+.36)}
   const footY=L.floorY+.06;const fz=hipZ+Math.sqrt(Math.max(.04,(.88*m.leg)**2-(hipY-footY)**2));
@@ -5913,7 +5913,7 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
   // اليدين على الدركسون (السائق) أو على الفخذ (الراكب)
   const steer=V.steer||0;
   for(const s of[1,-1]){const U=bone(r,s>0?'lu':'ru'),Fa=bone(r,s>0?'lfa':'rfa'),H=bone(r,s>0?'lh':'rh');if(!U||!Fa||!H)continue;let tgt;
-   if(role==='drv'){const a=s*1.05-steer*2.4*.42;v3.set(Math.sin(a)*.19,Math.cos(a)*.19,-.02);V.wheelPivot.localToWorld(tgt=v3.clone())}
+   if(role==='drv'){const a=s*1.05-steer*2.4*.42;const WR=V.wheelR||.19;v3.set(Math.sin(a)*WR,Math.cos(a)*WR,-.02);V.wheelPivot.localToWorld(tgt=v3.clone())}
    else tgt=W(new V3(sx+s*.16,lay.hipY+.12,lay.hipZ+.34));
    U.getWorldPosition(v1);const pole=v1.clone().add(W(new V3(s*.35,-.6,-.1)).sub(W(new V3(0,0,0))));ik2(U,Fa,H,tgt,pole)}
   // الراس يلتفت شوي مع الدركسون، ويلتفت ورا وقت الرجوع
@@ -5956,7 +5956,7 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
  let R=null,Wd=null,G=null;
  const grp=m=>(((m&0xffff)<<16)|0xffff)>>>0,qry=m=>((0xffff<<16)|(m&0xffff))>>>0;
  function buildBody(car){const V=car.userData.veh,S=V.S,c=CLS[V.kind]||CLS.sedan;R=PHYS.R;Wd=PHYS.W;G=PHYS.G;
-  const rW=S.r*VS,L=S.L*VS,Wd2=S.W*VS;const yaw=hero.g.rotation.y;q1.setFromAxisAngle(UPV,yaw);const p=hero.g.position;
+  const gd=V.glbDims;const rW=(gd?gd.r:S.r)*VS,L=S.L*VS,Wd2=S.W*VS;const yaw=hero.g.rotation.y;q1.setFromAxisAngle(UPV,yaw);const p=hero.g.position;
   const bd=R.RigidBodyDesc.dynamic().setTranslation(p.x,p.y+.05,p.z).setRotation({x:q1.x,y:q1.y,z:q1.z,w:q1.w}).setLinearDamping(.02).setAngularDamping(.35).setCcdEnabled(true).setCanSleep(false);
   const b=Wd.createRigidBody(bd);
   const bodyTop=Math.max(...S.body.map(q=>q[1]))*VS,bot=(S.r*.9)*VS,cabTop=Math.max(...S.cab.map(q=>q[1]))*VS;const zf=-S.cab[0][0]*VS,zr=-S.cab[3][0]*VS;
@@ -5967,7 +5967,7 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
   b.setAdditionalMassProperties(c.m,{x:0,y:c.cgY*VS,z:0},I,{x:0,y:0,z:0,w:1},true);
   const vc=Wd.createVehicleController(b);try{b.setEnabled(true);b.wakeUp()}catch(e){}vc.indexUpAxis=1;try{vc.setIndexForwardAxis=2}catch(e){}try{vc.indexForwardAxis=2}catch(e){}
   const trav=.24*VS,sag=26/(4*c.k);const wb=S.wb*VS,tr=(S.W/2-.2)*VS;
-  const wl=[[tr,wb],[-tr,wb],[tr,-wb],[-tr,-wb]];// أمام يسار، أمام يمين، خلف يسار، خلف يمين
+  const wl=gd?[[gd.tF*VS,gd.zF*VS],[-gd.tF*VS,gd.zF*VS],[gd.tR*VS,gd.zR*VS],[-gd.tR*VS,gd.zR*VS]]:[[tr,wb],[-tr,wb],[tr,-wb],[-tr,-wb]];// أمام يسار، أمام يمين، خلف يسار، خلف يمين
   for(const [x,z] of wl){vc.addWheel({x,y:rW+trav,z},{x:0,y:-1,z:0},{x:-1,y:0,z:0},trav+sag,rW)}
   for(let i=0;i<4;i++){vc.setWheelSuspensionStiffness(i,c.k);vc.setWheelSuspensionCompression(i,c.cz*2*Math.sqrt(c.k));vc.setWheelSuspensionRelaxation(i,c.rz*2*Math.sqrt(c.k));vc.setWheelMaxSuspensionForce(i,c.m*26*1.6);vc.setWheelMaxSuspensionTravel(i,trav*1.2);vc.setWheelFrictionSlip(i,c.mu);vc.setWheelSideFrictionStiffness(i,1.0)}
   // المحرك وناقل الحركة: النسبة النهائية تخلي أقصى سرعة عند حد الدورات في آخر غيار
@@ -6065,7 +6065,7 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
  const HO={};
  function heroRig(){return MOD.heroRig&&MOD.heroRig.rb?MOD.heroRig:null}
  function startEntry(car){const r=heroRig();if(!r)return;r.occAnim=null;attach(r,car,'drv');VEH.dbg.entry=(VEH.dbg.entry|0)+1;const V=car.userData.veh,L=V.L;const lay=seatLayout(car,r);
-  r.occOut={p:new V3(V.S.W/2+.55,0,lay.hipZ+.05),q:new Qt().setFromAxisAngle(UPV,-Math.PI/2)};r.occAnim={k:'in',t:0}}
+  r.occOut={p:new V3(V.S.W/2+.55,0,lay.hipZ+.05),q:new Qt().setFromAxisAngle(UPV,-Math.PI/2)};r.occAnim={k:'in',t:0};try{wantGLB(car)}catch(e){}}
  // النزول: السيارة تبقى واقفة مكانها (ما تختفي) والشخصية تطلع من الباب
  {const _sm=setMount;setMount=function(ch,kind){try{if(ch===hero&&ch.mt&&ch.mt.userData.veh&&!kind){const car=ch.mt;const r=heroRig();
      car.updateMatrixWorld(true);car.matrixWorld.decompose(v1,q1,v2);ch.g.remove(car);car.position.copy(v1);car.quaternion.copy(q1);car.userData.parked=1;car.userData.hkCar=1;scene.add(car);ch.mt=null;
@@ -6095,6 +6095,46 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
   const tgt=v4.copy(pos).setY(pos.y+H*.82).addScaledVector(fwd,Math.min(2.5,sp*.06));let cd=back+sp*.05;cd=camRay(tgt,o,cd);
   v2.copy(tgt).addScaledVector(o,cd);try{const gy=groundY(v2.x,v2.z)+.4;if(v2.y<gy)v2.y=gy}catch(e){}
   if(!CS.p)CS.p=v2.clone();CS.p.lerp(v2,1-Math.exp(-dt*7));camera.position.copy(CS.p);if(sp>3){const vib=Math.min(.03,sp*.0008)*(PV.surf==='sand'||PV.surf==='stone'?2.5:1);camera.position.y+=(Math.random()-.5)*vib}camera.lookAt(tgt)}
+
+ // ---------- ١١) موديلات GLB حقيقية مرخّصة — السيارة الرياضية: «Car Concept» (Khronos glTF-Sample-Assets، Eric Chadwick / Darmstadt Graphics Group، CC BY 4.0) ----------
+ // مقصورة كاملة (مقاعد، طبلون، دركسون، دواسات)، أبواب منفصلة، كفرات بجنوط وأقراص فرامل، زجاج، أنوار — تنحمّل لما تركب السيارة بس
+ const GLB={concept:{kind:'sport',file:'chars/veh_concept',st:0,T:null,credit:'«Car Concept» — Eric Chadwick / Darmstadt Graphics Group · CC BY 4.0'}};VEH.GLB=GLB;
+ function glbLoad(key){const A=GLB[key];if(A.st)return A.p;A.st=1;const small=(typeof TOUCH!=='undefined'&&TOUCH)||QLV!=='high';
+  A.p=rbScript(A.file+(small?'_s':'')+'.js').then(()=>new Promise((res,rej)=>{const s=atob(window.__VEHG[key]);delete window.__VEHG[key];const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+    new THREE.GLTFLoader().parse(u.buffer,'',g=>{A.T=g.scene;A.st=2;res(A)},rej)})).catch(e=>{A.st=0;console.warn('glb',key,e)});return A.p}
+ function applyGLB(g,key){const V=g.userData.veh;const A=GLB[key];if(!V||V.glb||!A||!A.T)return false;const ch=V.chassis;
+  for(const c of ch.children){if(c.userData&&c.userData.rbRig)continue;c.visible=false;c.userData.vHid=1}for(const w of V.wheels)w.visible=false;
+  const m=A.T.clone(true);m.userData.vGlb=1;ch.add(m);
+  m.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;o.userData.noColl=1;const mt=o.material;if(!mt)return;mt.envMapIntensity=1;
+   if(/Window|Windshield|Rearwindow/i.test(o.name)||(mt.transmission||0)>0){if(!mt.userData.vGlass){mt.userData.vGlass=1;mt.transparent=true;mt.opacity=.26;try{mt.transmission=0}catch(e){}mt.depthWrite=false;mt.roughness=.04;mt.metalness=0;mt.needsUpdate=true}o.renderOrder=3}});
+  g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(ch.matrixWorld).invert();
+  const bb=o=>{const b=new THREE.Box3();o.updateMatrixWorld(true);o.traverse(c=>{if(!c.isMesh||!c.geometry)return;if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();b.union(c.geometry.boundingBox.clone().applyMatrix4(c.matrixWorld))});return b.applyMatrix4(inv)};
+  const N=n=>m.getObjectByName(n);
+  // الكفرات: محور دوران لكل كفر (توجيه + لف) — نفس ترتيب الكفرات الإجرائية
+  const wh=n=>{const o=N(n);if(!o)return null;const b=bb(o),c=b.getCenter(new V3());const sg=new THREE.Group();sg.position.copy(c);ch.add(sg);const sp=new THREE.Group();sg.add(sp);sg.updateMatrixWorld(true);sp.attach(o);return {sg,sp,r:Math.max(.2,Math.min(c.y,(b.max.y-b.min.y)/2)),c}};
+  const FL=wh('WheelFrontL'),FR=wh('WheelFrontR'),RL=wh('WheelRearL'),RR=wh('WheelRearR');
+  if(FL&&FR&&RL&&RR){V.wheels=[FR.sg,RR.sg,FL.sg,RL.sg];V.glbSpin=[FR.sp,RR.sp,FL.sp,RL.sp];V.glbDims={r:FL.r,zF:FL.c.z,zR:RL.c.z,tF:Math.abs(FL.c.x),tR:Math.abs(RL.c.x)};g.userData.wheels=V.wheels}
+  // الدركسون: محور على مستوى الطوق الفعلي
+  const cyl=N('InteriorSteeringCylinder'),swm=N('InteriorSteeringWheel02')||cyl;
+  if(cyl&&swm){const b=bb(swm),c=b.getCenter(new V3()),sz=b.getSize(new V3());const X=new V3(1,0,0),u=new V3(0,sz.y,-sz.z).normalize(),n=new V3().crossVectors(X,u).normalize();
+   const pv=new THREE.Group();pv.position.copy(c);pv.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,u,n));ch.add(pv);const spn=new THREE.Group();pv.add(spn);pv.updateMatrixWorld(true);
+   spn.attach(cyl);for(const h of ['InteriorSteeringHandleL','InteriorSteeringHandleR']){const o=N(h);if(o)spn.attach(o)}V.wheelPivot=pv;V.wheelSpin=spn;V.wheelR=sz.x/2*.93;V.wheelC=c}
+  // باب السائق (اليسار): مفصلة على الحافة الأمامية
+  const dn=[];m.traverse(o=>{if(/^(BodyDoorL|InteriorDoorL)/.test(o.name)&&!(o.parent&&/^(BodyDoorL|InteriorDoorL)/.test(o.parent.name)))dn.push(o)});
+  if(dn.length){const db=new THREE.Box3();dn.forEach(o=>db.union(bb(o)));const dp=new THREE.Group();dp.position.set(db.max.x-.03,0,db.max.z-.04);ch.add(dp);dp.updateMatrixWorld(true);dn.forEach(o=>dp.attach(o));V.door=dp}
+  // الأنوار الخلفية تشتغل مع الفرامل
+  const tl=N('BodyTaillights');if(tl&&tl.material){const bm=tl.material.clone();tl.material=bm;V.lights.brkM=bm}
+  V.lights.revM=new THREE.MeshBasicMaterial();V.lights.indM=[new THREE.MeshBasicMaterial(),new THREE.MeshBasicMaterial()];
+  // تخطيط المقصورة من الموديل نفسه (السقف، الزجاج الأمامي، الأرضية، الدركسون)
+  const rf=N('BodyRoofPanel')?bb(N('BodyRoofPanel')):null,ws=N('BodyWindshield')?bb(N('BodyWindshield')):null,fl=N('InteriorFloormats')?bb(N('InteriorFloormats')):null;
+  if(rf&&ws&&fl&&V.wheelC){const roofY=rf.min.y;const ru=z=>{let y;if(z<=ws.min.z)y=roofY;else if(z<=ws.max.z)y=ws.max.y-(z-ws.min.z)/Math.max(.01,ws.max.z-ws.min.z)*(ws.max.y-ws.min.y);else y=ws.min.y;return Math.min(y,roofY)-.035};
+   V.L=Object.assign({},V.L,{zf:ws.max.z,belt:ws.min.y,floorY:fl.max.y,dx:Math.abs(V.wheelC.x)<.12?0:Math.abs(V.wheelC.x),wheelZ:V.wheelC.z,wheelY:V.wheelC.y,rec0:.5,roofUnder:ru,cabHW:Math.abs(ws.max.x)-.08});V.lk=key}
+  V.glb=key;V.needle={rotation:{z:0},parent:{rotation:{z:0}}};
+  if(!VEH.credited){VEH.credited=1;try{toast('🚗 '+A.credit,3200)}catch(e){}}console.log('[VEH] GLB',key,V.glbDims);return true}
+ VEH.applyGLB=applyGLB;VEH.glbLoad=glbLoad;
+ function wantGLB(car){const V=car&&car.userData.veh;if(!V||V.glb)return;const key=Object.keys(GLB).find(k=>GLB[k].kind===V.kind);if(!key)return;
+  glbLoad(key).then(()=>{if(car.parent&&applyGLB(car,key)){if(PV.car===car)PV.car=null;// نعيد بناء الجسم الفيزيائي بمقاسات الموديل
+   const r=heroRig();if(r&&r.occCar===car){}}})}
  // ---------- ٨) التحديث كل إطار (بعد updateGame وقبل الرسم) ----------
  const rDt={t:0};
  VEH.tick=function(t){const dt=Math.min(.1,(t-(rDt.t||t))/1000);rDt.t=t;
@@ -6108,6 +6148,7 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
    // العجلات: ارتفاع التعليق الفعلي
    for(let i=0;i<4;i++){const w=V.wheels[[2,0,3,1][i]];if(!w)continue;try{const sl=PV.vc.wheelSuspensionLength(i);const cy=PV.rW+.24*VS;if(sl!=null)w.position.y=(cy-sl)/VS}catch(e){}}
    game.p.set(v1.x,v1.y,v1.z);const lv=PV.b.linvel();game.vx=lv.x;game.vz=lv.z;game.vy=0;game.onG=true;DRV.v=PV.vf;DRV.h=e.y;if(window.PHYS){PHYS.rp.copy(game.p);PHYS.prev.copy(game.p)}
+   if(V.glbSpin){const a=(PV.vf||0)*dt/PV.rW;for(const s of V.glbSpin)s.rotation.x+=a}
    V.steer+=((PV.st||0)-V.steer)*Math.min(1,dt*10);V.rev=DRV.gear===-1;V.wheelSpin.rotation.z=V.steer*2.4;V.needle.parent.rotation.z=0;V.needle.rotation.z=1.25-Math.min(2.5,Math.abs(PV.vf)*3.6/220*2.5);
    lightsTick(hero.mt,{brk:PV.brk>.1||PV.hb,rev:V.rev&&Math.abs(PV.vf)>.05,ind:Math.abs(PV.st)>.4&&Math.abs(PV.vf)<9?Math.sign(PV.st):0,haz:drvDmg()>=60});
    if(night){headL.intensity=2.2;v2.set(0,1.0*VS,3.0*VS);V.chassis.localToWorld(v2);headL.position.copy(v2);v3.set(0,.2,14*VS);V.chassis.localToWorld(v3);headL.target.position.copy(v3)}else headL.intensity=0;
