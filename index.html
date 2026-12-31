@@ -6168,8 +6168,8 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
    V.L=Object.assign({},V.L,{zf:ws.max.z,belt:ws.min.y,floorY:fl.max.y,dx:Math.abs(V.wheelC.x)<.12?0:Math.abs(V.wheelC.x),wheelZ:V.wheelC.z,wheelY:V.wheelC.y,rec0:.5,roofUnder:ru,cabHW:Math.abs(ws.max.x)-.08});V.lk=key}
   V.glb=key;V.needle={rotation:{z:0},parent:{rotation:{z:0}}};
   if(!VEH.credited){VEH.credited=1;try{toast('🚗 '+A.credit,3200)}catch(e){}}console.log('[VEH] GLB',key,V.glbDims);return true}
- VEH.applyGLB=applyGLB;VEH.glbLoad=glbLoad;
- function wantGLB(car){const V=car&&car.userData.veh;if(!V||V.glb)return;const key=Object.keys(GLB).find(k=>GLB[k].kind===V.kind);if(!key)return;
+ VEH.applyGLB=applyGLB;VEH.glbLoad=glbLoad;VEH.wantGLB=wantGLB;
+ function wantGLB(car){const V=car&&car.userData.veh;if(!V||V.glb)return;const key=V.glbKey||Object.keys(GLB).find(k=>GLB[k].kind===V.kind);if(!key)return;
   glbLoad(key).then(()=>{if(car.parent&&applyGLB(car,key)){if(PV.car===car)PV.car=null;// نعيد بناء الجسم الفيزيائي بمقاسات الموديل
    const r=heroRig();if(r&&r.occCar===car){}}})}
  // ---------- ٨) التحديث كل إطار (بعد updateGame وقبل الرسم) ----------
@@ -7147,6 +7147,54 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
  C.tick=tick;C.nearAny=nearAny;
  const _vt=VEH.tick;VEH.tick=function(t){_vt(t);try{tick(t)}catch(e){console.warn('aptc',e)}};
  console.log('[APTC] جاهز')}catch(e){console.warn('aptc',e)}})();
+// ===== 🚙 السيارات الحقيقية تبان بالشارع بدون ما تركبها (١ يناير — طلب الوليد) =====
+// الموديلات الأصلية ثقيلة جدًا (رنج روفر ٥٧٦ ألف مثلث و٣٣٥ قطعة)، فنبني لها نسخة شارع خفيفة مرة وحدة:
+// ندمج كل القطع في قطعتين (هيكل + زجاج) بألوان الخامات، ونبسّطها بتجميع الرؤوس — وتبان على أقرب السيارات بس.
+// أول ما تركب السيارة تتحوّل للموديل الكامل بالتفاصيل الداخلية.
+(function(){try{
+ const V3=THREE.Vector3;const SL={on:false,lod:{},busy:{},act:new Set(),dbg:{}};window.STREETGLB=SL;
+ const small=(typeof TOUCH!=='undefined'&&TOUCH)||(typeof QLV!=='undefined'&&QLV!=='high');const MAXN=small?4:8,RAD=small?80:120;
+ const KEYS={suv:['rangerover','jeep'],pickup:['jeep'],sport:['concept']};
+ const texAvg=new Map();function avgTex(tx){if(!tx||!tx.image)return null;if(texAvg.has(tx))return texAvg.get(tx);let c=null;try{const cv=document.createElement('canvas');cv.width=cv.height=4;const g=cv.getContext('2d');g.drawImage(tx.image,0,0,4,4);const d=g.getImageData(0,0,4,4).data;let r=0,gg=0,b=0;for(let i=0;i<64;i+=4){r+=d[i];gg+=d[i+1];b+=d[i+2]}c=new THREE.Color(r/16/255,gg/16/255,b/16/255).convertSRGBToLinear()}catch(e){}texAvg.set(tx,c);return c}
+ function matCol(m){const c=(m.color?m.color.clone():new THREE.Color(1,1,1));const a=avgTex(m.map);if(a)c.multiply(a);if(m.emissive&&m.emissiveIntensity>0&&(m.emissive.r+m.emissive.g+m.emissive.b)>.3)c.lerp(m.emissive,.5);return c}
+ // تبسيط بتجميع الرؤوس على شبكة (سريع وثابت)
+ function cluster(P,Cc,cell){const n=P.length/9;const map=new Map();const ax=[],ay=[],az=[],ar=[],ag=[],ab=[],cnt=[];const id=new Int32Array(n*3);const inv=1/cell;
+  for(let v=0;v<n*3;v++){const x=P[v*3],y=P[v*3+1],z=P[v*3+2];const k=(Math.round(x*inv)+2048)*16777216+(Math.round(y*inv)+2048)*4096+(Math.round(z*inv)+2048);let c=map.get(k);if(c===undefined){c=cnt.length;map.set(k,c);ax.push(0);ay.push(0);az.push(0);ar.push(0);ag.push(0);ab.push(0);cnt.push(0)}
+   ax[c]+=x;ay[c]+=y;az[c]+=z;if(Cc){ar[c]+=Cc[v*3];ag[c]+=Cc[v*3+1];ab[c]+=Cc[v*3+2]}cnt[c]++;id[v]=c}
+  const idx=[];const seen=new Set();for(let t=0;t<n;t++){const a=id[t*3],b=id[t*3+1],c=id[t*3+2];if(a===b||b===c||a===c)continue;const s=[a,b,c].sort((p,q)=>p-q);const k=s[0]+','+s[1]+','+s[2];if(seen.has(k))continue;seen.add(k);idx.push(a,b,c)}
+  const m=cnt.length,pos=new Float32Array(m*3),col=Cc?new Float32Array(m*3):null;for(let i=0;i<m;i++){const k=cnt[i];pos[i*3]=ax[i]/k;pos[i*3+1]=ay[i]/k;pos[i*3+2]=az[i]/k;if(col){col[i*3]=ar[i]/k;col[i*3+1]=ag[i]/k;col[i*3+2]=ab[i]/k}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));if(col)g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(idx.length>65535?new THREE.Uint32BufferAttribute(idx,1):new THREE.Uint16BufferAttribute(idx,1));g.computeVertexNormals();g.computeBoundingBox();return g}
+ function bake(key){const A=VEH.GLB[key];const T=A.T;T.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(T.matrixWorld).invert();const m4=new THREE.Matrix4(),v=new V3();
+  const items=[];let nB=0,nG=0;T.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes.position)return;const mt=Array.isArray(o.material)?o.material[0]:o.material;if(!mt)return;
+   const glass=(mt.transmission||0)>0||/Window|Windshield|Rearwindow/i.test(o.name)||(mt.transparent&&mt.opacity<.6);const ix=o.geometry.index;const nT=(ix?ix.count:o.geometry.attributes.position.count)/3|0;items.push([o,mt,glass,nT]);if(glass)nG+=nT;else nB+=nT});
+  // مصفوفات ثابتة الحجم (أخف على ذاكرة الجوال)
+  const P=new Float32Array(nB*9),C=new Float32Array(nB*9),Pg=new Float32Array(nG*9);let pb=0,pg=0;
+  for(const [o,mt,glass,nT] of items){const col=glass?null:matCol(mt);m4.multiplyMatrices(inv,o.matrixWorld);const pa=o.geometry.attributes.position,ix=o.geometry.index;
+   for(let t=0;t<nT;t++)for(let j=0;j<3;j++){const vi=ix?ix.getX(t*3+j):t*3+j;v.fromBufferAttribute(pa,vi).applyMatrix4(m4);if(glass){Pg[pg++]=v.x;Pg[pg++]=v.y;Pg[pg++]=v.z}else{C[pb]=col.r;P[pb++]=v.x;C[pb]=col.g;P[pb++]=v.y;C[pb]=col.b;P[pb++]=v.z}}}
+  let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<P.length;i+=3)for(let k=0;k<3;k++){const q=P[i+k];if(q<mn[k])mn[k]=q;if(q>mx[k])mx[k]=q}const dim=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]);const cell=dim/(small?90:115);
+  const body=cluster(P,C,cell),gl=Pg.length?cluster(Pg,null,cell*1.4):null;SL.dbg[key]={src:nB+nG,lod:body.index.count/3+(gl?gl.index.count/3:0)};
+  return {body,gl,minY:body.boundingBox.min.y,flip:A.flip}}
+ const bodyM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.35});const glassM=new THREE.MeshStandardMaterial({color:0x10161c,roughness:.05,metalness:.2,transparent:true,opacity:.55,depthWrite:false});
+ function getLOD(key){if(SL.lod[key])return Promise.resolve(SL.lod[key]);if(SL.busy[key])return SL.busy[key];
+  return SL.busy[key]=VEH.glbLoad(key).then(A=>{if(!A||!A.T)throw 0;return new Promise(r=>setTimeout(()=>{SL.lod[key]=bake(key);r(SL.lod[key])},30))})}
+ function pickKey(car,V){if(V.glbKey)return V.glbKey;const ks=KEYS[V.kind];if(!ks)return null;const h=Math.abs(Math.round(car.id*7919))%ks.length;V.glbKey=ks[h];return V.glbKey}
+ function show(car){const V=car.userData.veh;if(!V||V.glb||V.lodOn)return;const key=pickKey(car,V);if(!key)return;const L=SL.lod[key];if(!L){getLOD(key).catch(()=>{});return}
+  const ch=V.chassis;const g=new THREE.Group();g.userData.vLod=1;g.userData.rbRig=1;// rbRig: نخلي applyGLB يتجاهلها ونشيلها بنفسنا
+  const b=new THREE.Mesh(L.body,bodyM);b.castShadow=true;b.receiveShadow=true;b.userData.noColl=1;g.add(b);if(L.gl){const gm=new THREE.Mesh(L.gl,glassM);gm.renderOrder=3;gm.userData.noColl=1;g.add(gm)}
+  if(L.flip)g.rotation.y=Math.PI;g.position.y=-L.minY;
+  V.lodHid=[];for(const c of ch.children)if(c.visible){c.visible=false;V.lodHid.push(c)}for(const w of V.wheels||[])if(w.visible){w.visible=false;V.lodHid.push(w)}
+  ch.add(g);V.lodG=g;V.lodOn=true;SL.act.add(car)}
+ function hide(car){const V=car.userData.veh;if(!V||!V.lodOn)return;if(V.lodG&&V.lodG.parent)V.lodG.parent.remove(V.lodG);V.lodG=null;V.lodOn=false;if(!V.glb)for(const c of V.lodHid||[])c.visible=true;V.lodHid=null;SL.act.delete(car)}
+ SL.show=show;SL.hide=hide;
+ let last=0;const cp=new V3(),wp=new V3();
+ function tick(t){if(t-last<600)return;last=t;if(!game||!game.on)return;cp.copy(camera.position);const L=[];
+  for(const o of scene.children){const V=o.userData&&o.userData.veh;if(!V||!KEYS[V.kind]||!o.visible)continue;if(V.glb){if(V.lodOn)hide(o);continue}o.getWorldPosition(wp);const d=wp.distanceTo(cp);if(d<RAD)L.push([d,o])}
+  L.sort((a,b)=>a[0]-b[0]);const keep=new Set(L.slice(0,MAXN).map(x=>x[1]));
+  for(const c of [...SL.act])if(!keep.has(c)||!c.parent)hide(c);for(const c of keep)show(c)}
+ // لما تركب سيارة عليها نسخة الشارع: نشيلها ونحمّل الموديل الكامل
+ try{const _w=VEH.wantGLB;}catch(e){}
+ const _vt=VEH.tick;VEH.tick=function(t){_vt(t);try{tick(t)}catch(e){console.warn('streetglb',e)}};
+ console.log('[STREETGLB] جاهز')}catch(e){console.warn('streetglb',e)}})();
 
 $('loading').remove();requestAnimationFrame(loop);
 }
