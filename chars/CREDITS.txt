@@ -20,3 +20,5 @@ Jeep Wrangler Adventure Rubicon — by vecarz (Sketchfab), CC BY-NC-SA 4.0. Used
 Both obtained via gkjohnson/3d-demo-data.
 
 F-16C — "F 16 C" by Usman Zia (https://skfb.ly/6XHQo), CC BY 4.0. Converted/prepared by 135crewdog/rage (control surfaces cut, scaled to 15.06 m). Used as chars/jet_f16.js.
+
+Airliners (A320, B737, B787, A350 — logo-free variants) — amvlab 3D Aircraft Models (https://github.com/amvlab/aircraft-models), CC BY 4.0. Used as chars/ac_*.js, scaled and re-oriented in game.

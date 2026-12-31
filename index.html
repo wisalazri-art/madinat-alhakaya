@@ -6504,6 +6504,285 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
  try{const _c=coinsUI;coinsUI=function(){if(isOwner()){HOMEF.coins=BIG;const e=$('gCoins');if(e)e.textContent='💰 ∞';return}return _c.apply(this,arguments)}}catch(e){}
  setInterval(()=>{if(!isOwner())return;if(HOMEF.coins!==BIG){HOMEF.coins=BIG;try{homeSave()}catch(e){}}try{const e=$('gCoins');if(e&&e.textContent!=='💰 ∞')e.textContent='💰 ∞'}catch(e){}},500);
  window.__infMoney={isOwner,_h:()=>HOMEF};console.log('[MONEY] أموال لا نهائية للوليد')}catch(e){console.warn('money',e)}})();
+// ===== 🛫 مطار الحكايا الدولي: مدرجان، مبنى ركّاب بداخلية كاملة، جسور، طائرات ذكية، مركبات أرضية، ركّاب وموظفين، جدول رحلات وإعلانات (١ يناير ٢٠٢٧ — طلب الوليد) =====
+(function(){try{
+ const VS=VEH.VS,V3=THREE.Vector3,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k;
+ const APT={on:false,ac:[],veh:[],npc:[],wx:'صحو',dbg:{},near:false};window.APT=APT;
+ const R1={x0:300,x1:1800,z:1500,w:66},R2={x0:420,x1:1720,z:1260,w:60};
+ const TWA=1575,SVC=1690,TERM={x0:560,x1:1240,z0:1700,z1:1765,h:22},NOSE=1680;
+ const GATES=[620,730,840,950,1060,1170].map((x,i)=>({x,id:'A'+(i+1),ac:null,br:null}));
+ const TYPES={a320:{n:'A320',L:37.6,W:35.8,door:[1.9,-7.5]},b737:{n:'B737',L:39.5,W:35.8,door:[1.9,-7.0]},b787:{n:'B787',L:56.7,W:60.1,door:[2.8,-11]},a350:{n:'A350',L:66.8,W:64.7,door:[3,-12]}};
+ for(const k in TYPES)VEH.GLB[k]={kind:'ac',file:'chars/ac_'+k,one:1,st:0,T:null};
+ const G=new THREE.Group();G.name='airport';APT.G=G;const GI=new THREE.Group();GI.name='terminal-interior';APT.GI=GI;
+ // ---------- خامات مرسومة ----------
+ const cvT=(w,h,f,rep)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}t.anisotropy=4;return t};
+ const noise=(g,w,h,base,amp,n)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){const v=(Math.random()-.5)*amp;g.fillStyle=`rgba(${v>0?255:0},${v>0?255:0},${v>0?255:0},${Math.abs(v)})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}};
+ const TX={};
+ TX.asph=()=>TX._a||(TX._a=cvT(512,512,(g,w,h)=>{noise(g,w,h,'#3b3e42',.16,26000);g.strokeStyle='rgba(20,20,20,.35)';g.lineWidth=1;for(let i=0;i<7;i++){g.beginPath();let x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);for(let k=0;k<8;k++){x+=(Math.random()-.5)*40;y+=(Math.random()-.5)*40;g.lineTo(x,y)}g.stroke()}}));
+ TX.conc=()=>TX._c||(TX._c=cvT(512,512,(g,w,h)=>{noise(g,w,h,'#a9aaa6',.1,22000);g.strokeStyle='rgba(60,60,58,.55)';g.lineWidth=2;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*128,0);g.lineTo(i*128,h);g.moveTo(0,i*128);g.lineTo(w,i*128);g.stroke()}g.fillStyle='rgba(0,0,0,.07)';for(let i=0;i<10;i++)g.fillRect(Math.random()*w,Math.random()*h,30+Math.random()*60,8+Math.random()*20)}));
+ TX.grass=()=>TX._g||(TX._g=cvT(256,256,(g,w,h)=>{noise(g,w,h,'#9a9463',.22,14000);for(let i=0;i<900;i++){g.fillStyle=Math.random()<.5?'rgba(96,110,52,.5)':'rgba(170,150,100,.5)';g.fillRect(Math.random()*w,Math.random()*h,1,3)}}));
+ TX.tile=()=>TX._t||(TX._t=cvT(512,512,(g,w,h)=>{g.fillStyle='#e6e2da';g.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=`hsl(40,10%,${84+Math.random()*6}%)`;g.fillRect(x*64+1,y*64+1,62,62)}g.strokeStyle='rgba(120,110,100,.35)';for(let i=0;i<=8;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,h);g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke()}}));
+ TX.tire=()=>TX._r||(TX._r=cvT(512,128,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<60;i++){g.strokeStyle=`rgba(10,10,10,${.15+Math.random()*.35})`;g.lineWidth=2+Math.random()*5;const y=(Math.random()<.5?.3:.7)*h+(Math.random()-.5)*20;g.beginPath();g.moveTo(Math.random()*w*.3,y);g.lineTo(w*.5+Math.random()*w*.5,y+(Math.random()-.5)*6);g.stroke()}}));
+ const txt=(s,o={})=>cvT(o.w||512,o.h||128,(g,w,h)=>{g.fillStyle=o.bg||'#ffd200';g.fillRect(0,0,w,h);if(o.border){g.strokeStyle=o.border;g.lineWidth=8;g.strokeRect(4,4,w-8,h-8)}g.fillStyle=o.fg||'#111';g.font=`bold ${o.fs||64}px ${o.font||'sans-serif'}`;g.textAlign='center';g.textBaseline='middle';g.direction='rtl';g.fillText(s,w/2,h/2+3)});
+ const M_=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
+ const add=(o,p=G)=>{p.add(o);return o};
+ const box=(w,h,d,m,x,y,z,ry=0,p=G)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=h>1.5;o.receiveShadow=true;p.add(o);return o};
+ const plane=(w,d,m,x,y,z,ry=0,p=G)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;o.rotation.z=ry;o.position.set(x,y,z);o.receiveShadow=true;o.userData.noColl=1;p.add(o);return o};
+ const inst=(geo,mat,list,p=G,noShadow)=>{const m=new THREE.InstancedMesh(geo,mat,list.length);const o=new THREE.Object3D();list.forEach((q,i)=>{o.position.set(q[0],q[1],q[2]);o.rotation.set(0,q[3]||0,0);o.scale.set(q[4]||1,q[5]||1,q[6]||1);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=!noShadow;m.receiveShadow=true;p.add(m);return m};
+ const LM={}; // مواد الإنارة (تقوى بالليل)
+ const glow=(c,k)=>{const m=new THREE.MeshBasicMaterial({color:c});m.userData.base=new THREE.Color(c);LM[k]=m;return m};
+ // ---------- ١) الأرض: عشب جاف، مدرجان، ممرات، ساحات ----------
+ function ground(){
+  const gr=TX.grass().clone();gr.needsUpdate=true;gr.repeat.set(70,30);plane(1780,760,new THREE.MeshLambertMaterial({map:gr}),1025,.012,1545);
+  // المدرج الثاني (09L/27R)
+  const a2=TX.asph().clone();a2.needsUpdate=true;a2.repeat.set(26,1);const L2=R2.x1-R2.x0;box(L2,.08,R2.w,new THREE.MeshStandardMaterial({map:a2,roughness:.95}),(R2.x0+R2.x1)/2,.04,R2.z).userData.noColl=1;
+  // طبقة إسفلت بخامة فوق المدرج الأول (المدرج نفسه من القاعدة الجوية)
+  const a1=TX.asph().clone();a1.needsUpdate=true;a1.repeat.set(30,1);plane(R1.x1-R1.x0,R1.w-2,new THREE.MeshStandardMaterial({map:a1,roughness:.95,transparent:true,opacity:.85,depthWrite:false}),(R1.x0+R1.x1)/2,.085,R1.z);
+  const W=M_(0xf4f4f0,{roughness:.6}),Y=M_(0xf2c230,{roughness:.6});const mk=[];const yk=[];
+  // علامات المدرج الثاني: خط الوسط، العتبات، نقاط التصويب، منطقة الملامسة
+  for(let x=R2.x0+70;x<R2.x1-70;x+=58)mk.push([x,.1,R2.z,0,30,.1,1.2]);for(const s of[-1,1])mk.push([(R2.x0+R2.x1)/2,.1,R2.z+s*(R2.w/2-2.4),0,L2-8,.1,1]);
+  for(const ex of[R2.x0+14,R2.x1-14])for(let i=-6;i<=6;i++)if(i)mk.push([ex,.1,R2.z+i*4,0,24,.1,2]);
+  for(const R of[R1,R2])for(const [ex,d] of[[R.x0,1],[R.x1,-1]]){mk.push([ex+d*290,.12,R.z-13,0,44,.1,7]);mk.push([ex+d*290,.12,R.z+13,0,44,.1,7]);for(let k=1;k<=3;k++)for(const s of[-1,1])for(let j=0;j<(4-k);j++)mk.push([ex+d*(110+k*130),.12,R.z+s*(9+j*4),0,26,.1,2])}
+  // ممر التاكسي A وموصلات الخروج السريع
+  const at=TX.asph().clone();at.needsUpdate=true;at.repeat.set(30,1);const tm=new THREE.MeshStandardMaterial({map:at,roughness:.95});
+  plane(1500,30,tm,1050,.05,TWA);
+  const conn=[[900,1],[1250,1],[1780,0],[420,0]];for(const [x,ang] of conn){const len=TWA-R1.z;plane(26,len+10,tm,x,.051,(TWA+R1.z)/2);for(let z=R1.z+R1.w/2+4;z<TWA;z+=4)yk.push([x,.07,z,0,.6,.1,2.4])}
+  for(let x=320;x<1790;x+=5)yk.push([x,.07,TWA,0,2.6,.1,.6]);
+  // موصلات المدرج الثاني بالساحة العسكرية
+  for(const x of[520,1600]){plane(26,R1.z-R1.w/2-(R2.z+R2.w/2),tm,x,.05,(R1.z-R1.w/2+R2.z+R2.w/2)/2)}
+  // علامات الانتظار قبل المدرج (Hold short)
+  for(const x of[900,1250,1780,420])for(let i=0;i<4;i++)yk.push([x,.08,R1.z+R1.w/2+8+i*1.4,0,24,.1,.45]);
+  // الساحة المدنية (خرسانة بفواصل) وطريق الخدمة
+  const cc=TX.conc().clone();cc.needsUpdate=true;cc.repeat.set(20,3);plane(800,TERM.z0-TWA-15,new THREE.MeshStandardMaterial({map:cc,roughness:.9}),900,.06,(TWA+15+TERM.z0)/2);
+  for(let x=540;x<1280;x+=12)mk.push([x,.08,SVC-8,0,6,.1,.5]),mk.push([x,.08,SVC+8,0,6,.1,.5]);
+  // خطوط إرشاد المواقف وأرقامها وخط التوقف
+  for(const gt of GATES){for(let z=TWA+4;z<NOSE;z+=3)yk.push([gt.x,.08,z,0,.5,.1,2]);yk.push([gt.x,.08,NOSE,0,8,.1,.8]);const s=plane(12,6,new THREE.MeshBasicMaterial({map:txt(gt.id,{bg:'#1a1a1a',fg:'#f2c230',fs:90})}),gt.x+9,.09,NOSE-14);s.rotation.z=Math.PI}
+  // شبكات التصريف على حافة الساحة
+  const dg=[];for(let x=530;x<1290;x+=26)dg.push([x,.07,TWA+16,0,4,.1,1.2]);inst(new THREE.BoxGeometry(1,1,1),M_(0x2b2b2b,{metalness:.6}),dg,G,true);
+  inst(new THREE.BoxGeometry(1,1,1),W,mk,G,true);inst(new THREE.BoxGeometry(1,1,1),Y,yk,G,true);
+  // أرقام المدرجات
+  for(const [R,a,b] of[[R1,'27R','09L'],[R2,'27L','09R']]){const m1=new THREE.MeshBasicMaterial({map:txt(a,{bg:'rgba(0,0,0,0)',fg:'#f4f4f0',fs:110,w:256,h:128}),transparent:true,depthWrite:false});const p1=plane(30,15,m1,R.x1-60,.13,R.z);p1.rotation.z=Math.PI/2;
+   const m2=new THREE.MeshBasicMaterial({map:txt(b,{bg:'rgba(0,0,0,0)',fg:'#f4f4f0',fs:110,w:256,h:128}),transparent:true,depthWrite:false});const p2=plane(30,15,m2,R.x0+60,.13,R.z);p2.rotation.z=-Math.PI/2}
+  // آثار الإطارات في مناطق الملامسة
+  const tmM=new THREE.MeshBasicMaterial({map:TX.tire(),transparent:true,depthWrite:false,opacity:.75});for(const R of[R1,R2])for(const [x,s] of[[R.x1-330,1],[R.x0+330,-1]])plane(260,30,tmM,x,.11,R.z);
+  // ممر وصول للمبنى ومواقف السيارات
+  const ra=TX.asph().clone();ra.needsUpdate=true;ra.repeat.set(30,1);const rm=new THREE.MeshStandardMaterial({map:ra,roughness:.95});plane(1500,22,rm,900,.05,1785);plane(22,640,rm,160,.05,1470);
+  const lane=[];for(let x=170;x<1640;x+=14)lane.push([x,.07,1785,0,7,.1,.5]);for(let z=1160;z<1780;z+=14)lane.push([160,.07,z,0,.5,.1,7]);inst(new THREE.BoxGeometry(1,1,1),W,lane,G,true);
+  const pk=TX.asph().clone();pk.needsUpdate=true;pk.repeat.set(12,3);plane(620,100,new THREE.MeshStandardMaterial({map:pk,roughness:.95}),900,.05,1855);const pl=[];for(let x=600;x<=1200;x+=9)for(const z of[1820,1855,1890])pl.push([x,.07,z,0,.4,.1,14]);inst(new THREE.BoxGeometry(1,1,1),W,pl,G,true);
+  // سيارات واقفة (مجسّمات مبسطة)
+  const cars=[],cols=[0xf2f2f2,0x1d1f22,0x8a1c1c,0x9aa3ad,0x2f4f7a,0xc9b48a];const carG=new THREE.BoxGeometry(1,1,1);for(let x=605;x<1200;x+=9)for(const z of[1813,1827,1848,1862,1883,1897])if(Math.random()<.62)cars.push([x,.85,z,0,4,1.6,6.6]);
+  const cm=new THREE.InstancedMesh(carG,M_(0xffffff,{metalness:.5,roughness:.35}),cars.length);const o=new THREE.Object3D();const c=new THREE.Color();cars.forEach((q,i)=>{o.position.set(q[0],q[1],q[2]);o.scale.set(q[4],q[5],q[6]);o.updateMatrix();cm.setMatrixAt(i,o.matrix);cm.setColorAt(i,c.setHex(cols[i%cols.length]))});cm.castShadow=true;G.add(cm);
+ }
+ // ---------- ٢) الإنارة: حواف، تاكسي، اقتراب، PAPI، أعمدة الساحة ----------
+ const STROBE=[];
+ function lights(){const lg=new THREE.BoxGeometry(.9,.6,.9);const ed=[],tx=[],ap=[],red=[];
+  for(let x=R2.x0+5;x<R2.x1;x+=50)for(const s of[-1,1])ed.push([x,.3,R2.z+s*(R2.w/2+1.5)]);
+  for(let x=330;x<1790;x+=30)for(const s of[-1,1])tx.push([x,.3,TWA+s*16.5]);
+  for(const R of[R1,R2]){for(let k=1;k<=12;k++)for(let j=-3;j<=3;j++)ap.push([R.x1+k*24,.6,R.z+j*2.6]);for(let j=-8;j<=8;j++)ap.push([R.x1+120,.6,R.z+j*2.6]);for(let i=-9;i<=9;i++)red.push([R.x1+3,.3,R.z+i*3.4],[R.x0-3,.3,R.z+i*3.4])}
+  inst(lg,glow(0xfff2c0,'edge'),ed,G,true);inst(lg,glow(0x3a6cff,'twy'),tx,G,true);inst(lg,glow(0xffffff,'app'),ap,G,true);inst(lg,glow(0xff3020,'thr'),red,G,true);
+  // ومضات "الأرنب" المتتابعة للاقتراب
+  for(const R of[R1,R2])for(let k=12;k>=1;k--){const s=new THREE.Mesh(new THREE.SphereGeometry(1.1,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));s.position.set(R.x1+k*24,1.4,R.z);s.userData.noColl=1;G.add(s);STROBE.push({s,k,R})}
+  // PAPI: أربع لمبات (حمراء/بيضاء) يسار المدرج
+  APT.papi=[];for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(1.4,1,1.4),new THREE.MeshBasicMaterial({color:0xffffff}));m.position.set(R1.x1-330,.6,R1.z-R1.w/2-10-i*4);G.add(m);APT.papi.push(m)}
+  // أعمدة إنارة الساحة ومواقف السيارات
+  const pole=[],head=[];for(let x=560;x<=1260;x+=100){pole.push([x,10,TWA+18,0,.5,20,.5]);head.push([x,20.3,TWA+18,0,4,.5,2])}for(let x=620;x<=1180;x+=80)for(const z of[1838,1873]){pole.push([x,6,z,0,.35,12,.35]);head.push([x,12.2,z,0,2.5,.4,1.2])}
+  inst(new THREE.BoxGeometry(1,1,1),M_(0x777b80,{metalness:.7,roughness:.4}),pole);
+  APT.flood=[];for(const x of[650,900,1150]){const p=new THREE.PointLight(0xfff0d8,0,320,1.6);p.position.set(x,40,TWA+50);G.add(p);APT.flood.push(p)}inst(new THREE.BoxGeometry(1,1,1),glow(0xfff0d0,'flood'),head,G,true);
+  // لوحات إرشاد التاكسي (أصفر/أسود وأحمر إلزامي)
+  for(const [x,t,red] of[[900,'A ← B1',0],[1250,'A ← B2',0],[1780,'27R-09L',1],[420,'09L-27R',1]]){const s=new THREE.Mesh(new THREE.BoxGeometry(9,2.2,.5),[M_(0x222),M_(0x222),M_(0x222),M_(0x222),new THREE.MeshBasicMaterial({map:txt(t,red?{bg:'#c81e1e',fg:'#fff',fs:60}:{bg:'#ffd200',fg:'#111',fs:60})}),new THREE.MeshBasicMaterial({map:txt(t,red?{bg:'#c81e1e',fg:'#fff',fs:60}:{bg:'#111',fg:'#ffd200',fs:60})})]);s.position.set(x+18,1.6,R1.z+R1.w/2+12);G.add(s)}
+ }
+ // ---------- ٣) مبنى الركّاب: واجهات زجاج، سقف موجي، أعمدة، مداخل (مقسّم لقطع تنفع للتصادم) ----------
+ function terminal(){const T=TERM,L=T.x1-T.x0,cx=(T.x0+T.x1)/2,cz=(T.z0+T.z1)/2;
+  const glass=new THREE.MeshStandardMaterial({color:0x7fa2b8,metalness:.6,roughness:.08,transparent:true,opacity:.38});const frame=M_(0xcfd3d6,{metalness:.7,roughness:.35});const wallM=M_(0xe9e4da);
+  const seg=(x0,x1,z,m,h)=>{for(let x=x0;x<x1-1;x+=80){const w=Math.min(80,x1-x);box(w,h,.6,m,x+w/2,h/2,z)}};
+  seg(T.x0,T.x1,T.z0,glass,T.h-1);// الواجهة الجوية زجاج كامل
+  const gaps=[700,900,1100];let x=T.x0;for(const g of gaps){seg(x,g-9,T.z1,glass,T.h-1);x=g+9}seg(x,T.x1,T.z1,glass,T.h-1);
+  for(const ex of[T.x0,T.x1])box(.8,T.h,T.z1-T.z0,wallM,ex,T.h/2,cz);
+  // إطارات الزجاج (لا تصادم) والأعمدة
+  const mul=[];for(let x=T.x0;x<=T.x1;x+=10)for(const z of[T.z0,T.z1])mul.push([x,T.h/2,z,0,.35,T.h,.9]);const mm=inst(new THREE.BoxGeometry(1,1,1),frame,mul,G,true);
+  for(let x=T.x0+40;x<T.x1;x+=40)for(const z of[T.z0+20,T.z1-20]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,T.h,14),frame);c.position.set(x,T.h/2,z);c.castShadow=true;G.add(c)}
+  // الأرضية والسقف (بلاطات ≤٨٠ عشان التصادم ما يتجاهلها) والسقف الموجي العلوي
+  const tl=TX.tile().clone();tl.needsUpdate=true;tl.repeat.set(L/16,(T.z1-T.z0)/16);plane(L,T.z1-T.z0,new THREE.MeshStandardMaterial({map:tl,roughness:.35,metalness:.05}),cx,.2,cz);
+  for(let x=T.x0;x<T.x1;x+=80){const w=Math.min(80,T.x1-x);box(w,1.2,T.z1-T.z0+14,M_(0xf2efe8),x+w/2,T.h+.6,cz)}
+  const roof=new THREE.Mesh(new THREE.CylinderGeometry(160,160,L+30,48,1,true,-.24,.48),M_(0xdfe3e6,{metalness:.55,roughness:.35,side:THREE.DoubleSide}));roof.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3(0,0,1),new V3(1,0,0),new V3(0,1,0)));roof.position.set(cx,T.h+1.2-160+6,cz);roof.userData.noColl=1;roof.castShadow=true;G.add(roof);
+  // مظلة المدخل واللوحة الكبيرة
+  box(L,.6,16,M_(0xd8dadc,{metalness:.6}),cx,9,T.z1+8).userData.noColl=1;const signM=new THREE.MeshBasicMaterial({map:txt('مطار الحكايا الدولي  ✈  HAKAYA INTERNATIONAL AIRPORT',{w:2048,h:160,bg:'#0f2a44',fg:'#ffffff',fs:84})});const sg=new THREE.Mesh(new THREE.PlaneGeometry(260,20),signM);sg.position.set(cx,T.h+12,T.z1+2);G.add(sg);
+  const sg2=new THREE.Mesh(new THREE.PlaneGeometry(200,16),signM);sg2.position.set(cx,T.h+10,T.z0-2);sg2.rotation.y=Math.PI;G.add(sg2);
+  for(const [g,t] of[[700,'المغادرون  Departures'],[900,'المغادرون  Departures'],[1100,'القادمون  Arrivals']]){const s=new THREE.Mesh(new THREE.PlaneGeometry(22,4),new THREE.MeshBasicMaterial({map:txt(t,{bg:'#0f2a44',fg:'#fff',fs:54,w:512,h:96})}));s.position.set(g,7.6,T.z1+15.9);G.add(s)}
+  // مدخل السيارات (رصيف) وأعمدة حماية
+  box(L,.35,10,M_(0xbfbcb5),cx,.17,T.z1+6).userData.noColl=1;const bol=[];for(let x=T.x0;x<T.x1;x+=6)if(!gaps.some(g=>Math.abs(x-g)<10))bol.push([x,.6,T.z1+11,0,.5,1.2,.5]);inst(new THREE.CylinderGeometry(.5,.5,1,8),M_(0x55595e),bol);
+  // ---------- الداخلية ----------
+  const cx2=cx;
+  // جزر تسجيل الوصول
+  const ctr=M_(0x2f4058,{roughness:.5}),top=M_(0xdadada,{metalness:.3,roughness:.3});
+  [650,770,1010,1130].forEach((x,i)=>{box(60,3.2,3,ctr,x,1.6,1742,0,GI);box(60,.2,3.4,top,x,3.25,1742,0,GI);box(60,9,1,M_(0x1b2a3c),x,6,1746,0,GI);const s=new THREE.Mesh(new THREE.PlaneGeometry(56,4.5),new THREE.MeshBasicMaterial({map:txt('تسجيل الوصول  Check-in  '+(i+1),{bg:'#163a5f',fg:'#fff',fs:52,w:1024,h:96})}));s.position.set(x,7.6,1745.4);s.rotation.y=Math.PI;GI.add(s);
+   const belt=box(60,.4,2,M_(0x18181a),x,.9,1744.6,0,GI);belt.userData.noColl=1});
+  const st=[];for(const x0 of[650,770,1010,1130])for(let k=-4;k<=4;k++)for(const z of[1730,1736])st.push([x0+k*6,1.2,z,0,.25,2.4,.25]);inst(new THREE.CylinderGeometry(1,1,1,6),M_(0xb8bcc0,{metalness:.8,roughness:.25}),st,GI,true);
+  // التفتيش الأمني
+  for(let i=0;i<4;i++){const x=860+i*28;box(1,8,6,M_(0x9aa1a8),x-3,4,1724,0,GI);box(1,8,6,M_(0x9aa1a8),x+3,4,1724,0,GI);box(7,1.2,6,M_(0x9aa1a8),x,8.6,1724,0,GI);box(3,3.4,12,M_(0x3c4752),x+9,1.7,1724,0,GI)}
+  const sec=new THREE.Mesh(new THREE.PlaneGeometry(60,4),new THREE.MeshBasicMaterial({map:txt('التفتيش الأمني  Security',{bg:'#3c1f1f',fg:'#fff',fs:56,w:1024,h:80})}));sec.position.set(902,12,1729);sec.rotation.y=Math.PI;GI.add(sec);
+  // صالة المغادرة: كراسي، منصات البوابات، لوحات
+  const seats=[];for(const gt of GATES)for(let r=0;r<3;r++)for(let k=-5;k<=5;k++)seats.push([gt.x+k*2.4,1.1,1708+r*4,0,2,2.2,2]);inst(new THREE.BoxGeometry(1,1,1),M_(0x24324a,{roughness:.6}),seats,GI);
+  for(const gt of GATES){box(5,3,2,M_(0x2b2f35),gt.x+20,1.5,1706,0,GI);const s=new THREE.Mesh(new THREE.PlaneGeometry(10,4),new THREE.MeshBasicMaterial({map:txt('بوابة '+gt.id+'  Gate '+gt.id,{bg:'#f2c230',fg:'#111',fs:56,w:512,h:96})}));s.position.set(gt.x+20,10,1702);GI.add(s);gt.sign=s}
+  // شاشات جدول الرحلات (تتحدّث)
+  APT.fids=[];for(const [x,arr] of[[860,0],[945,1]]){const c=document.createElement('canvas');c.width=1024;c.height=640;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Mesh(new THREE.PlaneGeometry(40,25),new THREE.MeshBasicMaterial({map:t}));s.position.set(x,12.5,1762);s.rotation.y=Math.PI;GI.add(s);box(41,26,.6,M_(0x111),x,12.5,1762.6,0,GI);APT.fids.push({c,t,arr})}
+  // حزام الحقائب في صالة الوصول
+  APT.bags=[];for(const bx of[1185,1215]){const ring=new THREE.Mesh(new THREE.BoxGeometry(14,1.1,30),M_(0x3a3d42,{metalness:.5}));ring.position.set(bx,.55,1735);GI.add(ring);box(8,1.3,24,M_(0x1e1e20),bx,.65,1735,0,GI);
+   const bm=new THREE.InstancedMesh(new THREE.BoxGeometry(1.4,1,.9),M_(0xffffff,{roughness:.7}),18);const c=new THREE.Color();for(let i=0;i<18;i++)bm.setColorAt(i,c.setHSL(Math.random(),.5,.35));bm.userData.noColl=1;GI.add(bm);APT.bags.push({bm,x:bx})}
+  const ba=new THREE.Mesh(new THREE.PlaneGeometry(50,4),new THREE.MeshBasicMaterial({map:txt('استلام الأمتعة  Baggage Claim',{bg:'#163a5f',fg:'#fff',fs:56,w:1024,h:80})}));ba.position.set(1200,12,1762);ba.rotation.y=Math.PI;GI.add(ba);
+  // محلات ومقهى
+  for(const [x,n,c] of[[600,'السوق الحرة  Duty Free',0x6a2a6a],[1080,'مقهى الحكايا  Café',0x6b4a2e],[1230,'صيدلية  Pharmacy',0x2f6a3a]]){box(26,10,8,M_(c),x,5,1722,0,GI);const s=new THREE.Mesh(new THREE.PlaneGeometry(24,3),new THREE.MeshBasicMaterial({map:txt(n,{bg:'#111',fg:'#fff',fs:50,w:1024,h:96})}));s.position.set(x,11.5,1717.9);s.rotation.y=Math.PI;GI.add(s)}
+  // لوحات إضاءة السقف
+  const cl=[];for(let x=T.x0+12;x<T.x1;x+=24)for(let z=T.z0+10;z<T.z1;z+=16)cl.push([x,T.h-.3,z,0,10,.2,3]);inst(new THREE.BoxGeometry(1,1,1),glow(0xfff6e4,'ceil'),cl,GI,true);
+  APT.inLights=[];for(const x of[700,900,1100]){const p=new THREE.PointLight(0xfff2dd,.0,140,2);p.position.set(x,T.h-3,cz);GI.add(p);APT.inLights.push(p)}
+  G.add(GI);
+  try{const el=document.createElement('div');el.className='lb';el.innerHTML='<b>🛫 مطار الحكايا الدولي</b><i>مبنى الركّاب · ٦ بوابات · رحلات حيّة</i>';$('labels').appendChild(el);TAGS.push({el,pos:new V3(cx,T.h+24,cz)})}catch(e){}}
+ // ---------- ٤) جسور الصعود ----------
+ function bridges(){for(const gt of GATES){const rx=gt.x+26,rz=TERM.z0-6;const rot=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,7,14),M_(0xc8ccd0,{metalness:.5}));rot.position.set(rx,7,rz);G.add(rot);box(1.2,5,1.2,M_(0x777),rx,2.5,rz);
+   const tun=new THREE.Group();tun.position.set(rx,7,rz);G.add(tun);const tb=new THREE.Mesh(new THREE.BoxGeometry(4.6,4.4,1).translate(0,0,.5),M_(0xd5d9dd,{metalness:.45,roughness:.4}));tun.add(tb);const win=new THREE.Mesh(new THREE.BoxGeometry(4.7,1,1).translate(0,.6,.5),new THREE.MeshBasicMaterial({color:0x223344}));tun.add(win);
+   const leg=new THREE.Group();tun.add(leg);const lg=new THREE.Mesh(new THREE.BoxGeometry(.8,5.4,.8),M_(0x555));lg.position.y=-4.6;leg.add(lg);const wh=new THREE.Mesh(new THREE.BoxGeometry(3,1,1.6),M_(0x222));wh.position.y=-7.2;leg.add(wh);
+   gt.br={tun,tb,win,leg,rx,rz,len:10,want:10,yaw:Math.PI};setBridge(gt.br,10,Math.PI)}}
+ function setBridge(b,len,yaw){b.len=len;b.tun.rotation.y=yaw;b.tb.scale.z=len;b.win.scale.z=len;b.leg.position.z=len-3}
+ // ---------- ٥) الهنقر، الشحن، برج المراقبة، خزانات الوقود ----------
+ function ops(){const mw=M_(0xc9ccd0,{metalness:.5,roughness:.45}),dk=M_(0x55595e);
+  // هنقر الصيانة (مفتوح ومعه طائرة)
+  const hx=340,hz=1650;box(1,26,80,mw,hx-60,13,hz);box(1,26,80,mw,hx+60,13,hz);box(120,26,1,mw,hx,13,hz+40);const hr=new THREE.Mesh(new THREE.CylinderGeometry(62,62,82,24,1,true,-.5,1),M_(0xb0b4b8,{metalness:.6,side:THREE.DoubleSide}));hr.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3(-1,0,0),new V3(0,0,1),new V3(0,1,0)));hr.position.set(hx,26-55,hz);hr.userData.noColl=1;G.add(hr);
+  const hs=new THREE.Mesh(new THREE.PlaneGeometry(60,8),new THREE.MeshBasicMaterial({map:txt('صيانة الطائرات  MRO',{bg:'#0f2a44',fg:'#fff',fs:60,w:1024,h:128})}));hs.position.set(hx,31,hz-40.5);hs.rotation.y=Math.PI;G.add(hs);APT.hangar={x:hx,z:hz};
+  // منطقة الشحن: مستودعات وحاويات ULD
+  for(const [x,z,w,d] of[[1440,1680,70,46],[1530,1680,70,46],[1640,1700,60,60]]){box(w,16,d,M_(0xd8d2c4),x,8,z);box(w+2,1,d+2,dk,x,16.5,z);for(let i=0;i<3;i++)box(10,9,.4,M_(0x3a4048),x-w/2+12+i*16,4.5,z-d/2-.3)}
+  const cs=new THREE.Mesh(new THREE.PlaneGeometry(80,7),new THREE.MeshBasicMaterial({map:txt('مبنى الشحن الجوي  Air Cargo',{bg:'#2b2b2b',fg:'#ffd200',fs:56,w:1024,h:96})}));cs.position.set(1485,19,1656.6);cs.rotation.y=Math.PI;G.add(cs);
+  const uld=[];for(let i=0;i<28;i++)uld.push([1380+(i%14)*8,1.6,1630+Math.floor(i/14)*6,0,4.6,3.2,4.2]);inst(new THREE.BoxGeometry(1,1,1),M_(0xb7bcc2,{metalness:.6}),uld);
+  // برج المراقبة المدني
+  const tx=1300,tz=1735;const sh=new THREE.Mesh(new THREE.CylinderGeometry(4.5,6,70,20),M_(0xe8e4dc));sh.position.set(tx,35,tz);sh.castShadow=true;G.add(sh);const cab=new THREE.Mesh(new THREE.CylinderGeometry(11,8,9,20),new THREE.MeshStandardMaterial({color:0x26455a,metalness:.8,roughness:.08,emissive:0x081820}));cab.position.set(tx,74.5,tz);G.add(cab);box(24,1.5,24,M_(0x3c4046),tx,79.8,tz);const ant=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,12),M_(0x999));ant.position.set(tx,86,tz);G.add(ant);APT.beacon=new THREE.Mesh(new THREE.SphereGeometry(.8,8,6),new THREE.MeshBasicMaterial({color:0xff2020}));APT.beacon.position.set(tx,92,tz);G.add(APT.beacon);
+  APT.radar=new THREE.Mesh(new THREE.BoxGeometry(10,1.6,.6),M_(0xdddddd));APT.radar.position.set(1500,22,1740);G.add(APT.radar);box(1,20,1,dk,1500,10,1740);
+  // خزانات الوقود
+  for(const [x,z] of[[1760,1760],[1790,1800],[1730,1810]]){const t=new THREE.Mesh(new THREE.CylinderGeometry(12,12,14,24),M_(0xf0f0ee,{metalness:.3}));t.position.set(x,7,z);t.castShadow=true;G.add(t)}
+  // سياج المطار
+  const fen=[];for(let x=160;x<1900;x+=4)fen.push([x,1.5,1915,0,.15,3,.15]);inst(new THREE.BoxGeometry(1,1,1),dk,fen,G,true);box(1740,2.6,.05,new THREE.MeshBasicMaterial({color:0x9aa0a6,transparent:true,opacity:.25,depthWrite:false}),1030,1.6,1915).userData.noColl=1}
+ // ---------- ٦) الطائرات الذكية ----------
+ const FLIGHTS=['دبي','الدوحة','الرياض','القاهرة','إسطنبول','الكويت','البحرين','جدة','عمّان','بيروت','لندن','كوالالمبور','الدار البيضاء','تونس','مومباي','باريس'];
+ let fno=101;function flightNo(){return 'HK '+(fno++)}
+ function acModel(type){const A=VEH.GLB[type];if(!A||!A.T)return null;const T=TYPES[type];const w=new THREE.Group();const m=A.T.clone(true);m.rotation.y=-Math.PI/2;w.add(m);w.scale.setScalar(VS);
+  w.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m);m.position.y-=b.min.y/VS;
+  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.noColl=1}});
+  // أنوار الطيران: منارة حمراء، ومضات بيضاء على الأطراف، أنوار ملاحة
+  const L=T.L/2,Wd=T.W/2,mk=(c,x,y,z,r=.35)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),new THREE.MeshBasicMaterial({color:c}));s.position.set(x,y,z);s.userData.noColl=1;w.add(s);return s};
+  const yTop=(b.max.y-b.min.y)/VS;const lt={bcn:[mk(0xff2010,0,yTop*.55,0),mk(0xff2010,0,.6,0)],str:[mk(0xffffff,Wd-.3,3.2,-1.5),mk(0xffffff,-Wd+.3,3.2,-1.5),mk(0xffffff,0,yTop*.85,-L+1)],nav:[mk(0x20ff40,-Wd+.4,3.2,-1.4,.3),mk(0xff2020,Wd-.4,3.2,-1.4,.3)],land:mk(0xfff6d8,0,1.2,L-6,.6)};
+  return {w,lt,T}}
+ function newAC(type,state){const md=acModel(type);if(!md)return null;const g=new THREE.Group();g.add(md.w);g.userData.hkCar=true;scene.add(g);const a={g,type,T:md.T,lt:md.lt,st:state,x:0,y:0,z:0,hd:0,pitch:0,v:0,path:null,pi:0,t:0,gate:null,flt:flightNo(),city:FLIGHTS[Math.floor(Math.random()*FLIGHTS.length)],status:'',id:Math.random().toString(36).slice(2,7),thr:0,veh:[]};
+  a.half=md.T.L/2*VS;APT.ac.push(a);return a}
+ function standZ(a){return NOSE-a.half}
+ function freeGate(){const f=GATES.filter(g=>!g.ac);return f.length?f[Math.floor(Math.random()*f.length)]:null}
+ function placeAC(a){a.g.position.set(a.x,a.y,a.z);a.g.rotation.set(0,0,0);a.g.rotateY(a.hd);a.g.rotateX(-a.pitch);}
+ // مسارات بنقاط (س،ص) مع سرعات
+ function goPath(a,pts,v){a.path=pts;a.pi=0;a.vt=v}
+ function follow(a,dt,yawRate){if(!a.path)return true;const p=a.path[a.pi];if(!p)return true;const dx=p[0]-a.x,dz=p[1]-a.z,d=Math.hypot(dx,dz);
+  const want=Math.atan2(dx,dz);let dh=want-a.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));const yr=(yawRate||.5)*dt;a.hd+=clamp(dh,-yr,yr);
+  const last=a.pi===a.path.length-1;let vt=a.blocked?0:last?Math.min(a.vt,Math.max(2,d*.5)):(Math.abs(dh)>.5?a.vt*.45:a.vt);if(a.blocked)vt=0;a.v+=clamp(vt-a.v,-6*dt,4*dt);
+  a.x+=Math.sin(a.hd)*a.v*dt;a.z+=Math.cos(a.hd)*a.v*dt;if(d<(last?1.2:Math.max(5,a.v*.6))){a.pi++;if(a.pi>=a.path.length){a.path=null;return true}}return false}
+ const rwy={busy:null};APT.rwy=rwy;
+ function spawnArrival(){const gt=freeGate();if(!gt)return;const types=['a320','b737','a320','b787','b737','a350'];const a=newAC(types[Math.floor(Math.random()*types.length)],'approach');if(!a)return;a.gate=gt;gt.ac=a;a.x=4300;a.z=R1.z;a.hd=-Math.PI/2;a.v=105;a.status='في الجو';a.dir='arr';a.thr=.35;rwy.busy=a.id;APT.dbg.arr=(APT.dbg.arr|0)+1}
+ function spawnParked(gt,left){const types=['a320','b737','b787'];const a=newAC(types[Math.floor(Math.random()*types.length)],'parked');if(!a)return;a.gate=gt;gt.ac=a;a.x=gt.x;a.z=standZ(a);a.hd=0;a.y=0;a.v=0;a.t=left;a.status='على البوابة';a.dir='dep';dockBridge(a,true);callService(a)}
+ function dockBridge(a,on){const b=a.gate.br;if(!b)return;if(on){const dx=a.T.door[0]*VS,dz=a.T.door[1]*VS;const doorX=a.x+dx+2.2,doorZ=NOSE+dz;const vx=doorX-b.rx,vz=doorZ-b.rz;b.want=Math.hypot(vx,vz)-1;b.wyaw=Math.atan2(vx,vz)}else{b.want=10;b.wyaw=Math.PI}}
+ function acTick(a,dt){const T=performance.now()/1000;
+  // فصل آمن على الأرض: توقف إذا فيه طائرة قدامك
+  a.blocked=false;if(/taxi|push/.test(a.st)){const fx=Math.sin(a.hd)*(a.st==='push'?-1:1),fz=Math.cos(a.hd)*(a.st==='push'?-1:1);for(const b of APT.ac){if(b===a||b.y>2)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<(a.half+b.half)*1.15&&(dx*fx+dz*fz)>d*.35&&!(b.st==='parked'&&a.st!=='push')){a.blocked=true;break}}}
+  if(a.st==='approach'){a.x-=a.v*dt;const gh=Math.max(0,(a.x-1650)*.0524);a.y=gh;a.pitch=.05;a.thr=.35;if(a.x<=1650){a.st='rollout';a.y=0;a.status='هبطت';toastNear(a,'🛬 '+a.flt+' من '+a.city+' هبطت')}}
+  else if(a.st==='rollout'){a.v=Math.max(20,a.v-8.5*dt);a.x-=a.v*dt;a.pitch=Math.max(0,a.pitch-.05*dt);a.thr=a.v>60?.55:.1;if(a.x<=960){a.st='taxiIn';const gx=a.gate.x;goPath(a,[[915,R1.z+8],[900,R1.z+40],[900,TWA-4],[gx+(gx>900?-25:25),TWA],[gx,TWA+18],[gx,standZ(a)]],16);rwy.busy=null;a.status='تتجه للبوابة'}}
+  else if(a.st==='taxiIn'){a.thr=.12;if(follow(a,dt,.45)){a.st='parked';a.hd=0;a.v=0;a.t=150+Math.random()*90;a.status='على البوابة';dockBridge(a,true);callService(a);a.dir='dep';a.city=FLIGHTS[Math.floor(Math.random()*FLIGHTS.length)];a.flt=flightNo()}}
+  else if(a.st==='parked'){a.thr=0;a.t-=dt;a.status=a.t<50?(a.t<15?'أُغلقت البوابة':'صعود'):'على البوابة';if(a.t<=0){dockBridge(a,false);endService(a);a.st='push';a.tug=makeTug(a);a.status='أُغلقت البوابة';a.pt=0}}
+  else if(a.st==='push'){a.pt+=dt;const back=a.z-TWA;if(back>1){a.v=a.blocked?0:-3.2;a.z+=Math.cos(a.hd)*a.v*dt}else{const want=Math.PI/2;let dh=want-a.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));a.hd+=clamp(dh,-.12*dt,.12*dt);a.v=0;if(Math.abs(dh)<.02){a.hd=want;a.st='taxiOut';dropTug(a);goPath(a,[[1755,TWA],[1780,TWA-20],[1780,R1.z+R1.w/2+14]],17);a.status='تتجه للمدرج'}}if(a.tug){const t=a.tug;t.position.set(a.x+Math.sin(a.hd)*(a.half+3),0,a.z+Math.cos(a.hd)*(a.half+3));t.rotation.y=a.hd+Math.PI}}
+  else if(a.st==='taxiOut'){a.thr=.12;if(follow(a,dt,.5)){a.st='hold';a.v=0;a.status='بانتظار الإقلاع'}}
+  else if(a.st==='hold'){if(!rwy.busy&&!APT.ac.some(o=>o.st==='approach'&&o.x<3300)&&APT.wx!=='عاصفة'){rwy.busy=a.id;a.st='lineup';goPath(a,[[1785,R1.z+6],[1760,R1.z]],8)}}
+  else if(a.st==='lineup'){if(follow(a,dt,.6)){a.st='takeoff';a.hd=-Math.PI/2;a.v=0;a.thr=1;a.status='أقلعت';toastNear(a,'🛫 '+a.flt+' إلى '+a.city+' تقلع')}}
+  else if(a.st==='takeoff'){a.thr=1;a.v=Math.min(130,a.v+(a.y>0?3:5.4)*dt);a.x-=a.v*dt;if(a.v>98||a.y>0){a.pitch=Math.min(.16,a.pitch+.08*dt);a.y+=Math.sin(a.pitch)*a.v*dt*.9}if(a.y>60&&rwy.busy===a.id)rwy.busy=null;if(a.x<-2800||a.y>900){if(a.gate&&a.gate.ac===a)a.gate.ac=null;remove(a);return}}
+  if(a.st==='taxiIn'&&a.gate)a.gate.ac=a;
+  placeAC(a);
+  // الأنوار
+  const bl=(T*1.3+a.id.charCodeAt(0))%1<.12;for(const s of a.lt.bcn)s.visible=bl&&a.st!=='parked';const sb=(T*1.1)%1<.06&&!/parked|push|taxi|hold/.test(a.st);for(const s of a.lt.str)s.visible=sb;a.lt.land.visible=/approach|rollout|takeoff|lineup/.test(a.st)}
+ function remove(a){scene.remove(a.g);if(a.tug)scene.remove(a.tug);endService(a);APT.ac.splice(APT.ac.indexOf(a),1)}
+ // ---------- ٧) المركبات الأرضية ----------
+ const vehM={y:M_(0xf2c230,{roughness:.6}),w:M_(0xf4f4f0,{roughness:.5}),d:M_(0x2b2f35),r:M_(0xc81e1e),g:new THREE.MeshStandardMaterial({color:0x1a2a3a,metalness:.6,roughness:.1})};
+ function vbox(g,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.userData.noColl=1;g.add(o);return o}
+ function wheels(g,xs,zs,r){for(const x of xs)for(const z of zs){const w=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.5,12),vehM.d);w.rotation.z=Math.PI/2;w.position.set(x,r,z);w.userData.noColl=1;g.add(w)}}
+ function makeTug(a){const g=new THREE.Group();vbox(g,3.4,1.4,6,vehM.y,0,1.3,0);vbox(g,2.8,1.4,1.8,vehM.g,0,2.6,-1.6);wheels(g,[-1.6,1.6],[-2,2],.8);g.userData.hkCar=true;scene.add(g);return g}
+ function dropTug(a){const t=a.tug;a.tug=null;if(!t)return;const v={g:t,path:[[t.position.x,SVC],[1300,SVC]],pi:0,v:6,kill:true};APT.veh.push(v)}
+ function makeTractor(){const g=new THREE.Group();vbox(g,2.6,1.4,3.4,vehM.w,0,1.2,1.6);vbox(g,2.2,1.3,1.4,vehM.g,0,2.5,1.2);wheels(g,[-1.2,1.2],[.4,2.8],.6);for(let i=0;i<3;i++){vbox(g,2.6,.5,4,vehM.d,0,.9,-2.6-i*5);vbox(g,2.5,2,3.8,M_(0x8e959c),0,2.2,-2.6-i*5);wheels(g,[-1.1,1.1],[-1.4-i*5,-3.8-i*5],.4)}g.userData.hkCar=true;scene.add(g);return g}
+ function makeFuel(){const g=new THREE.Group();vbox(g,3,2.6,3,vehM.w,0,1.9,4);vbox(g,2.6,1.2,1.4,vehM.g,0,2.6,5.3);const tk=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,8,16),M_(0xe8e8e8,{metalness:.5}));tk.rotation.x=Math.PI/2;tk.position.set(0,2.5,-1.5);tk.userData.noColl=1;g.add(tk);vbox(g,3.2,.3,9,vehM.r,0,.9,-1.5);wheels(g,[-1.4,1.4],[4,-.5,-3.5],.8);g.userData.hkCar=true;scene.add(g);return g}
+ function makeBus(){const g=new THREE.Group();vbox(g,4,4,14,vehM.w,0,2.6,0);vbox(g,4.05,1.4,13,vehM.g,0,3.4,0);vbox(g,4.06,.5,14.1,M_(0x0f6a8a),0,1.2,0);wheels(g,[-1.8,1.8],[-4.5,4.5],.8);g.userData.hkCar=true;scene.add(g);return g}
+ function callService(a){const sx=a.x,sz=a.z;const tr=makeTractor();tr.position.set(1300,0,SVC);const fu=makeFuel();fu.position.set(1310,0,SVC+6);
+  const v1={g:tr,path:[[sx+18,SVC],[sx+18,sz+a.half*.4],[sx+16,sz-a.half*.25]],pi:0,v:7},v2={g:fu,path:[[sx-14,SVC],[sx-16,sz+4]],pi:0,v:6};a.veh=[v1,v2];APT.veh.push(v1,v2)}
+ function endService(a){for(const v of a.veh||[]){v.path=[[v.g.position.x,SVC],[1300,SVC]];v.pi=0;v.kill=true}a.veh=[]}
+ function vehTick(v,dt){if(!v.path){return}const p=v.path[v.pi];const g=v.g;const dx=p[0]-g.position.x,dz=p[1]-g.position.z,d=Math.hypot(dx,dz);if(d<1){v.pi++;if(v.pi>=v.path.length){v.path=null;if(v.loop){v.path=v.loop.slice();v.pi=0}if(v.kill){scene.remove(g);APT.veh.splice(APT.veh.indexOf(v),1)}}return}
+  const want=Math.atan2(dx,dz);let dh=want-g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));g.rotation.y+=clamp(dh,-1.6*dt,1.6*dt);const sp=Math.abs(dh)>.6?v.v*.4:v.v;g.position.x+=Math.sin(g.rotation.y)*sp*dt;g.position.z+=Math.cos(g.rotation.y)*sp*dt}
+ function buses(){for(let i=0;i<2;i++){const b=makeBus();b.position.set(560+i*360,0,SVC);const loop=[[1280,SVC-4],[1290,SVC+4],[550,SVC+4],[545,SVC-4]];APT.veh.push({g:b,path:loop.slice(),pi:i*2,v:7,loop})}}
+ // ---------- ٨) الركّاب والموظفين داخل المبنى ----------
+ const SPOTS={door:[[700,1758],[900,1758],[1100,1758]],chk:[[650,1736],[770,1736],[1010,1736],[1130,1736]],sec:[[874,1730],[902,1730],[930,1730]],gate:GATES.map(g=>[g.x,1716]),shop:[[600,1728],[1080,1728],[1230,1728]],bag:[[1190,1752],[1210,1752]]};
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ function npcs(){const cols=[0xf6f2ea,0x2f4058,0x6b3e1f,0x1d1d22,0xd8c39a,0x8a1c1c,0x3a5a3a];
+  for(let i=0;i<22;i++){const fem=Math.random()<.45;const ch=makeChar(pick(cols),fem?{female:true,dress:pick([0x2f7a5a,0x1d1d22,0x6a2a6a])}:{});const p=pick(SPOTS.door);ch.g.position.set(p[0]+(Math.random()-.5)*8,0.2,p[1]-Math.random()*20);ch.g.visible=true;scene.remove(ch.g);GI.add(ch.g);
+   const n={ch,plan:['chk','sec','shop','gate'].filter(()=>Math.random()<.85),wait:Math.random()*6,tgt:null,sp:1.6+Math.random()*.8,i};if(i%5===4)n.plan=['bag','door'];APT.npc.push(n)}
+  // موظفين: خلف الكاونترات وعند البوابات وطاقم أرضي بسترات عاكسة
+  for(const [x,z] of[[640,1745],[660,1745],[760,1745],[1020,1745],[1140,1745]]){const ch=makeChar(0x163a5f,{female:Math.random()<.5,dress:0x163a5f});ch.g.position.set(x,.2,z);ch.g.rotation.y=Math.PI;scene.remove(ch.g);GI.add(ch.g);ch.g.visible=true}
+  for(const gt of GATES.slice(0,4)){const ch=makeChar(0xf2c230);ch.g.position.set(gt.x+12,0,SVC-3);scene.remove(ch.g);G.add(ch.g);ch.g.visible=true}}
+ function npcTick(n,dt){const g=n.ch.g;if(n.wait>0){n.wait-=dt;return}if(!n.tgt){const k=n.plan.shift();if(!k){n.plan=['door',...['chk','sec','gate'].filter(()=>Math.random()<.8)];return}const p=pick(SPOTS[k]);n.tgt=[p[0]+(Math.random()-.5)*10,p[1]+(Math.random()-.5)*4];n.k=k}
+  const dx=n.tgt[0]-g.position.x,dz=n.tgt[1]-g.position.z,d=Math.hypot(dx,dz);if(d<1){n.tgt=null;n.wait=n.k==='gate'?20+Math.random()*30:n.k==='chk'?8+Math.random()*10:3+Math.random()*6;if(n.k==='door'){g.position.set(g.position.x,.2,1752)}return}
+  g.rotation.y=Math.atan2(dx,dz);const s=Math.min(d,n.sp*dt);g.position.x+=dx/d*s;g.position.z+=dz/d*s;const sw=Math.sin(performance.now()/180+n.i)*.12;g.position.y=.2+Math.abs(sw)*.6;if(n.ch.arms)n.ch.arms.forEach((a,k)=>a.rotation.x=(k?sw:-sw)*2.5)}
+ // ---------- ٩) الإعلانات والأصوات ----------
+ let AC=null,ENG=null;function actx(){try{AC=AC||window.__jetAC||new (window.AudioContext||window.webkitAudioContext)();window.__jetAC=AC;if(AC.state==='suspended')AC.resume()}catch(e){}return AC}
+ function chime(){const c=actx();if(!c)return;const t=c.currentTime;[[784,0],[659,.32],[523,.64]].forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.12,t+d+.03);g.gain.exponentialRampToValueAtTime(.001,t+d+1.1);o.connect(g).connect(c.destination);o.start(t+d);o.stop(t+d+1.2)})}
+ function announce(s){chime();try{if(!window.speechSynthesis)return;setTimeout(()=>{const u=new SpeechSynthesisUtterance(s);u.lang='ar-SA';u.rate=.95;u.volume=.9;const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)},1300)}catch(e){}}
+ function engineAudio(){const c=actx();if(!c||ENG)return;const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=.8;const g=c.createGain();g.gain.value=0;const o=c.createOscillator();o.type='sawtooth';o.frequency.value=180;const og=c.createGain();og.gain.value=0;const of=c.createBiquadFilter();of.type='lowpass';of.frequency.value=1600;
+  s.connect(f).connect(g).connect(c.destination);o.connect(of).connect(og).connect(c.destination);s.start();o.start();ENG={c,f,g,og,o}}
+ function toastNear(a,s){if(APT.near)try{toast(s,2400)}catch(e){}}
+ // ---------- ١٠) جدول الرحلات ----------
+ function fids(){const now=new Date();const hh=n=>String(n).padStart(2,'0');for(const F of APT.fids){const g=F.c.getContext('2d'),W=F.c.width,H=F.c.height;g.fillStyle='#071423';g.fillRect(0,0,W,H);g.fillStyle='#f2c230';g.font='bold 44px sans-serif';g.textAlign='right';g.direction='rtl';g.fillText(F.arr?'🛬 القادمون  Arrivals':'🛫 المغادرون  Departures',W-24,56);g.textAlign='left';g.direction='ltr';g.fillStyle='#9fb4c8';g.font='28px monospace';g.fillText(hh(now.getHours())+':'+hh(now.getMinutes()),24,56);
+   const rows=APT.ac.filter(a=>F.arr?a.dir==='arr':a.dir==='dep').slice(0,8);let y=120;g.font='bold 30px sans-serif';
+   g.fillStyle='#5f7a94';g.textAlign='right';g.direction='rtl';g.fillText('الرحلة',W-24,y-14);g.fillText(F.arr?'من':'إلى',W-230,y-14);g.fillText('البوابة',W-500,y-14);g.fillText('الحالة',W-650,y-14);y+=28;
+   for(const a of rows){const late=APT.wx!=='صحو'&&/الجو|انتظار/.test(a.status);g.fillStyle='#fff';g.fillText(a.flt,W-24,y);g.fillText(a.city,W-230,y);g.fillText(a.gate?a.gate.id:'—',W-500,y);g.fillStyle=late?'#ff6a4a':/صعود|أُغلقت/.test(a.status)?'#f2c230':/هبطت|أقلعت/.test(a.status)?'#6dffa8':'#cfe3f5';g.fillText(late?a.status+' (متأخرة)':a.status,W-650,y);y+=58}
+   g.fillStyle='#5f7a94';g.font='24px sans-serif';g.fillText('الطقس: '+APT.wx,W-24,H-20);F.t.needsUpdate=true}}
+ // ---------- ١١) الحلقة: تشغيل، طقس، ليل ونهار، توزيع التفاصيل حسب المسافة ----------
+ let lt=0,nextArr=0,annT=0,fT=0,lodT=0,wxT=0;const TC=new V3((TERM.x0+TERM.x1)/2,0,(TERM.z0+TERM.z1)/2);
+ function tick(t){if(!APT.on)return;const dt=Math.min(.1,(t-(lt||t))/1000);lt=t;const s=t/1000;
+  // جدولة الوصول
+  if(s>nextArr){if(APT.ac.length<7&&!APT.ac.some(a=>a.st==='approach')&&!rwy.busy&&APT.wx!=='عاصفة'){spawnArrival();nextArr=s+(APT.wx==='صحو'?55:95)+Math.random()*40}else nextArr=s+8}
+  for(const a of APT.ac.slice())acTick(a,dt);for(const v of APT.veh.slice())vehTick(v,dt);
+  for(const gt of GATES){const b=gt.br;if(!b)continue;const wl=b.want,wy=b.wyaw!=null?b.wyaw:Math.PI;let dy=wy-b.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));b.yaw+=clamp(dy,-.5*dt,.5*dt);setBridge(b,b.len+clamp(wl-b.len,-3*dt,3*dt),b.yaw)}
+  // المسافة من الكاميرا: التفاصيل الداخلية والركاب بس لما تكون قريب (توفير أداء)
+  const cp=camera.position;const dT=Math.hypot(cp.x-TC.x,cp.z-TC.z);APT.near=Math.hypot(game.p.x-TC.x,game.p.z-TC.z)<700;
+  if(t-lodT>500){lodT=t;GI.visible=dT<420;for(const p of APT.inLights)p.intensity=(dT<260)?(night?1.4:.6):0;for(const a of APT.ac)a.g.visible=a.g.position.distanceTo(cp)<6000;fT++;if(GI.visible&&fT%4===0)fids()}
+  if(GI.visible)for(const n of APT.npc)npcTick(n,dt);
+  for(const B of APT.bags){const o=new THREE.Object3D();for(let i=0;i<18;i++){const u=((s*.06+i/18)%1)*2*Math.PI;o.position.set(B.x+Math.sin(u)*5.2,1.4,1735+Math.cos(u)*13);o.rotation.y=u;o.updateMatrix();B.bm.setMatrixAt(i,o.matrix)}B.bm.instanceMatrix.needsUpdate=true}
+  // ومضات الاقتراب، PAPI، منارة البرج، الرادار
+  for(const S of STROBE){const ph=(s*2)%1;const on=Math.abs(ph-(12-S.k)/12)<.05;S.s.material.opacity=on?(night?1:.75):0}
+  if(APT.papi){const dy=cp.y,dx=Math.max(1,Math.abs(cp.x-(R1.x1-330)));const ang=Math.atan2(dy,dx)*57.3;APT.papi.forEach((m,i)=>m.material.color.setHex(ang>2.5+i*.33?0xffffff:0xff2a20))}
+  if(APT.flood)for(const p of APT.flood)p.intensity=night&&dT<1500?1.6:0;
+  if(APT.beacon)APT.beacon.visible=(s%1.6)<.25;if(APT.radar)APT.radar.rotation.y=s*1.4;
+  const nf=night?1:.55;for(const k in LM){const m=LM[k];m.color.copy(m.userData.base).multiplyScalar(k==='app'||k==='thr'||k==='edge'||k==='twy'?(night||APT.wx!=='صحو'?1:.45):(k==='flood'?(night?1:.4):nf))}
+  // الطقس وتشغيل المطار (صحو / غبار / ضباب / عاصفة)
+  if(s>wxT){wxT=s+420+Math.random()*300;const r=Math.random();const was=APT.wx;APT.wx=r<.62?'صحو':r<.8?'غبار':r<.94?'ضباب':'عاصفة';if(APT.near&&was!==APT.wx)toast('🌤️ طقس المطار: '+APT.wx+(APT.wx==='صحو'?'':' — تأخير في بعض الرحلات'),2600)}
+  if(APT.near&&APT.wx!=='صحو'&&scene.fog&&!(window.JET&&JET.on)){const tf=APT.wx==='ضباب'?320:APT.wx==='غبار'?480:380;scene.fog.far=lerp(scene.fog.far,tf,.02);scene.fog.near=Math.min(scene.fog.near,tf*.3);if(APT.wx==='غبار'||APT.wx==='عاصفة')scene.fog.color.lerp(new THREE.Color(0xc9a878),.03)}
+  // الإعلانات داخل المبنى
+  const inside=game.p.x>TERM.x0&&game.p.x<TERM.x1&&game.p.z>TERM.z0&&game.p.z<TERM.z1;APT.inside=inside;
+  if(inside&&s>annT){annT=s+70+Math.random()*30;const a=APT.ac.find(x=>x.st==='parked'&&x.t<60)||APT.ac.find(x=>x.st==='parked');if(a)announce('السادة المسافرون على رحلة طيران الحكايا رقم '+a.flt.replace('HK ','')+' المتجهة إلى '+a.city+'، نرجو التوجه إلى البوابة '+a.gate.id+'. شكرًا لكم.');else announce('أهلًا بكم في مطار الحكايا الدولي.')}
+  // صوت المحركات من أقرب طائرة
+  if(APT.near){engineAudio();if(ENG){let best=1e9,thr=0;for(const a of APT.ac){const d=a.g.position.distanceTo(cp);const w=(a.thr||0)/(1+d/90);if(w>thr){thr=w;best=d}}const tt=ENG.c.currentTime;ENG.g.gain.setTargetAtTime(clamp(thr*.9,0,.35),tt,.2);ENG.og.gain.setTargetAtTime(clamp(thr*.08,0,.04),tt,.2);ENG.f.frequency.setTargetAtTime(400+thr*2600,tt,.2)}}else if(ENG)ENG.g.gain.setTargetAtTime(0,ENG.c.currentTime,.3);
+  if(APT.camFix){camera.position.set(...APT.camFix.p);camera.up.set(0,1,0);camera.lookAt(...APT.camFix.t);if(camera.far<APT.camFix.far){camera.far=APT.camFix.far;camera.updateProjectionMatrix()}}
+  APT.dbg.n=APT.ac.length;APT.dbg.st=APT.ac.map(a=>a.st[0]+a.type.slice(0,2)).join(',')}
+ // ---------- التشغيل ----------
+ function build(){if(APT.on)return Promise.resolve();ground();lights();terminal();bridges();ops();scene.add(G);
+  return Promise.all(Object.keys(TYPES).map(k=>VEH.glbLoad(k))).then(()=>{APT.on=true;buses();npcs();
+   const gs=GATES.slice();for(let i=0;i<3;i++){const gt=gs.splice(Math.floor(Math.random()*gs.length),1)[0];spawnParked(gt,40+i*70+Math.random()*30)}
+   // طائرة داخل هنقر الصيانة وطائرة شحن
+   const mro=acModel('a320');if(mro){mro.w.position.set(APT.hangar.x,0,APT.hangar.z+2);mro.w.rotation.y=Math.PI;G.add(mro.w);mro.w.traverse(o=>{if(o.isMesh)o.userData.noColl=0})}
+   const cg=acModel('b787');if(cg){cg.w.position.set(1520,0,1612);cg.w.rotation.y=Math.PI/2;G.add(cg.w)}
+   nextArr=performance.now()/1000+12;console.log('[APT] المطار شغّال')})}
+ APT.build=build;APT._tick=tick;APT._sim=function(sec){const h=.1;for(let i=0;i<sec/h;i++){for(const a of APT.ac.slice())acTick(a,h);for(const v of APT.veh.slice())vehTick(v,h)}return APT.ac.map(a=>a.st+':'+a.type+':'+(a.x|0)+','+(a.z|0)+','+(a.y|0)+':'+a.status)};APT.spawnArrival=spawnArrival;
+ const _vt=VEH.tick;VEH.tick=function(t){_vt(t);try{tick(t)}catch(e){console.warn('apt',e)}};
+ // انتقال للمطار من الهاتف (داخل تطبيق الطيران)
+ try{const _m=JET.menu;JET.menu=function(){_m();try{const B=$('gPopB');const last=B.lastElementChild;B.insertBefore(popBtn('🛫 روح لمبنى الركّاب (المطار الدولي)',()=>{popClose();build().then(()=>{game.p.set(900,0,1790);game.vx=game.vz=game.vy=0;try{game.camP=null}catch(e){}toast('🛫 أهلًا في مطار الحكايا الدولي… ادخل من باب المغادرين',2600)})},';background:#163a5f'),last)}catch(e){}}}catch(e){}
+ const boot=()=>{if(!window.PHYS||!PHYS.on||!game.on)return setTimeout(boot,1800);build().catch(e=>console.warn('apt',e))};setTimeout(boot,5000);
+ console.log('[APT] نظام المطار جاهز')}catch(e){console.warn('apt',e)}})();
 
 $('loading').remove();requestAnimationFrame(loop);
 }
