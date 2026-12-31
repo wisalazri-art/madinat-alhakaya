@@ -6282,7 +6282,9 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
  const JET={on:false,cam:0,parked:null,dbg:{}};window.JET=JET;
  VEH.GLB.f16={kind:'jet',file:'chars/jet_f16',one:1,st:0,T:null,credit:'F-16C — Usman Zia (CC BY 4.0)'};
  // مواصفات قريبة من F-16C
- const AC={m:12000,S:27.87,Tmil:79000,Tab:129000,cl0:.12,cla:4.6,aS:.36,cd0:.021,k:.11,gearH:1.37,len:15.06};
+ const AC={m:12000,S:27.87,Tmil:79000,Tab:129000,cl0:.12,cla:4.6,aS:.36,cd0:.021,k:.11,gearH:1.37,len:15.06,ag:1,rotV:52,thMax:.23};const AC0F=Object.assign({},AC);JET.AC=AC;
+ // طائرات الركّاب: مواصفات تقريبية (كتلة إقلاع، مساحة جناح، دفع المحرّكين) — بدون حارق خلفي، وتحكّم أهدأ
+ const PROF={a320:{m:64000,S:122.6,Tmil:250000,Tab:250000,cl0:.32,cla:5.2,aS:.27,cd0:.026,k:.045,gearH:0,len:37.6,ag:.5,rotV:64,thMax:.17},b737:{m:66000,S:124.6,Tmil:256000,Tab:256000,cl0:.32,cla:5.2,aS:.27,cd0:.026,k:.045,gearH:0,len:39.5,ag:.5,rotV:64,thMax:.17},b787:{m:180000,S:360,Tmil:660000,Tab:660000,cl0:.32,cla:5.3,aS:.26,cd0:.024,k:.042,gearH:0,len:56.7,ag:.4,rotV:70,thMax:.15},a350:{m:215000,S:443,Tmil:790000,Tab:790000,cl0:.32,cla:5.3,aS:.26,cd0:.024,k:.042,gearH:0,len:66.8,ag:.38,rotV:72,thMax:.15}};JET.PROF=PROF;
  // ---------- القاعدة الجوية (صحرا جنوب المدينة) ----------
  const AB={x0:300,x1:1800,z:1500,w:66,apron:new V3(470,0,1385)};JET.AB=AB;
  function buildBase(){const G=new THREE.Group();G.name='airbase';const M_=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.9},o));
@@ -6352,14 +6354,14 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
   // التحكم (Fly-by-wire): أوامر سرعة دوران محدودة بالسلطة الهوائية وحد الـG
   const auth=clamp(qb/(.5*1.225*120*120),.1,1);let pin=IN.p,rin=IN.r,yin=IN.y;if(S.G>8.6&&pin>0)pin*=.2;if(a>aS*.95&&pin>0)pin*=.15;
   if(!S.onG){const rl=Math.atan2(-rr.y,u.y);const tb=rin*1.2;// العصا تحدد زاوية الميلان، وتركها يرجّع الجناحين مستويين
-   const tr=clamp((tb-rl)*3.4,-4.2,4.2)*Math.max(.35,auth);const turn=V>40?9.81*Math.sin(rl)*Math.tan(clamp(rl,-1.3,1.3))/V:0;// تعويض تلقائي يحافظ على الارتفاع في الدوران
+   const tr=clamp((tb-rl)*3.4,-4.2,4.2)*Math.max(.35,auth)*AC.ag;const turn=V>40?9.81*Math.sin(rl)*Math.tan(clamp(rl,-1.3,1.3))/V:0;// تعويض تلقائي يحافظ على الارتفاع في الدوران
    const lvl=Math.abs(pin)<.06?-Math.asin(clamp(f.y,-1,1))*.35*Math.cos(rl):0;// ترك العصا = ترجع للطيران المستوي بهدوء
-   const tp=lvl+pin*1.25*auth-a*1.8*auth+clamp(turn,0,1.2)*(Math.abs(rl)<1.45?1:0),ty=yin*.55*auth+S.beta*2.2*auth;const k=Math.min(1,dt*7);S.w.p+=(tp-S.w.p)*k;S.w.r+=(tr-S.w.r)*k;S.w.y+=(ty-S.w.y)*k;
+   const tp=lvl+pin*1.25*auth*AC.ag-a*1.8*auth+clamp(turn,0,1.2)*(Math.abs(rl)<1.45?1:0),ty=yin*.55*auth+S.beta*2.2*auth;const k=Math.min(1,dt*7);S.w.p+=(tp-S.w.p)*k;S.w.r+=(tr-S.w.r)*k;S.w.y+=(ty-S.w.y)*k;
    tq.setFromAxisAngle(rr,S.w.p*dt);S.q.premultiply(tq);axes();tq.setFromAxisAngle(f,S.w.r*dt);S.q.premultiply(tq);axes();tq.setFromAxisAngle(u,-S.w.y*dt);S.q.premultiply(tq);S.q.normalize()}
   S.v.addScaledVector(F,dt/AC.m);
   // على الأرض: عجلات، فرامل، توجيه العجلة الأمامية، ودوران المقدمة للإقلاع
   const gH=AC.gearH+gY;
-  if(S.onG){euler();const vf=S.v.dot(f);let th=S.th;const rot=vf>52?pin*.22:-.4;th=clamp(th+rot*dt,0,.23);
+  if(S.onG){euler();const vf=S.v.dot(f);let th=S.th;const rot=vf>AC.rotV?pin*.22:-.4;th=clamp(th+rot*dt,0,AC.thMax);
    const steer=(yin+rin*.6)*clamp(1-Math.abs(vf)/90,.08,1)*.7;const hd=S.hd-steer*vf*dt*.06;setEuler(th,hd,0);axes();
    const lat=S.v.dot(rr);S.v.addScaledVector(rr,-lat*Math.min(1,dt*6));const mu=S.brk?.55:.022;const dv=Math.min(Math.abs(vf),mu*9.81*dt)*Math.sign(vf);S.v.addScaledVector(f,-dv);
    if(S.p.y<=gH){S.p.y=gH;if(S.v.y<0)S.v.y=0}
@@ -6369,7 +6371,7 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
   if(S.p.y<gY-1)crash('اصطدام بالأرض')}
  // ---------- الإدخال ----------
  const KEYMAP={ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1,KeyW:1,KeyS:1,KeyA:1,KeyD:1,KeyQ:1,KeyE:1,KeyB:1,KeyG:1,KeyV:1,KeyF:1,ShiftLeft:1,ShiftRight:1,Space:1,KeyC:1};
- addEventListener('keydown',e=>{if(!JET.on){if(e.code==='KeyF'&&!e.repeat&&nearParked()&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){e.preventDefault();e.stopImmediatePropagation();enter(false)}return}
+ addEventListener('keydown',e=>{if(!JET.on){if(e.code==='KeyF'&&!e.repeat&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){const nn=JET.nearAny?JET.nearAny():null;if(nn||nearParked()){e.preventDefault();e.stopImmediatePropagation();if(nn)nn.go();else enter(false)}}return}
   if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(!KEYMAP[e.code])return;e.preventDefault();e.stopImmediatePropagation();IN.keys[e.code]=true;if(e.repeat)return;
   if(e.code==='KeyG')toggleGear();if(e.code==='KeyV'||e.code==='KeyC')JET.cam=(JET.cam+1)%3;if(e.code==='KeyF')tryExit();if(e.code==='ShiftLeft'||e.code==='ShiftRight')setAB(!S.ab)},true);
  addEventListener('keyup',e=>{if(!JET.on||!KEYMAP[e.code])return;e.preventDefault();e.stopImmediatePropagation();IN.keys[e.code]=false},true);
@@ -6377,27 +6379,38 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
   const sm=(c,t,r)=>c+(t-c)*Math.min(1,dt*r);IN.p=sm(IN.p,clamp(kp+IN.touch.p,-1,1),6);IN.r=sm(IN.r,clamp(kr+IN.touch.r,-1,1),8);IN.y=sm(IN.y,ky,5);
   if(K.KeyW)S.thr=Math.min(1,S.thr+dt*.45);if(K.KeyS){S.thr=Math.max(0,S.thr-dt*.6);if(S.ab)setAB(false)}if(IN.tThr!=null){S.thr=clamp(IN.tThr,0,1);const want=IN.tThr>1.02;if(want!==S.ab)setAB(want)}
   S.brk=!!(K.KeyB||K.Space||IN.tBrk||(S.onG&&K.KeyS&&S.thr<=0))}
- function setAB(on){if(on&&S.thr<.95&&IN.tThr==null)S.thr=1;S.ab=on;try{toast(on?'🔥 الحارق الخلفي شغّال':'الحارق الخلفي طافي',1000)}catch(e){}}
+ function setAB(on){if(J&&J.noAB){S.ab=false;if(on)try{toast('✈️ طائرات الركّاب ما فيها حارق خلفي',1200)}catch(e){}return}if(on&&S.thr<.95&&IN.tThr==null)S.thr=1;S.ab=on;try{toast(on?'🔥 الحارق الخلفي شغّال':'الحارق الخلفي طافي',1000)}catch(e){}}
  function toggleGear(){if(S.onG){toast('⚙️ ما تقدر ترفع العجلات وأنت على الأرض',1500);return}S.gear=!S.gear;toast(S.gear?'⚙️ العجلات نازلة':'⚙️ العجلات مرفوعة',1200)}
  // ---------- الدخول والخروج ----------
  function nearParked(){try{return game.on&&!inside&&JET.parked&&JET.parked.g.visible&&Math.hypot(game.p.x-JET.parked.g.position.x,game.p.z-JET.parked.g.position.z)<26}catch(e){return false}}
- let J=null,SAVE=null,pilot=null;
- let ENS=null;function ensure(){if(ENS)return ENS;buildBase();return ENS=VEH.glbLoad('f16').then(A=>{if(!A||!A.T)throw 0;J=buildJet(A);JET.J=J;scene.add(J.g);J.g.visible=false;const P=buildJet(A);JET.parked=P;P.g.position.set(AB.apron.x,AC.gearH*VS,AB.apron.z);P.g.rotation.y=Math.PI/2;scene.add(P.g)}).catch(e=>{ENS=null;throw e})}
+ let J=null,JF=null,SAVE=null,pilot=null;
+ // طائرة ركّاب قابلة للقيادة من موديلات المطار (المقدمة +z، الأصل عند العجلات الرئيسية)
+ function buildAir(type){const md=window.APT&&APT.k&&APT.k.acModel(type);if(!md)return null;const g=new THREE.Group();const ch=md.w;g.add(ch);g.updateMatrixWorld(true);
+  let bb=new THREE.Box3();const inv=new THREE.Matrix4().copy(ch.matrixWorld).invert();ch.children[0].updateMatrixWorld(true);ch.children[0].traverse(c=>{if(!c.isMesh)return;c.geometry.computeBoundingBox();bb.union(c.geometry.boundingBox.clone().applyMatrix4(c.matrixWorld).applyMatrix4(inv))});
+  const L=bb.max.z-bb.min.z,H=bb.max.y,sh=L*.05;for(const c of ch.children)c.position.z+=sh;bb.min.z+=sh;bb.max.z+=sh;
+  ch.traverse(o=>{if(o.isMesh){o.userData.noColl=1;o.castShadow=true}});try{md.lt.land.visible=true}catch(e){}
+  const J={g,ch,m:ch.children[0],surf:{},noAB:true,air:type,bb,lt:md.lt};J.gb=new THREE.Box3(new V3(-.5,H*.3,bb.max.z-L*.1),new V3(.5,H*.33+.5,bb.max.z-L*.07));
+  const fl=new THREE.Group();fl.visible=false;ch.add(fl);J.flame=fl;const dm=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial());J.f1=dm;J.f2=dm.clone();J.fl={intensity:0};
+  J.camBack=L*VS*1.25;J.camUp=Math.max(9,H*VS*.75);J.name=(APT.k.TYPES[type]||{}).n||type;return J}
+ JET.buildAir=buildAir;
+ let ENS=null;function ensure(){if(ENS)return ENS;buildBase();return ENS=VEH.glbLoad('f16').then(A=>{if(!A||!A.T)throw 0;J=buildJet(A);JF=J;JET.J=J;scene.add(J.g);J.g.visible=false;const P=buildJet(A);JET.parked=P;P.g.position.set(AB.apron.x,AC.gearH*VS,AB.apron.z);P.g.rotation.y=Math.PI/2;scene.add(P.g)}).catch(e=>{ENS=null;throw e})}
  JET.ensure=ensure;
- function enter(runway){if(JET.on)return;if(!game.on){return}try{if((typeof RIDE!=='undefined'&&RIDE.on)||hero.mt){toast('🚗 انزل من مركبتك أول',1800);return}}catch(e){}
+ function enter(runway,src){if(JET.on)return;if(!game.on){return}try{if((typeof RIDE!=='undefined'&&RIDE.on)||hero.mt){toast('🚗 انزل من مركبتك أول',1800);return}}catch(e){}
   ensure().then(()=>{try{if(game.fly)setFly(false,true)}catch(e){}
+   if(src&&src.kind==='air'){const AJ=buildAir(src.type);if(!AJ)throw new Error('air model');J=AJ;scene.add(J.g);Object.assign(AC,PROF[src.type]||PROF.a320)}else{J=JF;Object.assign(AC,AC0F)}JET.J=J;JET.src=src||null;
    S.crash=false;S.thr=0;S.ab=false;S.gear=true;S.onG=true;S.w={p:0,r:0,y:0};S.maxG=1;IN.keys={};IN.tThr=null;gY=0;
-   if(runway){S.p.set((AB.x0+40)/VS,AC.gearH,AB.z/VS);setEuler(0,Math.PI/2,0)}else{const P=JET.parked.g;S.p.set(P.position.x/VS,AC.gearH,P.position.z/VS);setEuler(0,P.rotation.y,0)}
-   S.v.set(0,0,0);JET.parked.g.visible=runway;J.g.visible=true;J.g.userData.veh.L&&0;
-   const r=(MOD.heroRig&&MOD.heroRig.rb)?MOD.heroRig:null;pilot=r;if(r){VEH.attach(r,J.g,'drv')}hero.g.visible=false;
+   if(src){S.p.set(src.pos.x/VS,AC.gearH,src.pos.z/VS);setEuler(0,src.hd,0)}else if(runway){S.p.set((AB.x0+40)/VS,AC.gearH,AB.z/VS);setEuler(0,Math.PI/2,0)}else{const P=JET.parked.g;S.p.set(P.position.x/VS,AC.gearH,P.position.z/VS);setEuler(0,P.rotation.y,0)}
+   S.v.set(0,0,0);if(!src)JET.parked.g.visible=runway;J.g.visible=true;
+   const r=(J===JF&&MOD.heroRig&&MOD.heroRig.rb)?MOD.heroRig:null;pilot=r;if(r){VEH.attach(r,J.g,'drv')}hero.g.visible=false;
    SAVE={far:camera.far,fov:camera.fov,near:camera.near};camera.far=14000;camera.near=.8;camera.updateProjectionMatrix();JET.far.visible=true;
-   JET.on=true;JET.cam=0;CAMQ.copy(S.q);document.body.classList.add('jetOn');ui(true);audio(true);
-   toast(runway?'🛫 على المدرج: W للدفع · ⬆️ (أو اسحب العصا لفوق) ترفع المقدمة عند ١٨٠ عقدة':'✈️ داخل الطائرة: W للدفع، A/D للالتفاف، الأسهم للمقدمة، G العجلات، V الكاميرا، F للنزول',4200)}).catch(e=>{console.warn('jet',e);toast('تعذّر تحميل الطائرة',2000)})}
+   JET.on=true;JET.cam=0;CAMQ.copy(S.q);document.body.classList.add('jetOn');ui(true);audio(true);try{UI.querySelector('[data-a=ab]').style.display=J.noAB?'none':''}catch(e){}
+   if(src&&src.kind==='air')toast('✈️ قمرة '+J.name+': W للدفع · ⬆️ ترفع المقدمة عند ~١٣٠ عقدة · A/D للالتفاف · B فرامل · V الكاميرا · F للنزول',4600);else toast(runway?'🛫 على المدرج: W للدفع · ⬆️ (أو اسحب العصا لفوق) ترفع المقدمة عند ١٨٠ عقدة':'✈️ داخل الطائرة: W للدفع، A/D للالتفاف، الأسهم للمقدمة، G العجلات، V الكاميرا، F للنزول',4200)}).catch(e=>{console.warn('jet',e);toast('تعذّر تحميل الطائرة',2000)})}
  JET.enter=enter;
  function tryExit(){if(S.onG&&S.V<4){exit(true);return}const n=performance.now();if(n-(JET.ej||0)<1400){eject();return}JET.ej=n;toast('🪂 لازم توقف على الأرض… أو اضغط F مرة ثانية للقفز بالمظلة',2200)}
- function exit(onGround){if(!JET.on)return;JET.on=false;const r=pilot;if(r){VEH.detach(r,hero.g);try{const hd=r.root.getObjectByProperty('isBone',true)}catch(e){}}pilot=null;hero.g.visible=true;
+ function exit(onGround){if(!JET.on)return;JET.on=false;const src=JET.src;JET.src=null;const r=pilot;if(r){VEH.detach(r,hero.g);try{const hd=r.root.getObjectByProperty('isBone',true)}catch(e){}}pilot=null;hero.g.visible=true;
   pw.copy(S.p).multiplyScalar(VS);axes();if(onGround){tmp.copy(rr).multiplyScalar(-12).add(pw);game.p.set(tmp.x,0,tmp.z)}else game.p.set(pw.x,pw.y,pw.z);game.vx=game.vz=game.vy=0;
-  if(onGround){J.g.visible=false;const P=JET.parked.g;P.position.set(pw.x,AC.gearH*VS,pw.z);euler();P.rotation.set(0,S.hd,0);P.visible=true}
+  euler();if(onGround){J.g.visible=false;if(!src){const P=JET.parked.g;P.position.set(pw.x,AC.gearH*VS,pw.z);P.rotation.set(0,S.hd,0);P.visible=true}}
+  if(src){J.g.visible=false;try{src.onLeave&&src.onLeave(onGround?{x:pw.x,z:pw.z,hd:S.hd}:null)}catch(e){console.warn(e)}if(J!==JF){scene.remove(J.g);J=JF;JET.J=J}Object.assign(AC,AC0F)}
   camera.far=SAVE.far;camera.near=SAVE.near;camera.fov=SAVE.fov;camera.updateProjectionMatrix();if(camera.up)camera.up.set(0,1,0);JET.far.visible=false;try{game.camP=null}catch(e){}
   document.body.classList.remove('jetOn');ui(false);audio(false)}
  JET.exit=exit;
@@ -6408,8 +6421,8 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
   const t0=performance.now();const tick=()=>{const t=(performance.now()-t0)/1000;fb.scale.setScalar(1+t*5);fb.material.opacity=Math.max(0,.9-t*.9);lt.intensity=Math.max(0,6-t*6);for(const s of sm){s.position.addScaledVector(s.userData.v,.016);s.scale.multiplyScalar(1.008);s.material.opacity=Math.max(0,.75-t*.12)}if(t<6)requestAnimationFrame(tick);else scene.remove(g)};tick();
   try{const c=ACX2();const n=c.sampleRate*1.6,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource();s.buffer=b;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;const gg=c.createGain();gg.gain.value=1.1;s.connect(lp).connect(gg).connect(c.destination);s.start()}catch(e){}}
  function fakeCrash(at){if(!J)return;J.g.visible=false;boom(at)}
- function crash(why){if(S.crash)return;S.crash=true;pw.copy(S.p).multiplyScalar(VS);J.g.visible=false;boom(pw.clone());toast('💥 تحطمت الطائرة — '+why,2600);
-  setTimeout(()=>{if(!JET.on)return;exit(false);game.p.set(AB.apron.x+30,0,AB.apron.z+40);game.vx=game.vz=game.vy=0;const P=JET.parked.g;P.position.set(AB.apron.x,AC.gearH*VS,AB.apron.z);P.rotation.set(0,Math.PI/2,0);P.visible=true;toast('🛬 رجعت للقاعدة الجوية',1800)},2800)}
+ function crash(why){if(S.crash)return;S.crash=true;pw.copy(S.p).multiplyScalar(VS);try{window.APT&&APT.onCrash&&APT.onCrash(pw.clone())}catch(e){}J.g.visible=false;boom(pw.clone());toast('💥 تحطمت الطائرة — '+why,2600);
+  setTimeout(()=>{if(!JET.on)return;const hadSrc=!!JET.src;exit(false);game.p.set(AB.apron.x+30,0,AB.apron.z+40);game.vx=game.vz=game.vy=0;if(!hadSrc){const P=JET.parked.g;P.position.set(AB.apron.x,AC.gearH*VS,AB.apron.z);P.rotation.set(0,Math.PI/2,0);P.visible=true}toast('🛬 رجعت للقاعدة الجوية',1800)},2800)}
  // ---------- الصوت ----------
  let AU=null;function ACX2(){window.__jetAC=window.__jetAC||new (window.AudioContext||window.webkitAudioContext)();if(window.__jetAC.state==='suspended')window.__jetAC.resume();return window.__jetAC}
  function audio(on){try{if(on&&!AU){const c=ACX2();const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
@@ -6422,7 +6435,7 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
  // ---------- الكاميرا ----------
  const CAMQ=new Qt(),cp=new V3(),ct=new V3(),cu=new V3();let cine=null;
  function camTick(dt){const P=J.g.position;CAMQ.slerp(S.q,1-Math.exp(-dt*7));const cf=new V3(0,0,1).applyQuaternion(CAMQ),cuu=new V3(0,1,0).applyQuaternion(CAMQ);
-  if(JET.cam===0){const back=30+S.V*.015;cp.copy(P).addScaledVector(cf,-back).addScaledVector(cuu,7.5);if(cp.y<1.5)cp.y=1.5;camera.position.copy(cp);ct.copy(P).addScaledVector(cf,18);cu.set(0,1,0).lerp(cuu,.55).normalize();camera.up.copy(cu);camera.lookAt(ct);setFov(58+Math.min(12,S.V*.03))}
+  if(JET.cam===0){const back=(J.camBack||30)+S.V*.015;cp.copy(P).addScaledVector(cf,-back).addScaledVector(cuu,J.camUp||7.5);if(cp.y<1.5)cp.y=1.5;camera.position.copy(cp);ct.copy(P).addScaledVector(cf,J.camBack?J.camBack*.5:18);cu.set(0,1,0).lerp(cuu,.55).normalize();camera.up.copy(cu);camera.lookAt(ct);setFov(58+Math.min(12,S.V*.03))}
   else if(JET.cam===1){let hdB=null;if(pilot)pilot.root.traverse(o=>{if(!hdB&&o.isBone&&/Head$/.test(o.name))hdB=o});axes();if(hdB)hdB.scale.setScalar(.001);
    const gb=J.gb;J.ch.localToWorld(cp.set(0,gb.max.y-.2,(gb.min.z+gb.max.z)/2+.7));camera.position.copy(cp);camera.up.copy(u);camera.lookAt(ct.copy(cp).addScaledVector(f,50).addScaledVector(u,-3));setFov(72)}
   else{if(!cine||cine.p.distanceTo(P)>700||(cine.t+=dt)>7){cine={p:new V3().copy(P).addScaledVector(new V3().copy(S.v).normalize(),Math.min(420,60+S.V*1.6)).add(new V3((Math.random()-.5)*80,15+Math.random()*30,(Math.random()-.5)*80)),t:0};if(cine.p.y<4)cine.p.y=4}
@@ -6431,7 +6444,7 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
  function setFov(v){if(Math.abs(camera.fov-v)>.3){camera.fov+=(v-camera.fov)*.1;camera.updateProjectionMatrix()}}
  // ---------- المؤثرات: لهب، أسطح تحكم، دوامات أطراف الجناح ----------
  const TR=[];function trails(){if(TR.length)return;for(let i=0;i<2;i++){const n=60,pos=new Float32Array(n*3);const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.BufferAttribute(pos,3));const ln=new THREE.Line(gm,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55}));ln.frustumCulled=false;scene.add(ln);TR.push({ln,pos,n,k:0,on:false})}}
- function fxTick(dt){if(J.glass)J.glass.material.opacity=JET.cam===1?.12:.42;const fl=J.flame;const on=S.thr>.02;fl.visible=on;const s=S.ab?1:.18+S.thr*.18;J.f1.scale.set(S.ab?1:.7,S.ab?1:.7,s*(1+.08*Math.sin(performance.now()*.05)));J.f1.material.opacity=S.ab?.55:.12+S.thr*.1;J.f2.visible=S.ab;J.f2.scale.set(1,1,s);J.fl.intensity=S.ab?3.2:.4*S.thr;
+ function fxTick(dt){if(J.glass)J.glass.material.opacity=JET.cam===1?.12:.42;const fl=J.flame;const on=S.thr>.02&&!J.noAB;fl.visible=on;const s=S.ab?1:.18+S.thr*.18;J.f1.scale.set(S.ab?1:.7,S.ab?1:.7,s*(1+.08*Math.sin(performance.now()*.05)));J.f1.material.opacity=S.ab?.55:.12+S.thr*.1;J.f2.visible=S.ab;J.f2.scale.set(1,1,s);J.fl.intensity=S.ab?3.2:.4*S.thr;
   const sf=J.surf;if(sf.flapL)sf.flapL.rotation.x=IN.r*.35+(S.gear?.3:0);if(sf.flapR)sf.flapR.rotation.x=-IN.r*.35+(S.gear?.3:0);if(sf.stabL)sf.stabL.rotation.x=-IN.p*.3+IN.r*.15;if(sf.stabR)sf.stabR.rotation.x=-IN.p*.3-IN.r*.15;if(sf.rudder)sf.rudder.rotation.y=-IN.y*.4;
   trails();const vort=!S.onG&&(S.G>4.5||S.alpha>.2)&&S.V>60;const bx=J.bb.max.x-.15;for(let i=0;i<2;i++){const T=TR[i];const w=J.ch.localToWorld(new V3(i?bx:-bx,0,J.bb.min.z*.15));
    if(vort){T.k=Math.min(T.n,T.k+1);T.pos.copyWithin(3,0,(T.n-1)*3);T.pos[0]=w.x;T.pos[1]=w.y;T.pos[2]=w.z;if(T.k===1)for(let j=1;j<T.n;j++){T.pos[j*3]=w.x;T.pos[j*3+1]=w.y;T.pos[j*3+2]=w.z}}else T.k=Math.max(0,T.k-2);
@@ -6482,7 +6495,7 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
   readInput(dt);acc+=dt;const h=1/120;let n=0;ppw.copy(S.p).multiplyScalar(VS);while(acc>=h&&n<12){step(h);acc-=h;n++;if(S.crash)return}
   pw.copy(S.p).multiplyScalar(VS);
   // اصطدام بالمباني والجبال (أجسام Rapier الثابتة)
-  const dl=pw.distanceTo(ppw);if(dl>.01){tmp.copy(pw).sub(ppw).normalize();const hit=cast(ppw,tmp,dl+AC.len*VS*.45);if(hit!=null&&hit<dl+AC.len*VS*.3&&!(S.onG&&S.V<30)){crash('اصطدمت بعائق');return}}
+  const dl=pw.distanceTo(ppw);if(dl>.01){tmp.copy(pw).sub(ppw).normalize();const hit=cast(J.air?new V3(ppw.x,ppw.y+4,ppw.z):ppw,tmp,dl+AC.len*VS*.45);if(hit!=null&&hit<dl+AC.len*VS*.3&&!(S.onG&&S.V<30)){crash('اصطدمت بعائق');return}}
   if((gT+=dt)>.1){gT=0;const hh=cast(new V3(pw.x,pw.y+2,pw.z),dn,4000);const gw=hh!=null?Math.max(0,pw.y+2-hh):0;gY=gw/VS;S.agl=S.p.y-gY-AC.gearH}
   J.g.position.copy(pw);J.g.quaternion.copy(S.q);J.g.updateMatrixWorld(true);
   game.p.set(pw.x,0,pw.z);game.vx=game.vz=game.vy=0;
@@ -6686,21 +6699,23 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
  function dockBridge(a,on){const b=a.gate.br;if(!b)return;if(on){const dx=a.T.door[0]*VS,dz=a.T.door[1]*VS;const doorX=a.x+dx+2.2,doorZ=NOSE+dz;const vx=doorX-b.rx,vz=doorZ-b.rz;b.want=Math.hypot(vx,vz)-1;b.wyaw=Math.atan2(vx,vz)}else{b.want=10;b.wyaw=Math.PI}}
  function acTick(a,dt){const T=performance.now()/1000;
   // فصل آمن على الأرض: توقف إذا فيه طائرة قدامك
-  a.blocked=false;if(/taxi|push/.test(a.st)){const fx=Math.sin(a.hd)*(a.st==='push'?-1:1),fz=Math.cos(a.hd)*(a.st==='push'?-1:1);for(const b of APT.ac){if(b===a||b.y>2)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<(a.half+b.half)*1.15&&(dx*fx+dz*fz)>d*.35&&!(b.st==='parked'&&a.st!=='push')){a.blocked=true;break}}}
+  a.blocked=false;if(/taxi|push/.test(a.st)){const fx=Math.sin(a.hd)*(a.st==='push'?-1:1),fz=Math.cos(a.hd)*(a.st==='push'?-1:1);for(const b of APT.ac){if(b===a||b.y>2)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<(a.half+b.half)*1.15&&(dx*fx+dz*fz)>d*.35&&!(b.st==='parked'&&a.st!=='push')){a.blocked=true;break}}
+   for(const zo of (APT.zones||[])){const dx=zo.x-a.x,dz=zo.z-a.z,d=Math.hypot(dx,dz);if(d<zo.r+a.half&&(dx*fx+dz*fz)>-a.half*.3){a.blocked=true;break}}}
   if(a.st==='approach'){a.x-=a.v*dt;const gh=Math.max(0,(a.x-1650)*.0524);a.y=gh;a.pitch=.05;a.thr=.35;if(a.x<=1650){a.st='rollout';a.y=0;a.status='هبطت';toastNear(a,'🛬 '+a.flt+' من '+a.city+' هبطت')}}
   else if(a.st==='rollout'){a.v=Math.max(20,a.v-8.5*dt);a.x-=a.v*dt;a.pitch=Math.max(0,a.pitch-.05*dt);a.thr=a.v>60?.55:.1;if(a.x<=960){a.st='taxiIn';const gx=a.gate.x;goPath(a,[[915,R1.z+8],[900,R1.z+40],[900,TWA-4],[gx+(gx>900?-25:25),TWA],[gx,TWA+18],[gx,standZ(a)]],16);rwy.busy=null;a.status='تتجه للبوابة'}}
   else if(a.st==='taxiIn'){a.thr=.12;if(follow(a,dt,.45)){a.st='parked';a.hd=0;a.v=0;a.t=150+Math.random()*90;a.status='على البوابة';dockBridge(a,true);callService(a);a.dir='dep';a.city=FLIGHTS[Math.floor(Math.random()*FLIGHTS.length)];a.flt=flightNo()}}
-  else if(a.st==='parked'){a.thr=0;a.t-=dt;a.status=a.t<50?(a.t<15?'أُغلقت البوابة':'صعود'):'على البوابة';if(a.t<=0){dockBridge(a,false);endService(a);a.st='push';a.tug=makeTug(a);a.status='أُغلقت البوابة';a.pt=0}}
+  else if(a.st==='parked'){a.thr=0;if(a.evT>0){a.evT-=dt;a.status=a.evMsg;if(a.evT<=0&&a.cancel){a.st='tow';return}}else{a.t-=dt;a.status=a.t<50?(a.t<15?'أُغلقت البوابة':'صعود'):'على البوابة'}if(a.t<=0){dockBridge(a,false);endService(a);a.st='push';a.tug=makeTug(a);a.status='أُغلقت البوابة';a.pt=0}}
   else if(a.st==='push'){a.pt+=dt;const back=a.z-TWA;if(back>1){a.v=a.blocked?0:-3.2;a.z+=Math.cos(a.hd)*a.v*dt}else{const want=Math.PI/2;let dh=want-a.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));a.hd+=clamp(dh,-.12*dt,.12*dt);a.v=0;if(Math.abs(dh)<.02){a.hd=want;a.st='taxiOut';dropTug(a);goPath(a,[[1755,TWA],[1780,TWA-20],[1780,R1.z+R1.w/2+14]],17);a.status='تتجه للمدرج'}}if(a.tug){const t=a.tug;t.position.set(a.x+Math.sin(a.hd)*(a.half+3),0,a.z+Math.cos(a.hd)*(a.half+3));t.rotation.y=a.hd+Math.PI}}
   else if(a.st==='taxiOut'){a.thr=.12;if(follow(a,dt,.5)){a.st='hold';a.v=0;a.status='بانتظار الإقلاع'}}
-  else if(a.st==='hold'){if(!rwy.busy&&!APT.ac.some(o=>o.st==='approach'&&o.x<3300)&&APT.wx!=='عاصفة'){rwy.busy=a.id;a.st='lineup';goPath(a,[[1785,R1.z+6],[1760,R1.z]],8)}}
+  else if(a.st==='hold'){if(!rwy.busy&&!APT.closed&&!APT.ac.some(o=>o.st==='approach'&&o.x<3300)&&!/عاصفة/.test(APT.wx)){rwy.busy=a.id;a.st='lineup';goPath(a,[[1785,R1.z+6],[1760,R1.z]],8)}}
   else if(a.st==='lineup'){if(follow(a,dt,.6)){a.st='takeoff';a.hd=-Math.PI/2;a.v=0;a.thr=1;a.status='أقلعت';toastNear(a,'🛫 '+a.flt+' إلى '+a.city+' تقلع')}}
   else if(a.st==='takeoff'){a.thr=1;a.v=Math.min(130,a.v+(a.y>0?3:5.4)*dt);a.x-=a.v*dt;if(a.v>98||a.y>0){a.pitch=Math.min(.16,a.pitch+.08*dt);a.y+=Math.sin(a.pitch)*a.v*dt*.9}if(a.y>60&&rwy.busy===a.id)rwy.busy=null;if(a.x<-2800||a.y>900){if(a.gate&&a.gate.ac===a)a.gate.ac=null;remove(a);return}}
+  if(a.st==='tow'&&APT.onTow)APT.onTow(a,dt);
   if(a.st==='taxiIn'&&a.gate)a.gate.ac=a;
   placeAC(a);
   // الأنوار
   const bl=(T*1.3+a.id.charCodeAt(0))%1<.12;for(const s of a.lt.bcn)s.visible=bl&&a.st!=='parked';const sb=(T*1.1)%1<.06&&!/parked|push|taxi|hold/.test(a.st);for(const s of a.lt.str)s.visible=sb;a.lt.land.visible=/approach|rollout|takeoff|lineup/.test(a.st)}
- function remove(a){scene.remove(a.g);if(a.tug)scene.remove(a.tug);endService(a);APT.ac.splice(APT.ac.indexOf(a),1)}
+ APT.removeAC=a=>remove(a);function remove(a){scene.remove(a.g);if(a.tug)scene.remove(a.tug);endService(a);APT.ac.splice(APT.ac.indexOf(a),1)}
  // ---------- ٧) المركبات الأرضية ----------
  const vehM={y:M_(0xf2c230,{roughness:.6}),w:M_(0xf4f4f0,{roughness:.5}),d:M_(0x2b2f35),r:M_(0xc81e1e),g:new THREE.MeshStandardMaterial({color:0x1a2a3a,metalness:.6,roughness:.1})};
  function vbox(g,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.userData.noColl=1;g.add(o);return o}
@@ -6745,13 +6760,13 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
  let lt=0,nextArr=0,annT=0,fT=0,lodT=0,wxT=0;const TC=new V3((TERM.x0+TERM.x1)/2,0,(TERM.z0+TERM.z1)/2);
  function tick(t){if(!APT.on)return;const dt=Math.min(.1,(t-(lt||t))/1000);lt=t;const s=t/1000;
   // جدولة الوصول
-  if(s>nextArr){if(APT.ac.length<7&&!APT.ac.some(a=>a.st==='approach')&&!rwy.busy&&APT.wx!=='عاصفة'){spawnArrival();nextArr=s+(APT.wx==='صحو'?55:95)+Math.random()*40}else nextArr=s+8}
+  if(s>nextArr){if(APT.ac.length<7&&!APT.ac.some(a=>a.st==='approach')&&!rwy.busy&&!APT.closed&&!/عاصفة/.test(APT.wx)){spawnArrival();nextArr=s+(APT.wx==='صحو'?55:95)+Math.random()*40}else nextArr=s+8}
   for(const a of APT.ac.slice())acTick(a,dt);for(const v of APT.veh.slice())vehTick(v,dt);
   for(const gt of GATES){const b=gt.br;if(!b)continue;const wl=b.want,wy=b.wyaw!=null?b.wyaw:Math.PI;let dy=wy-b.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));b.yaw+=clamp(dy,-.5*dt,.5*dt);setBridge(b,b.len+clamp(wl-b.len,-3*dt,3*dt),b.yaw)}
   // المسافة من الكاميرا: التفاصيل الداخلية والركاب بس لما تكون قريب (توفير أداء)
   const cp=camera.position;const dT=Math.hypot(cp.x-TC.x,cp.z-TC.z);APT.near=Math.hypot(game.p.x-TC.x,game.p.z-TC.z)<700;
   if(t-lodT>500){lodT=t;GI.visible=dT<420;for(const p of APT.inLights)p.intensity=(dT<260)?(night?1.4:.6):0;for(const a of APT.ac)a.g.visible=a.g.position.distanceTo(cp)<6000;fT++;if(GI.visible&&fT%4===0)fids()}
-  if(GI.visible)for(const n of APT.npc)npcTick(n,dt);
+  if(GI.visible&&!APT.paxExt)for(const n of APT.npc)npcTick(n,dt);
   for(const B of APT.bags){const o=new THREE.Object3D();for(let i=0;i<18;i++){const u=((s*.06+i/18)%1)*2*Math.PI;o.position.set(B.x+Math.sin(u)*5.2,1.4,1735+Math.cos(u)*13);o.rotation.y=u;o.updateMatrix();B.bm.setMatrixAt(i,o.matrix)}B.bm.instanceMatrix.needsUpdate=true}
   // ومضات الاقتراب، PAPI، منارة البرج، الرادار
   for(const S of STROBE){const ph=(s*2)%1;const on=Math.abs(ph-(12-S.k)/12)<.05;S.s.material.opacity=on?(night?1:.75):0}
@@ -6760,7 +6775,7 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
   if(APT.beacon)APT.beacon.visible=(s%1.6)<.25;if(APT.radar)APT.radar.rotation.y=s*1.4;
   const nf=night?1:.55;for(const k in LM){const m=LM[k];m.color.copy(m.userData.base).multiplyScalar(k==='app'||k==='thr'||k==='edge'||k==='twy'?(night||APT.wx!=='صحو'?1:.45):(k==='flood'?(night?1:.4):nf))}
   // الطقس وتشغيل المطار (صحو / غبار / ضباب / عاصفة)
-  if(s>wxT){wxT=s+420+Math.random()*300;const r=Math.random();const was=APT.wx;APT.wx=r<.62?'صحو':r<.8?'غبار':r<.94?'ضباب':'عاصفة';if(APT.near&&was!==APT.wx)toast('🌤️ طقس المطار: '+APT.wx+(APT.wx==='صحو'?'':' — تأخير في بعض الرحلات'),2600)}
+  if(!APT.wxExt&&s>wxT){wxT=s+420+Math.random()*300;const r=Math.random();const was=APT.wx;APT.wx=r<.62?'صحو':r<.8?'غبار':r<.94?'ضباب':'عاصفة';if(APT.near&&was!==APT.wx)toast('🌤️ طقس المطار: '+APT.wx+(APT.wx==='صحو'?'':' — تأخير في بعض الرحلات'),2600)}
   if(APT.near&&APT.wx!=='صحو'&&scene.fog&&!(window.JET&&JET.on)){const tf=APT.wx==='ضباب'?320:APT.wx==='غبار'?480:380;scene.fog.far=lerp(scene.fog.far,tf,.02);scene.fog.near=Math.min(scene.fog.near,tf*.3);if(APT.wx==='غبار'||APT.wx==='عاصفة')scene.fog.color.lerp(new THREE.Color(0xc9a878),.03)}
   // الإعلانات داخل المبنى
   const inside=game.p.x>TERM.x0&&game.p.x<TERM.x1&&game.p.z>TERM.z0&&game.p.z<TERM.z1;APT.inside=inside;
@@ -6777,12 +6792,361 @@ const INST={groups:[],done:new WeakSet(),n:0,ev:0,cur:0,on:false};
    const mro=acModel('a320');if(mro){mro.w.position.set(APT.hangar.x,0,APT.hangar.z+2);mro.w.rotation.y=Math.PI;G.add(mro.w);mro.w.traverse(o=>{if(o.isMesh)o.userData.noColl=0})}
    const cg=acModel('b787');if(cg){cg.w.position.set(1520,0,1612);cg.w.rotation.y=Math.PI/2;G.add(cg.w)}
    nextArr=performance.now()/1000+12;console.log('[APT] المطار شغّال')})}
+ APT.k={G,GI,GATES,TERM,SVC,TWA,R1,R2,NOSE,M_,box,plane,inst,txt,vbox,wheels,vehM,glow,LM,acModel,TX,actx,chime,announce,makeTug,makeTractor,makeFuel,makeBus,vehTick,TYPES,FLIGHTS};
  APT.build=build;APT._tick=tick;APT._sim=function(sec){const h=.1;for(let i=0;i<sec/h;i++){for(const a of APT.ac.slice())acTick(a,h);for(const v of APT.veh.slice())vehTick(v,h)}return APT.ac.map(a=>a.st+':'+a.type+':'+(a.x|0)+','+(a.z|0)+','+(a.y|0)+':'+a.status)};APT.spawnArrival=spawnArrival;
  const _vt=VEH.tick;VEH.tick=function(t){_vt(t);try{tick(t)}catch(e){console.warn('apt',e)}};
  // انتقال للمطار من الهاتف (داخل تطبيق الطيران)
  try{const _m=JET.menu;JET.menu=function(){_m();try{const B=$('gPopB');const last=B.lastElementChild;B.insertBefore(popBtn('🛫 روح لمبنى الركّاب (المطار الدولي)',()=>{popClose();build().then(()=>{game.p.set(900,0,1790);game.vx=game.vz=game.vy=0;try{game.camP=null}catch(e){}toast('🛫 أهلًا في مطار الحكايا الدولي… ادخل من باب المغادرين',2600)})},';background:#163a5f'),last)}catch(e){}}}catch(e){}
  const boot=()=>{if(!window.PHYS||!PHYS.on||!game.on)return setTimeout(boot,1800);build().catch(e=>console.warn('apt',e))};setTimeout(boot,5000);
  console.log('[APT] نظام المطار جاهز')}catch(e){console.warn('apt',e)}})();
+// ===== 🛫 المطار — المرحلة الثانية: أمن، إطفاء وإسعاف، منطقة عسكرية، ركّاب بمسارات كاملة، طقس، أحداث، طاقم أرضي، أصوات مكانية =====
+(function(){try{
+ const A=window.APT;if(!A||!A.k)return;const K=A.k,{G,GI,GATES,TERM,SVC,TWA,R1,R2,NOSE,M_,box,plane,inst,txt,vbox,wheels,vehM,glow}=K;
+ const V3=THREE.Vector3,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),pick=a=>a[Math.floor(Math.random()*a.length)],rr=(a,b)=>a+Math.random()*(b-a);
+ const X={on:false,veh:[],pax:[],pool:[],guards:[],fx:[],ev:null,log:[]};window.APTX=X;A.paxExt=true;A.wxExt=true;A.zones=[];
+ const C=()=>K.actx();
+ // ---------- أدوات: مسار مركبات، تأثيرات، صوت مكاني ----------
+ function drive(v,dt){if(!v.path||!v.path.length){v.moving=false;return true}v.moving=true;const p=v.path[0],g=v.g;const dx=p[0]-g.position.x,dz=p[1]-g.position.z,d=Math.hypot(dx,dz);if(d<1.2){v.path.shift();if(!v.path.length){v.moving=false;v.onArrive&&v.onArrive(v);return true}return false}
+  const want=Math.atan2(dx,dz);let dh=want-g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));g.rotation.y+=clamp(dh,-1.8*dt,1.8*dt);const sp=(Math.abs(dh)>.6?.35:1)*v.v*(v.blk?0:1);g.position.x+=Math.sin(g.rotation.y)*sp*dt;g.position.z+=Math.cos(g.rotation.y)*sp*dt;return false}
+ function newVeh(g,x,z,v,o={}){g.position.set(x,0,z);g.userData.hkCar=true;scene.add(g);const q=Object.assign({g,v,path:[]},o);X.veh.push(q);return q}
+ function killVeh(q){scene.remove(q.g);const i=X.veh.indexOf(q);if(i>=0)X.veh.splice(i,1)}
+ // جسيمات: نار، دخان، ماء، غبار
+ const PTEX=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+ function emitter(kind,pos,o={}){const n=o.n||(kind==='smoke'?60:kind==='fire'?70:kind==='water'?80:50);const geo=new THREE.BufferGeometry();const P=new Float32Array(n*3);geo.setAttribute('position',new THREE.BufferAttribute(P,3));
+  const col=kind==='fire'?0xff7a1a:kind==='smoke'?0x2a2622:kind==='water'?0xcfe8ff:0xc9a878;const mat=new THREE.PointsMaterial({color:col,size:kind==='smoke'?9:kind==='fire'?5:kind==='water'?1.6:6,map:PTEX,transparent:true,depthWrite:false,opacity:kind==='smoke'?.55:.85,blending:kind==='fire'?THREE.AdditiveBlending:THREE.NormalBlending});
+  const pts=new THREE.Points(geo,mat);pts.frustumCulled=false;scene.add(pts);const E={kind,pts,P,n,life:new Float32Array(n),vel:new Float32Array(n*3),pos:pos.clone(),rate:o.rate||1,t:0,dur:o.dur||1e9,to:o.to||null};for(let i=0;i<n;i++)E.life[i]=-Math.random();X.fx.push(E);return E}
+ function fxTick(E,dt){E.t+=dt;const P=E.P;for(let i=0;i<E.n;i++){E.life[i]+=dt*(E.kind==='water'?1.2:E.kind==='fire'?1.4:.35);if(E.life[i]>=1||E.life[i]<0&&E.life[i]+dt>=0){if(E.t>E.dur||E.rate<=0){P[i*3+1]=-999;continue}E.life[i]=0;P[i*3]=E.pos.x+(Math.random()-.5)*(E.kind==='fire'?6:3);P[i*3+1]=E.pos.y+Math.random()*1.5;P[i*3+2]=E.pos.z+(Math.random()-.5)*(E.kind==='fire'?6:3);
+    if(E.kind==='water'&&E.to){const dx=E.to.x-E.pos.x,dz=E.to.z-E.pos.z,d=Math.hypot(dx,dz)||1;E.vel[i*3]=dx/d*30+(Math.random()-.5)*3;E.vel[i*3+1]=12+Math.random()*3;E.vel[i*3+2]=dz/d*30+(Math.random()-.5)*3}else{E.vel[i*3]=(Math.random()-.5)*(E.kind==='dust'?14:2)+(X.wind.x||0)*(E.kind==='smoke'?.6:0);E.vel[i*3+1]=E.kind==='smoke'?5+Math.random()*3:E.kind==='fire'?6+Math.random()*4:E.kind==='dust'?1:0;E.vel[i*3+2]=(Math.random()-.5)*(E.kind==='dust'?14:2)+(X.wind.z||0)*(E.kind==='smoke'?.6:0)}}
+   if(E.life[i]>=0&&P[i*3+1]>-900){P[i*3]+=E.vel[i*3]*dt;P[i*3+1]+=E.vel[i*3+1]*dt;P[i*3+2]+=E.vel[i*3+2]*dt;if(E.kind==='water')E.vel[i*3+1]-=24*dt}}
+  E.pts.geometry.attributes.position.needsUpdate=true;E.pts.material.size=(E.kind==='smoke'?9:E.kind==='fire'?5:E.kind==='water'?1.6:6)*Math.max(.15,Math.min(1,E.rate));if(E.t>E.dur+4||E.dead){scene.remove(E.pts);X.fx.splice(X.fx.indexOf(E),1)}}
+ // صوت مكاني (يتبع موقع الكاميرا) + صفارة إنذار
+ function listener(){const c=C();if(!c)return;const L=c.listener,p=camera.position,f=new V3(0,0,-1).applyQuaternion(camera.quaternion);try{if(L.positionX){L.positionX.value=p.x;L.positionY.value=p.y;L.positionZ.value=p.z;L.forwardX.value=f.x;L.forwardY.value=f.y;L.forwardZ.value=f.z}else{L.setPosition(p.x,p.y,p.z);L.setOrientation(f.x,f.y,f.z,0,1,0)}}catch(e){}}
+ function panner(){const c=C();const p=c.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=25;p.maxDistance=2500;p.rolloffFactor=1.2;p.connect(c.destination);return p}
+ function siren(v){const c=C();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type='square';g.gain.value=.05;const pn=panner();o.connect(g).connect(pn);o.start();v.snd={o,g,pn};}
+ function sirenTick(v,t){if(!v.snd)return;const s=v.snd;s.o.frequency.value=620+Math.sin(t*3.5)*220;const P=v.g.position;try{if(s.pn.positionX){s.pn.positionX.value=P.x;s.pn.positionY.value=2;s.pn.positionZ.value=P.z}else s.pn.setPosition(P.x,2,P.z)}catch(e){}}
+ function sirenOff(v){if(v.snd){try{v.snd.o.stop()}catch(e){}v.snd=null}}
+ function thunder(at){const c=C();if(!c)return;const n=c.sampleRate*3,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.6)*(i<n*.05?i/(n*.05):1);const s=c.createBufferSource();s.buffer=b;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=240;const g=c.createGain();g.gain.value=1.2;s.connect(lp).connect(g).connect(c.destination);s.start(c.currentTime+Math.random()*1.5)}
+ // صدى داخل المبنى والهنقر (Convolver)
+ let REV=null;function reverb(){const c=C();if(!c||REV)return REV;const n=c.sampleRate*2.2,b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}const cv=c.createConvolver();cv.buffer=b;const g=c.createGain();g.gain.value=0;cv.connect(g).connect(c.destination);REV={cv,g};return REV}
+ function ding(){const c=C();if(!c)return;const r=reverb();const t=c.currentTime;[[784,0],[659,.32],[523,.64]].forEach(([f,dd])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+dd);g.gain.linearRampToValueAtTime(.1,t+dd+.03);g.gain.exponentialRampToValueAtTime(.001,t+dd+1.2);o.connect(g);g.connect(c.destination);if(r)g.connect(r.cv);o.start(t+dd);o.stop(t+dd+1.3)})}
+ function say(s){ding();try{if(!window.speechSynthesis)return;setTimeout(()=>{const u=new SpeechSynthesisUtterance(s);u.lang='ar-SA';u.rate=.95;const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)},1400)}catch(e){}}
+ const near=()=>A.near,toastN=s=>{if(near())try{toast(s,2800)}catch(e){}};
+ // ---------- ١) بنية إضافية: بوابة أمنية، سياج، كاميرات، جوازات، دورات مياه، سلم متحرك ومصعد وشرفة، إطفاء، منطقة عسكرية ----------
+ function build(){
+  const dk=M_(0x55595e),mw=M_(0xc9ccd0,{metalness:.5,roughness:.45}),red=M_(0xb71c1c,{roughness:.6});
+  // البوابة الأمنية للمركبات (من الطريق للساحة)
+  const gx=1330,gz=1745;box(6,4,6,M_(0xe8e4dc),gx+10,2,gz);box(6.6,.5,6.6,M_(0x163a5f),gx+10,4.2,gz);const arm=new THREE.Group();arm.position.set(gx+6,1.2,gz-4);G.add(arm);const ab=new THREE.Mesh(new THREE.BoxGeometry(.4,.4,14).translate(0,0,-7),new THREE.MeshStandardMaterial({color:0xffffff}));ab.userData.noColl=1;arm.add(ab);for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.42,.42,1.6),red);s.position.z=-1.5-i*3.4;s.userData.noColl=1;arm.add(s)}X.barrier={arm,x:gx,z:gz-11,open:0};
+  const gs=new THREE.Mesh(new THREE.PlaneGeometry(12,2.4),new THREE.MeshBasicMaterial({map:txt('منطقة مقيّدة — تصاريح فقط',{bg:'#b71c1c',fg:'#fff',fs:48,w:768,h:128})}));gs.position.set(gx+10,6,gz-3.4);gs.rotation.y=Math.PI;G.add(gs);
+  // سياج المحيط (شمال/شرق/غرب)
+  const fp=[];for(let x=180;x<1890;x+=4)fp.push([x,1.5,1175,0,.15,3,.15]);for(let z=1175;z<1915;z+=4){fp.push([138,1.5,z,0,.15,3,.15]);fp.push([1890,1.5,z,0,.15,3,.15])}inst(new THREE.BoxGeometry(1,1,1),dk,fp,G,true);
+  // كاميرات مراقبة تدور
+  X.cams=[];for(const [x,z] of[[560,1690],[900,1690],[1240,1690],[1330,1735],[700,1580],[1100,1580],[1500,1580],[480,1440],[1150,1440]]){box(.4,9,.4,dk,x,4.5,z);const h=new THREE.Group();h.position.set(x,9.2,z);G.add(h);const c=new THREE.Mesh(new THREE.BoxGeometry(.8,.7,1.6),M_(0xeeeeee));c.position.z=.6;c.userData.noColl=1;h.add(c);const l=new THREE.Mesh(new THREE.SphereGeometry(.15,6,4),new THREE.MeshBasicMaterial({color:0xff2020}));l.position.set(0,.4,1.3);h.add(l);X.cams.push({h,ph:Math.random()*6,l})}
+  // الجوازات (مغادرة) بوابات إلكترونية + كبائن (قدوم)
+  X.egates=[];for(let i=0;i<5;i++){const x=1010+i*7;box(.6,2.4,4,mw,x-1.6,1.2,1716,0,GI);box(.6,2.4,4,mw,x+1.6,1.2,1716,0,GI);const fl=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.2,.15),new THREE.MeshStandardMaterial({color:0x9fd8f0,transparent:true,opacity:.5}));fl.position.set(x,1,1716);fl.userData.noColl=1;GI.add(fl);X.egates.push({x,fl,open:0})}
+  const pg=new THREE.Mesh(new THREE.PlaneGeometry(36,3),new THREE.MeshBasicMaterial({map:txt('الجوازات  Passport Control',{bg:'#163a5f',fg:'#fff',fs:50,w:1024,h:96})}));pg.position.set(1024,8,1719);pg.rotation.y=Math.PI;GI.add(pg);
+  for(let i=0;i<4;i++){const x=1160+i*9;box(4,3.4,4,M_(0x2b3a4a),x,1.7,1714,0,GI);box(4,.2,4.4,M_(0xdadada),x,3.5,1714,0,GI)}
+  // دورات مياه
+  for(const x of[585,995]){box(16,8,8,M_(0xdad5cb),x,4,1758.5-8,0,GI);const s=new THREE.Mesh(new THREE.PlaneGeometry(10,2.4),new THREE.MeshBasicMaterial({map:txt('🚻 دورات المياه  WC',{bg:'#2f6a9a',fg:'#fff',fs:52,w:512,h:120})}));s.position.set(x,9.2,1746.4);s.rotation.y=Math.PI;GI.add(s)}
+  // شرفة مشاهدة علوية + سلم متحرك + مصعد زجاجي
+  box(70,.6,24,M_(0xe6e2da),600,9,1714,0,GI);const rail=[];for(let x=566;x<=634;x+=2)rail.push([x,10.2,1726,0,.12,2,.12]);inst(new THREE.BoxGeometry(1,1,1),mw,rail,GI,true);box(70,.12,.1,mw,600,11.2,1726,0,GI);
+  const ang=Math.atan2(9,56);const esc=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(56,9),.5,4),M_(0x3a3d42,{metalness:.6}));esc.position.set(663,4.6,1729);esc.rotation.z=ang;GI.add(esc);
+  const st=txt('',{w:64,h:64,bg:'#2a2d31'});const sc=document.createElement('canvas');sc.width=64;sc.height=64;const sg=sc.getContext('2d');sg.fillStyle='#2a2d31';sg.fillRect(0,0,64,64);sg.fillStyle='#8b9096';for(let i=0;i<8;i++)sg.fillRect(i*8,0,2,64);const stx=new THREE.CanvasTexture(sc);stx.wrapS=stx.wrapT=THREE.RepeatWrapping;stx.repeat.set(14,1);X.escTex=stx;
+  const stp=new THREE.Mesh(new THREE.PlaneGeometry(Math.hypot(56,9),3.6),new THREE.MeshBasicMaterial({map:stx}));stp.rotation.x=-Math.PI/2;stp.rotation.y=ang;stp.position.set(663,4.88,1729);stp.userData.noColl=1;GI.add(stp);
+  for(const s of[-1,1]){const h=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(56,9),1.2,.3),new THREE.MeshStandardMaterial({color:0x9fd8f0,transparent:true,opacity:.45}));h.position.set(663,5.6,1729+s*2.1);h.rotation.z=ang;GI.add(h)}
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,13,16,1,true),new THREE.MeshStandardMaterial({color:0x9fd8f0,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false}));shaft.position.set(572,6.5,1735);shaft.userData.noColl=1;GI.add(shaft);X.lift=box(4,3,4,M_(0xcfd3d6,{metalness:.7}),572,1.5,1735,0,GI);X.lift.userData.noColl=1;
+  const ob=new THREE.Mesh(new THREE.PlaneGeometry(30,2.6),new THREE.MeshBasicMaterial({map:txt('شرفة المشاهدة  Observation Deck',{bg:'#0f2a44',fg:'#fff',fs:46,w:1024,h:96})}));ob.position.set(600,13.5,1702.5);GI.add(ob);
+  // مطاعم إضافية
+  for(const [x,n,c] of[[1150,'مطعم البحر  Restaurant',0x8e1b1b],[700,'كتب ومجلات  Books',0x2f6a9a]]){box(22,9,7,M_(c),x,4.5,1705.5,0,GI);const s=new THREE.Mesh(new THREE.PlaneGeometry(20,2.6),new THREE.MeshBasicMaterial({map:txt(n,{bg:'#111',fg:'#fff',fs:46,w:1024,h:96})}));s.position.set(x,10.2,1709.1);GI.add(s)}
+  // محطة الإطفاء والإنقاذ
+  const fx=1140,fz=1418;box(90,14,34,M_(0xd9d4c8),fx,7,fz-14);for(let i=0;i<4;i++){box(16,11,.6,red,fx-33+i*22,5.5,fz+3.3)}box(92,1,36,M_(0x8e1b1b),fx,14.5,fz-14);
+  const fs=new THREE.Mesh(new THREE.PlaneGeometry(60,5),new THREE.MeshBasicMaterial({map:txt('الإطفاء والإنقاذ  Airport Fire & Rescue',{bg:'#b71c1c',fg:'#fff',fs:52,w:1024,h:96})}));fs.position.set(fx,12,fz+3.7);G.add(fs);X.station={x:fx,z:fz+18};
+  // المنطقة العسكرية: ملاجئ مقوّاة، مهبط مروحيات
+  X.shelters=[];for(let i=0;i<4;i++){const x=650+i*80,z=1345;const sh=new THREE.Mesh(new THREE.CylinderGeometry(22,22,42,20,1,true,-Math.PI/2,Math.PI),M_(0x8a8f86,{roughness:.95,side:THREE.DoubleSide}));sh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V3(-1,0,0),new V3(0,0,1),new V3(0,1,0)));sh.position.set(x,0,z);sh.userData.noColl=1;G.add(sh);box(44,22,1,M_(0x7a7f76),x,11,z-21);box(1,12,42,M_(0x7a7f76),x-22,6,z);box(1,12,42,M_(0x7a7f76),x+22,6,z);X.shelters.push({x,z})}
+  const hp=plane(30,30,new THREE.MeshBasicMaterial({map:txt('H',{bg:'#3a3d42',fg:'#f2c230',fs:110,w:256,h:256})}),1000,.09,1390);hp.rotation.z=0;X.helipad={x:1000,z:1390};
+  const ms=new THREE.Mesh(new THREE.PlaneGeometry(50,4),new THREE.MeshBasicMaterial({map:txt('القاعدة الجوية العسكرية — دخول ممنوع',{bg:'#2a3d22',fg:'#fff',fs:48,w:1024,h:96})}));ms.position.set(800,10,1370);ms.rotation.y=Math.PI;G.add(ms);
+  // أعلام تتأثر بالريح
+  X.flags=[];for(const [x,z] of[[860,1772],[900,1772],[940,1772]]){box(.3,16,.3,mw,x,8,z);const f=new THREE.Mesh(new THREE.PlaneGeometry(6,3.6,8,1),new THREE.MeshStandardMaterial({color:[0xc81e1e,0xffffff,0x2f6a3a][X.flags.length],side:THREE.DoubleSide}));f.position.set(x+3,14,z);f.userData.noColl=1;G.add(f);X.flags.push(f)}
+  X.built=true}
+ // ---------- ٢) الطاقم الأرضي والسلالم والتنظيف ----------
+ function makeStairs(){const g=new THREE.Group();vbox(g,3,1.6,6,vehM.w,0,1.2,1.5);const r=new THREE.Mesh(new THREE.BoxGeometry(2.2,.4,9),M_(0xbfc3c8,{metalness:.6}));r.position.set(0,3.6,-3.5);r.rotation.x=-.55;r.userData.noColl=1;g.add(r);wheels(g,[-1.3,1.3],[3,-1],.6);return g}
+ function makeVan(col){const g=new THREE.Group();vbox(g,3,3,7,M_(col),0,2,0);vbox(g,3.05,1,2,vehM.g,0,2.8,2.6);wheels(g,[-1.3,1.3],[-2.3,2.3],.6);return g}
+ function crew(col,x,z,wands){const ch=makeChar(col||0xf2c230);ch.g.position.set(x,0,z);ch.g.visible=true;if(wands&&ch.arms)for(const a of ch.arms){const w=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,1),new THREE.MeshBasicMaterial({color:0xff6a00}));w.position.y=-.9;a.add(w)}return ch}
+ function onPark(a){const gx=a.x,z=a.z;const s=newVeh(makeStairs(),1300,SVC,6);s.path=[[gx-22,SVC],[gx-14,z-a.half*.3]];const c=newVeh(makeVan(0x2f6a9a),1305,SVC+5,6);c.path=[[gx-30,SVC],[gx-22,z-a.half*.5]];a.xv=[s,c];
+  a.crew=[crew(0xf2c230,gx+8,z+a.half*.2),crew(0xf2c230,gx+12,z-a.half*.3),crew(0x2f6a9a,gx-6,z-a.half*.4)];for(const ch of a.crew)scene.add(ch.g)}
+ function onLeave(a){for(const q of a.xv||[]){q.path=[[q.g.position.x,SVC],[1300,SVC]];q.onArrive=killVeh}a.xv=[];for(const ch of a.crew||[])scene.remove(ch.g);a.crew=[]}
+ function marshal(a,on){if(on&&!a.msh){const ch=crew(0xf2c230,a.gate.x,NOSE+5,true);ch.g.rotation.y=Math.PI;scene.add(ch.g);a.msh=ch}else if(!on&&a.msh){scene.remove(a.msh.g);a.msh=null}}
+ // ---------- ٣) الركّاب: رحلة كاملة من السيارة للطائرة ومن الطائرة للسيارة ----------
+ const AISLE_L=1752,AISLE_M=1731,AISLE_A=1712,GAPS=[710,890,1070];const ISL=[650,770,1010,1130];
+ const QSLOT=(i,k)=>[ISL[i]-20+k*4.2,1737-((k%2)*.6)];
+ const queues=ISL.map(()=>[]);
+ function getPax(){let p=X.pool.pop();if(!p){const fem=Math.random()<.45;const ch=makeChar(pick([0xf6f2ea,0x2f4058,0x6b3e1f,0x1d1d22,0xd8c39a,0x8a1c1c,0x3a5a3a]),fem?{female:true,dress:pick([0x2f7a5a,0x1d1d22,0x6a2a6a,0x6b3e1f])}:{});scene.remove(ch.g);GI.add(ch.g);const bag=new THREE.Mesh(new THREE.BoxGeometry(.9,1.2,.45),M_(pick([0x1d1d22,0x8a1c1c,0x2f4f7a,0x5a5a5a])));bag.position.set(.75,.6,-.3);bag.userData.noColl=1;ch.g.add(bag);p={ch,bag}}
+  p.ch.g.visible=true;p.path=[];p.wait=0;p.st='';p.sp=1.7+Math.random()*.7;p.i=Math.random()*9;X.pax.push(p);return p}
+ function freePax(p){p.ch.g.visible=false;const i=X.pax.indexOf(p);if(i>=0)X.pax.splice(i,1);X.pool.push(p)}
+ function route(p,pts){p.path=pts.map(q=>[q[0],q[1]])}
+ const gapNear=x=>GAPS.reduce((b,g)=>Math.abs(g-x)<Math.abs(b-x)?g:b,GAPS[0]);
+ function depGate(){const ok=A.ac.filter(a=>a.st==='parked'&&a.t>45&&a.gate);return ok.length?pick(ok).gate:pick(GATES)}
+ function spawnDep(){const p=getPax();p.kind='dep';p.bag.visible=true;const door=pick([700,900]);p.ch.g.position.set(door+rr(-4,4),.2,1768);p.gate=depGate();const isl=Math.floor(Math.random()*4);p.isl=isl;p.st='toQ';route(p,[[door,AISLE_L],[ISL[isl],AISLE_L-2]]);X.stats.dep++}
+ function spawnArr(a){const n=3+Math.floor(Math.random()*4);for(let i=0;i<n;i++){const p=getPax();p.kind='arr';p.bag.visible=false;const gt=a.gate;p.ch.g.position.set(gt.x+26+rr(-2,2),.2,TERM.z0+2+rr(0,2));p.st='toPass';p.wait=i*1.6;const b=1160+Math.floor(Math.random()*4)*9;route(p,[[gt.x+26,AISLE_A],[b,AISLE_A],[b,1710]]);X.stats.arr++}}
+ function paxStep(p,dt){const g=p.ch.g;if(p.wait>0){p.wait-=dt;idle(p,dt);return}
+  if(!p.path.length){return paxArrive(p)}const q=p.path[0];const dx=q[0]-g.position.x,dz=q[1]-g.position.z,d=Math.hypot(dx,dz);if(d<.8){p.path.shift();return}
+  // تجنّب الزحام (مسافة شخصية)
+  let ax=dx/d,az=dz/d;for(const o of X.pax){if(o===p||!o.ch.g.visible)continue;const ox=g.position.x-o.ch.g.position.x,oz=g.position.z-o.ch.g.position.z,od=ox*ox+oz*oz;if(od<2.6&&od>1e-4){const k=(2.6-od)/2.6*.9;ax+=ox/Math.sqrt(od)*k;az+=oz/Math.sqrt(od)*k}}const al=Math.hypot(ax,az)||1;
+  g.rotation.y=Math.atan2(ax,az);const s=Math.min(d,p.sp*dt);g.position.x+=ax/al*s;g.position.z+=az/al*s;const sw=Math.sin(performance.now()/170+p.i);g.position.y=.2+Math.abs(sw)*.12;if(p.ch.arms)p.ch.arms.forEach((a,k)=>a.rotation.x=(k?sw:-sw)*.5)}
+ function idle(p){if(p.ch.arms)p.ch.arms.forEach(a=>a.rotation.x*=.9)}
+ function paxArrive(p){const g=p.ch.g;
+  if(p.st==='toQ'){const q=queues[p.isl];q.push(p);p.st='queue';p.wait=.2;return}
+  if(p.st==='queue'){const q=queues[p.isl];const k=q.indexOf(p);if(k===0){p.st='checkin';p.wait=rr(5,9);route(p,[[ISL[p.isl]+rr(-8,8),1739]]);return}const s=QSLOT(p.isl,k);if(Math.hypot(s[0]-g.position.x,s[1]-g.position.z)>.9){route(p,[s]);return}p.wait=.6;return}
+  if(p.st==='checkin'){const qq=queues[p.isl];if(qq){const k=qq.indexOf(p);if(k>=0)qq.splice(k,1)}p.bag.visible=false;p.st='toSec';const lane=860+Math.floor(Math.random()*4)*28;route(p,[[gapNear(g.position.x),AISLE_M],[lane,AISLE_M],[lane,1724]]);return}
+  if(p.st==='toSec'){p.st='sec';p.wait=rr(2.5,5);return}
+  if(p.st==='sec'){p.st='toEg';const e=pick(X.egates);route(p,[[g.position.x,1720],[e.x,1719],[e.x,1713]]);p.eg=e;e.open=1.5;return}
+  if(p.st==='toEg'){p.st=Math.random()<.35?'shop':'toGate';if(p.st==='shop'){const sx=pick([1150,700,1080]);route(p,[[sx,1711],[sx,1710]]);p.wait=0}else{goGate(p)}return}
+  if(p.st==='shop'){p.st='toGate';p.wait=rr(4,12);goGate(p);return}
+  if(p.st==='toGate'){p.st='seated';g.rotation.y=Math.PI;p.wait=2;return}
+  if(p.st==='seated'){const a=A.ac.find(x=>x.gate===p.gate&&x.st==='parked');if(a&&/صعود|أُغلقت/.test(a.status)){p.st='board';route(p,[[p.gate.x+20,1706],[p.gate.x+26,TERM.z0+1.5]]);return}if(!a&&Math.random()<.01){p.gate=depGate();goGate(p);p.st='toGate';return}p.wait=1.5;return}
+  if(p.st==='board'){const a=A.ac.find(x=>x.gate===p.gate);if(a)a.pax=(a.pax|0)+1;freePax(p);return}
+  // القادمون
+  if(p.st==='toPass'){p.st='pass';p.wait=rr(2,4);return}
+  if(p.st==='pass'){p.st='toBag';const b=pick([1185,1215]);route(p,[[g.position.x,1722],[b+rr(-7,7),1722],[b+(Math.random()<.5?-8:8),1735+rr(-10,10)]]);return}
+  if(p.st==='toBag'){p.st='bag';p.wait=rr(5,14);return}
+  if(p.st==='bag'){p.bag.visible=true;p.st='toExit';route(p,[[1170,AISLE_L],[1100,AISLE_L],[1100,1768]]);return}
+  if(p.st==='toExit'){p.st='curb';p.wait=rr(0,3);return}
+  if(p.st==='curb'){pickup(p);return}}
+ function seedPax(){// ركّاب موجودين من قبل بمراحل مختلفة
+  for(let i=0;i<18;i++){const p=getPax();p.kind='dep';const r=Math.random();p.gate=depGate();if(r<.35){p.isl=Math.floor(Math.random()*4);p.bag.visible=true;p.ch.g.position.set(ISL[p.isl]+rr(-15,15),.2,AISLE_L-2);p.st='toQ';p.path=[]}else if(r<.5){p.bag.visible=false;p.ch.g.position.set(rr(880,960),.2,AISLE_M);p.st='checkin';p.path=[]}else{p.bag.visible=false;const gt=p.gate;p.ch.g.position.set(gt.x+rr(-12,12),.2,1708+Math.floor(Math.random()*3)*4-1.5);p.st='toGate';p.path=[]}}}
+ function goGate(p){const gt=p.gate,g=p.ch.g;const sx=gt.x+rr(-12,12),sz=1708+Math.floor(Math.random()*3)*4-1.5;route(p,[[g.position.x,AISLE_A+2],[sx,AISLE_A+2],[sx,sz]])}
+ // وسائل النقل عند الرصيف: تاكسي، سيارة خاصة، باص
+ function car(col,taxi){const g=new THREE.Group();vbox(g,2.4,1.2,5,M_(col,{metalness:.5,roughness:.35}),0,1,0);vbox(g,2.1,.9,2.6,vehM.g,0,2,-.2);if(taxi)vbox(g,1,.4,.5,M_(0xffd200),0,2.6,-.2);wheels(g,[-1.1,1.1],[-1.7,1.7],.5);return g}
+ function dropoff(){const k=Math.random();const g=k<.45?car(0xf2c230,true):k<.8?car(pick([0xf2f2f2,0x1d1f22,0x9aa3ad,0x8a1c1c])):K.makeBus();scene.remove(g);const v=newVeh(g,160,470,20);const door=pick([700,900]);v.path=[[160,1768],[190,1785],[door-20,1785],[door,1779]];v.onArrive=q=>{const n=k>=.8?4:1+Math.floor(Math.random()*2);for(let i=0;i<n;i++)setTimeout(()=>{if(X.pax.length<46)spawnDep()},i*900);setTimeout(()=>{q.path=[[door+60,1785],[1640,1785],[1700,1785]];q.onArrive=killVeh},2600)}}
+ function pickup(p){const g=car(Math.random()<.5?0xf2c230:pick([0xf2f2f2,0x1d1f22]),Math.random()<.5);scene.remove(g);const v=newVeh(g,1700,1785,12);v.path=[[1120,1785],[1100,1779]];p.st='waitCar';p.wait=60;v.onArrive=q=>{freePax(p);setTimeout(()=>{q.path=[[1000,1785],[195,1785],[160,1765],[160,470]];q.onArrive=killVeh},1500)}}
+ // ---------- ٤) الأمن: حراس، دوريات راجلة ومركبة، رصد بخط النظر، تبديل نوبات ----------
+ const RESTR={x0:200,x1:1880,z0:1185,z1:TERM.z0-2};
+ function inRestricted(p){return p.x>RESTR.x0&&p.x<RESTR.x1&&p.z>RESTR.z0&&p.z<RESTR.z1}
+ function guard(x,z,route2){const ch=makeChar(0x1d2c4f);try{dressMil(ch,'شرطي',{police:1})}catch(e){}ch.g.position.set(x,.2,z);ch.g.visible=true;const gd={ch,route:route2,ri:0,wait:0,sp:1.6,alert:0,home:[x,z]};X.guards.push(gd);return gd}
+ function guards(){const a=guard(700,1750,[[700,1750],[1100,1750],[1100,1728],[700,1728]]);scene.remove(a.ch.g);GI.add(a.ch.g);const b=guard(950,1712,[[620,1712],[1180,1712]]);scene.remove(b.ch.g);GI.add(b.ch.g);
+  const c=guard(gxAp(),SVC+3,[[560,SVC+3],[1300,SVC+3]]);scene.add(c.ch.g);const d=guard(1335,1744,null);scene.add(d.ch.g);d.ch.g.rotation.y=Math.PI;
+  // دورية مركبة على طريق المحيط
+  const pc=car(0xf4f6f8);vbox(pc,2.2,.3,.8,M_(0x1f4fbf,{emissive:0x1f4fbf,emissiveIntensity:.4}),0,2.6,-.2);scene.remove(pc);const v=newVeh(pc,200,1195,10,{patrol:true});const loop=[[1870,1195],[1870,1560],[1860,1700],[1500,1700],[1330,1690],[200,1600],[200,1195]];v.path=loop.slice();v.loop=loop;v.onArrive=q=>{q.path=q.loop.slice()}}
+ function gxAp(){return 900}
+ function guardTick(gd,dt,P){const g=gd.ch.g;let tgt=null;
+  if(gd.alert>0){tgt=[P.x,P.z]}else if(gd.route){if(gd.wait>0){gd.wait-=dt}else{tgt=gd.route[gd.ri];if(Math.hypot(tgt[0]-g.position.x,tgt[1]-g.position.z)<1){gd.ri=(gd.ri+1)%gd.route.length;gd.wait=rr(2,6);tgt=null}}}
+  if(tgt){const dx=tgt[0]-g.position.x,dz=tgt[1]-g.position.z,d=Math.hypot(dx,dz);if(d>(gd.alert>0?3:.5)){g.rotation.y=Math.atan2(dx,dz);const s=Math.min(d,(gd.alert>0?3.2:gd.sp)*dt);g.position.x+=dx/d*s;g.position.z+=dz/d*s;const sw=Math.sin(performance.now()/160);if(gd.ch.arms)gd.ch.arms.forEach((a,k)=>a.rotation.x=(k?sw:-sw)*.5)}else if(gd.alert>0&&gd.ch.arms){gd.ch.arms[1].rotation.x=-1.4}}}
+ // رصد اللاعب: كاميرات + حراس + دورية، مع فحص خط النظر بـ Rapier
+ let RAY=null;function los(a,b){try{const R=PHYS.R,W=PHYS.W,Gp=PHYS.G;if(!RAY)RAY=new R.Ray({x:0,y:0,z:0},{x:0,y:0,z:1});const d=new V3().subVectors(b,a);const L=d.length();d.normalize();RAY.origin={x:a.x,y:a.y,z:a.z};RAY.dir={x:d.x,y:d.y,z:d.z};const h=W.castRay(RAY,L-1.5,true,R.QueryFilterFlags.EXCLUDE_SENSORS,((0xffff<<16)|Gp.STATIC)>>>0);return !h}catch(e){return true}}
+ const SEC={lvl:0,t:0,last:0};X.sec=SEC;
+ function securityTick(dt,s){const P=game.p;const riding=(typeof RIDE!=='undefined'&&RIDE.on)||(window.JET&&JET.on)||hero.mt;let auth=false;try{auth=!!(game.user&&milTitle(game.user.u))}catch(e){}const inR=game.on&&!riding&&!auth&&inRestricted(P)&&!(P.x<620&&P.z<1460&&P.z>1300);// الجناح العسكري للطيار مسموح
+  let seen=false;const pe=new V3(P.x,(P.y||0)+2,P.z);if(inR){for(const gd of X.guards){const gp=gd.ch.g.getWorldPosition(new V3());gp.y+=2.5;if(gp.distanceTo(pe)<140&&los(gp,pe)){seen=true;break}}if(!seen)for(const c of X.cams){const cp=c.h.position;if(Math.hypot(cp.x-P.x,cp.z-P.z)<110&&los(cp,pe)){seen=true;c.l.material.color.setHex(0xffffff);break}}if(!seen)for(const v of X.veh)if(v.patrol&&v.g.position.distanceTo(pe)<160){seen=true;v.chase=true;break}}
+  if(seen){SEC.t+=dt;if(SEC.lvl===0){SEC.lvl=1;try{toast('🚨 أمن المطار: هذي منطقة مقيّدة! ارجع لمبنى الركّاب فورًا',3200)}catch(e){}whistle();for(const gd of X.guards)if(gd.ch.g.parent===G||gd.ch.g.parent===scene)gd.alert=1}
+   else if(SEC.lvl===1&&SEC.t>14){SEC.lvl=2;try{toast('👮 تم إيقافك من أمن المطار وإخراجك للرصيف',3000)}catch(e){}game.p.set(900,0,1790);game.vx=game.vz=game.vy=0;try{game.camP=null}catch(e){}X.stats.sec++}}
+  else if(!inR&&SEC.lvl){if(s-SEC.last>1){SEC.lvl=0;SEC.t=0;for(const gd of X.guards)gd.alert=0}}
+  if(inR&&seen)SEC.last=s;if(!inR){for(const gd of X.guards)gd.alert=0}}
+ function whistle(){const c=C();if(!c)return;const t=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(2600,t);o.frequency.setValueAtTime(2300,t+.25);g.gain.setValueAtTime(.05,t);g.gain.setValueAtTime(0,t+.6);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.65)}
+ // ---------- ٥) الإطفاء والإسعاف والطوارئ ----------
+ function arff(){const g=new THREE.Group();vbox(g,4,3.6,12,M_(0xd9261c),0,2.6,0);vbox(g,3.8,1.6,3,vehM.g,0,4.3,4.6);const turret=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,3),M_(0xcccccc));turret.rotation.x=Math.PI/2;turret.position.set(0,5.2,3);turret.userData.noColl=1;g.add(turret);const lb=vbox(g,2.6,.4,.6,new THREE.MeshBasicMaterial({color:0xff2020}),0,5.4,5.4);wheels(g,[-1.8,1.8],[-4,0,4],1);g.userData.lb=lb;return g}
+ function ambulance(){const g=new THREE.Group();vbox(g,3,3.4,8,M_(0xf4f4f0),0,2.3,0);vbox(g,3.05,.5,8.1,M_(0xd9261c),0,1.5,0);vbox(g,2.8,1,1.6,vehM.g,0,2.8,3.4);const lb=vbox(g,2,.4,.5,new THREE.MeshBasicMaterial({color:0x2050ff}),0,4.2,3.2);wheels(g,[-1.3,1.3],[-2.6,2.6],.7);g.userData.lb=lb;return g}
+ function parkedFleet(){X.fleet=[];for(let i=0;i<3;i++){const t=newVeh(arff(),X.station.x-33+i*22,X.station.z-12,13,{fire:true,home:[X.station.x-33+i*22,X.station.z-12]});t.g.rotation.y=0;X.fleet.push(t)}const am=newVeh(ambulance(),X.station.x+33,X.station.z-12,12,{amb:true,home:[X.station.x+33,X.station.z-12]});X.amb=am}
+ function routeTo(x,z,from){const P=from.g.position;const pts=[];if(Math.abs(P.z-z)>60){const via=z>1530?TWA:z<1290?1300:1440;pts.push([P.x,via],[x,via])}pts.push([x,z]);return pts}
+ function emergency(type,x,z,o={}){if(X.ev)return false;const ev={type,x,z,t:0,fires:[],smoke:[],stage:0,o};X.ev=ev;const at=new V3(x,o.y||1,z);
+  if(type!=='medical'){ev.fires.push(emitter('fire',at));ev.smoke.push(emitter('smoke',at.clone().add(new V3(0,3,0))));A.zones.push(ev.zone={x,z,r:o.r||60});if(o.runway){A.closed=true;A.rwy.busy='EMERG'}}
+  const crews=type==='medical'?[X.amb]:type==='aircraft'?[...X.fleet,X.amb]:[X.fleet[0],X.amb];ev.crews=crews;crews.forEach((v,i)=>{const ang=i/crews.length*Math.PI*2;const tx=x+Math.cos(ang)*(o.r?o.r*.45:22),tz=z+Math.sin(ang)*(o.r?o.r*.45:22);v.path=routeTo(tx,tz,v);v.v=v.amb?13:14;v.busy=true;siren(v);v.onArrive=q=>{q.onScene=true;q.g.rotation.y=Math.atan2(x-q.g.position.x,z-q.g.position.z)}});
+  toastN({aircraft:'🚒 طوارئ: حريق في طائرة على المدرج — المدرج مغلق مؤقتًا',vehicle:'🚒 حادث مركبات في الساحة — المنطقة مغلقة مؤقتًا',medical:'🚑 حالة طبية في مبنى الركّاب — الإسعاف في الطريق',crash:'🚒 تحطم طائرة — فرق الإطفاء والإنقاذ تتحرك'}[type]||'🚨 طوارئ');if(type==='medical'&&A.inside)say('نداء لأي طبيب متواجد في المطار، الرجاء التوجه إلى نقطة الاستعلامات. شكرًا لكم.');
+  X.log.push(type);return true}
+ function evTick(dt,s){const ev=X.ev;if(!ev)return;ev.t+=dt;const T=performance.now()/1000;
+  for(const v of ev.crews){sirenTick(v,T);if(v.g.userData.lb)v.g.userData.lb.visible=(T*4|0)%2===0}
+  const on=ev.crews.filter(v=>v.onScene&&v.fire);
+  // رش الماء من الشاحنات الواصلة
+  for(const v of on){if(!v.spray){const p=v.g.position;v.spray=emitter('water',new V3(p.x,5.2,p.z),{to:new V3(ev.x,1,ev.z)})}}
+  const ext=on.length;for(const f of ev.fires)f.rate=Math.max(0,f.rate-dt*.06*ext);for(const sm of ev.smoke)sm.rate=Math.max(.15,Math.min(1,ev.fires.reduce((a,f)=>a+f.rate,0)+.15));
+  if(ev.type==='medical'&&ev.crews[0].onScene&&!ev.done){ev.done=s+12;try{const p=ev.o.pax;if(p){p.ch.g.rotation.x=0;freePax(p)}}catch(e){}}
+  const out=ev.type==='medical'?(ev.done&&s>ev.done):ev.fires.every(f=>f.rate<=0)&&ev.t>12;
+  if(out&&!ev.end){ev.end=s+8;for(const f of ev.fires)f.dead=true;for(const v of on){if(v.spray)v.spray.rate=0}toastN('✅ تمت السيطرة على الحالة — إعادة فتح المنطقة')}
+  if(ev.end&&s>ev.end){for(const sm of ev.smoke)sm.dead=true;for(const v of ev.crews){sirenOff(v);if(v.spray){v.spray.dead=true;v.spray=null}v.onScene=false;v.path=routeTo(v.home[0],v.home[1],v);v.onArrive=q=>{q.busy=false;q.g.rotation.y=0};if(v.g.userData.lb)v.g.userData.lb.visible=false}if(ev.zone)A.zones.splice(A.zones.indexOf(ev.zone),1);if(ev.o.runway){A.closed=false;if(A.rwy.busy==='EMERG')A.rwy.busy=null}if(ev.o.evac)for(const p of ev.o.evac)freePax(p);if(ev.o.ac&&ev.o.ac.st==='disabled'){ev.o.ac.st='tow'}X.ev=null}}
+ // ---------- ٦) الأحداث العشوائية ----------
+ const EVENTS=['maint','cancel','medical','vehicle','lost','vip','weather','acfire','delay'];
+ function randomEvent(s){const e=pick(EVENTS);X.stats.ev++;
+  if(e==='maint'||e==='delay'){const a=pick(A.ac.filter(x=>x.st==='parked'&&!x.evT));if(!a)return;a.evT=rr(60,140);a.evMsg=e==='maint'?'عطل فني — متأخرة':'متأخرة';if(e==='maint'){const v=newVeh(makeVan(0xf2c230),1300,SVC,7);v.path=[[a.x+25,SVC],[a.x+20,a.z]];setTimeout(()=>{v.path=[[v.g.position.x,SVC],[1300,SVC]];v.onArrive=killVeh},a.evT*1000)}toastN('🔧 '+a.flt+' إلى '+a.city+': '+a.evMsg)}
+  else if(e==='cancel'){const a=pick(A.ac.filter(x=>x.st==='parked'&&!x.evT));if(!a)return;a.evT=20;a.cancel=true;a.evMsg='ملغاة';toastN('❌ رحلة '+a.flt+' إلى '+a.city+' ملغاة')}
+  else if(e==='medical'){const p=pick(X.pax.filter(q=>q.st==='seated'||q.st==='queue'));if(!p)return;p.st='down';p.wait=999;p.ch.g.rotation.x=-Math.PI/2;p.ch.g.position.y=.6;emergency('medical',p.ch.g.position.x,1768,{pax:p})}
+  else if(e==='vehicle'){const x=rr(600,1250),z=rr(TWA+25,SVC-10);for(let i=0;i<2;i++){const v=newVeh(i?makeVan(0x2f6a9a):K.makeTractor(),x+(i?4:-4),z,0);scene.remove(v.g);scene.add(v.g);v.g.rotation.y=i?2.4:.6;v.wreck=true;setTimeout(()=>killVeh(v),70000)}emergency('vehicle',x,z,{r:30})}
+  else if(e==='lost'){if(A.inside)say('حقيبة متروكة بدون مراقبة بالقرب من صالة الوصول، الرجاء من صاحبها مراجعة مكتب المفقودات.');toastN('🧳 بلاغ: أمتعة مفقودة في صالة الوصول')}
+  else if(e==='vip'){const a=A.ac.find(x=>x.st==='taxiIn')||A.ac.find(x=>x.st==='approach');if(!a)return;a.flt='VIP ✦';a.city='رحلة خاصة';for(let i=0;i<3;i++){const v=newVeh(car(0x0d0d0f),1330-i*10,1760,10);v.path=[[1330,1730],[1320,SVC],[a.gate.x+30,SVC],[a.gate.x+36,NOSE-20-i*9]];setTimeout(()=>{v.path=[[v.g.position.x,SVC],[1320,SVC],[1330,1760],[1330,1790],[200,1785]];v.onArrive=killVeh},150000)}toastN('⭐ وصول شخصية مهمة — موكب رسمي في الساحة')}
+  else if(e==='weather'){setWx(pick(['عاصفة رعدية','عاصفة رملية']),rr(150,260))}
+  else if(e==='acfire'){X.wantFire=true}}
+ // حريق محرك بعد الهبوط + إخلاء الركّاب
+ function watchAircraft(){for(const a of A.ac){const was=a._ps;a._ps=a.st;if(was===a.st)continue;
+   if(a.st==='rollout'){emitter('smoke',new V3(a.x,.5,a.z),{dur:1.2,n:30});if(X.wantFire&&!X.ev){X.wantFire=false;a.fire=true}}
+   if(was==='rollout'&&a.fire){a.fire=false;a.blockedFire=true;a.st='disabled';a.status='طارئة';const ev=[];for(let i=0;i<8;i++){const p=getPax();scene.remove(p.ch.g);scene.add(p.ch.g);p.kind='evac';p.ch.g.position.set(a.x+rr(-6,6),.2,a.z+rr(-4,4));p.st='evac';p.wait=i*.6;route(p,[[a.x+rr(-60,60),a.z+70+rr(0,20)]]);ev.push(p)}emergency('aircraft',a.x+8,a.z,{r:70,runway:true,evac:ev,ac:a});X.evAC=a}
+   if(a.st==='taxiIn'&&a.gate)a._msh=true;
+   if(a.st==='parked'){marshal(a,false);onPark(a);if(was==='taxiIn')spawnArr(a)}
+   if(was==='parked')onLeave(a)}
+  for(const a of A.ac)if(a.st==='taxiIn'&&a.gate&&Math.abs(a.x-a.gate.x)<140)marshal(a,true)}
+ A.onTow=(a,dt)=>{// سحب طائرة ملغاة/معطّلة للهنقر
+  if(!a.towPath){a.towPath=[[a.x,TWA],[420,TWA],[380,1640]];if(a.gate&&a.gate.ac===a){a.gate.ac=null}onLeave(a);a.tug2=K.makeTug(a)}const p=a.towPath[0];if(!p){A.removeAC(a);if(a.tug2)scene.remove(a.tug2);return}const dx=p[0]-a.x,dz=p[1]-a.z,d=Math.hypot(dx,dz);if(d<3){a.towPath.shift();return}const want=Math.atan2(dx,dz);let dh=want-a.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));a.hd+=clamp(dh,-.25*dt,.25*dt);a.x+=Math.sin(a.hd)*4*dt;a.z+=Math.cos(a.hd)*4*dt;a.status='مسحوبة للصيانة';if(a.tug2){a.tug2.position.set(a.x+Math.sin(a.hd)*(a.half+3),0,a.z+Math.cos(a.hd)*(a.half+3));a.tug2.rotation.y=a.hd+Math.PI}};
+ A.onCrash=pos=>{if(pos.x>150&&pos.x<1900&&pos.z>1150&&pos.z<1950)setTimeout(()=>{if(!X.ev)emergency('crash',pos.x,pos.z,{r:60,runway:Math.abs(pos.z-R1.z)<60})},800)};
+ // ---------- ٧) الطقس: صحو، رياح، مطر، ضباب، غبار، عاصفة رعدية، عاصفة رملية ----------
+ X.wind={x:2,z:1,s:3};let WX={until:0};
+ function setWx(w,dur){A.wx=w;WX.until=performance.now()/1000+(dur||rr(300,600));const ws={'صحو':3,'غبار':9,'ضباب':1,'مطر':6,'عاصفة رعدية':14,'عاصفة رملية':18}[w]||3;const an=Math.random()*Math.PI*2;X.wind={x:Math.cos(an)*ws,z:Math.sin(an)*ws,s:ws};toastN('🌤️ طقس المطار: '+w+(w==='صحو'?'':' — تأخير محتمل في الرحلات'))}
+ let rain=null,dust=null;function wxFX(dt,s){const w=A.wx;const cp=camera.position;const nearA=A.near;
+  const wet=nearA&&/مطر|رعدية/.test(w);if(!rain){const n=1400,P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=(Math.random()-.5)*120;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));rain=new THREE.Points(g,new THREE.PointsMaterial({color:0xaabbcc,size:.4,transparent:true,opacity:.7,depthWrite:false}));rain.frustumCulled=false;scene.add(rain)}
+  rain.visible=wet;if(wet){const P=rain.geometry.attributes.position.array;for(let i=0;i<P.length;i+=3){P[i+1]-=60*dt;P[i]+=X.wind.x*dt;if(P[i+1]<-30){P[i+1]=60;P[i]=(Math.random()-.5)*120;P[i+2]=(Math.random()-.5)*120}}rain.position.set(cp.x,cp.y,cp.z);rain.geometry.attributes.position.needsUpdate=true}
+  // إسفلت مبلل يلمع وقت المطر
+  const k=wet?1:0;X.wetK=(X.wetK||0)+(k-(X.wetK||0))*Math.min(1,dt*.2);
+  if(!X.asphM){X.asphM=[];G.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&(o.material.map.image===(K.TX._a&&K.TX._a.image)))X.asphM.push(o.material)})}for(const m of X.asphM){m.roughness=.95-.6*X.wetK;m.metalness=.35*X.wetK;m.color&&m.color.setScalar(1-.35*X.wetK)}
+  const dusty=nearA&&/غبار|رملية/.test(w);if(!dust&&dusty){dust=emitter('dust',cp.clone(),{n:160})}if(dust){dust.pos.set(cp.x,cp.y-2,cp.z);dust.rate=dusty?1:0;if(!dusty&&dust.t>3&&!dust.pts.visible){} }
+  if(nearA&&scene.fog&&!(window.JET&&JET.on)){const tf={'صحو':0,'غبار':420,'ضباب':260,'مطر':520,'عاصفة رعدية':380,'عاصفة رملية':160}[w]||0;if(tf){scene.fog.far+=(tf-scene.fog.far)*Math.min(1,dt*.4);scene.fog.near=Math.min(scene.fog.near,tf*.25);if(/رملية|غبار/.test(w))scene.fog.color.lerp(new THREE.Color(0xc29a62),dt*.5);else scene.fog.color.lerp(new THREE.Color(0x8c96a0),dt*.3)}}
+  if(nearA&&w==='عاصفة رعدية'&&Math.random()<dt*.08){X.flash=.25;thunder()}if(X.flash>0){X.flash-=dt;try{const h=scene.children.find(o=>o.isHemisphereLight);if(h){h.userData.b=h.userData.b||h.intensity;h.intensity=h.userData.b*(X.flash>0?3.5:1)}}catch(e){}}
+  if(s>WX.until){setWx(Math.random()<.55?'صحو':pick(['غبار','ضباب','مطر','عاصفة رعدية','عاصفة رملية']))}
+  // الريح: الأعلام وكيس الرياح ومسار الطائرات القريبة من الأرض
+  for(const f of X.flags||[]){const pa=f.geometry.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i);pa.setZ(i,Math.sin(s*5+x*1.3)*.25*(x+3)/6*Math.min(1,X.wind.s/6))}pa.needsUpdate=true;f.rotation.y=Math.atan2(-X.wind.z,X.wind.x)}
+  if(window.JET&&JET.sock)JET.sock.rotation.y=Math.atan2(-X.wind.z,X.wind.x)+Math.sin(s*2)*.1;
+  for(const a of A.ac)if(a.st==='approach'&&X.wind.s>8){a.z+=Math.sin(s*.7+a.x*.002)*X.wind.s*.02*dt;a.z+=(R1.z-a.z)*dt*.3}}
+ // ---------- ٨) العسكرية: F-16 تطلع طلعات تدريب، مروحية، أفراد ----------
+ const MIL={jets:[],heli:null,crew:[]};X.mil=MIL;
+ function milBuild(){if(!window.JET||!JET.parked)return;for(let i=0;i<2;i++){const sh=X.shelters[i];const g=JET.parked.g.clone(true);g.userData.hkCar=true;g.position.set(sh.x,JET.parked.g.position.y,sh.z+2);g.rotation.set(0,Math.PI,0);scene.add(g);MIL.jets.push({g,st:'shelter',t:rr(60,200)+i*120,sh,x:sh.x,z:sh.z+2,y:0,hd:Math.PI,v:0,pitch:0,bank:0})}
+  // مروحية عسكرية
+  const h=new THREE.Group();const olive=M_(0x4c5434,{roughness:.6});const a=(geo,m,x,y,z,p=h)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.userData.noColl=1;p.add(o);return o};a(new THREE.SphereGeometry(2.6,16,12),olive,0,3,0).scale.set(1,.9,1.9);a(new THREE.SphereGeometry(2,14,10,0,Math.PI*2,0,Math.PI*.45),vehM.g,0,3.3,2.6).scale.set(1,.8,1.1);const tb=a(new THREE.CylinderGeometry(.45,.25,8,10),olive,0,3.4,-6);tb.rotation.x=Math.PI/2;a(new THREE.BoxGeometry(.2,2.4,1.6),olive,0,4.4,-9.6);
+  const mr=new THREE.Group();mr.position.set(0,5.6,0);h.add(mr);for(const r of[0,Math.PI/2,Math.PI/4,-Math.PI/4]){const b=a(new THREE.BoxGeometry(15,.08,.5),vehM.d,0,0,0,mr);b.rotation.y=r}const trr=new THREE.Group();trr.position.set(.35,4.4,-9.8);h.add(trr);a(new THREE.BoxGeometry(.05,2.6,.25),vehM.d,0,0,0,trr);for(const s of[-1,1])a(new THREE.BoxGeometry(.2,.2,5),vehM.d,s*1.6,.4,0);
+  h.position.set(X.helipad.x,0,X.helipad.z);h.userData.hkCar=true;scene.add(h);MIL.heli={g:h,mr,trr,st:'pad',t:rr(40,120),y:0,ang:0,spin:0};
+  for(const sh of X.shelters){const ch=makeChar(0x5b6440);try{dressMil(ch,'جندي في حُماة الحكايا',{})}catch(e){}ch.g.position.set(sh.x+18,0,sh.z+24);ch.g.visible=true;scene.add(ch.g);MIL.crew.push({ch,base:[sh.x+18,sh.z+24],t:rr(0,10)})}
+  const fb=newVeh(K.makeFuel(),620,1440,6);fb.g.traverse(o=>{if(o.isMesh&&o.material===vehM.w)o.material=M_(0x4c5434)});fb.milLoop=true;const lp=[[980,1440],[980,1420],[620,1420],[620,1440]];fb.path=lp.slice();fb.onArrive=q=>{q.path=lp.slice()}}
+ function milTick(dt,s){for(const j of MIL.jets){if(j.st==='player')continue;
+   if(j.st==='shelter'){j.t-=dt;if(j.t<=0&&!(A.rwy.busy)){j.st='taxi';j.path=[[j.x,1300],[R2.x0+40,1300],[R2.x0+30,R2.z]];}}
+   else if(j.st==='taxi'||j.st==='back'){const p=j.path[0];if(!p){if(j.st==='taxi'){j.st='roll';j.hd=Math.PI/2;j.v=0}else{j.st='shelter';j.t=rr(200,420);j.hd=Math.PI}}else{const dx=p[0]-j.x,dz=p[1]-j.z,d=Math.hypot(dx,dz);if(d<3)j.path.shift();else{const want=Math.atan2(dx,dz);let dh=want-j.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));j.hd+=clamp(dh,-.8*dt,.8*dt);const v=Math.abs(dh)>.4?4:12;j.x+=Math.sin(j.hd)*v*dt;j.z+=Math.cos(j.hd)*v*dt}}}
+   else if(j.st==='roll'){j.v+=12*dt;j.x+=j.v*dt;if(j.v>100){j.pitch=Math.min(.25,j.pitch+.3*dt);j.y+=Math.sin(j.pitch)*j.v*dt}if(j.y>120){j.st='circuit';j.ang=Math.PI/2;j.cx=1050;j.cz=R2.z-600}}
+   else if(j.st==='circuit'){j.ang+=dt*.12;const R=900;j.x=j.cx+Math.sin(j.ang)*R*1.4;j.z=j.cz-Math.cos(j.ang)*R*.6;j.y=Math.min(420,j.y+20*dt);const nx=j.cx+Math.sin(j.ang+.01)*R*1.4,nz=j.cz-Math.cos(j.ang+.01)*R*.6;j.hd=Math.atan2(nx-j.x,nz-j.z);j.bank=.6;j.pitch=0;if(j.ang>Math.PI*2.5){j.st='final';j.x=-900;j.z=R2.z;j.y=120;j.hd=Math.PI/2;j.v=90;j.bank=0}}
+   else if(j.st==='final'){j.x+=j.v*dt;j.y=Math.max(AC0,(R2.x0+80-j.x)*-.0)+Math.max(0,(R2.x0+80-j.x)*.09);j.pitch=.06;if(j.x>=R2.x0+80){j.y=0;j.st='ldg'}}
+   else if(j.st==='ldg'){j.v=Math.max(10,j.v-14*dt);j.x+=j.v*dt;j.pitch*=.95;if(j.v<=12){j.st='back';j.path=[[j.x,1300],[j.sh.x,1300],[j.sh.x,j.sh.z+2]]}}
+   j.g.position.set(j.x,(window.JET?1.37*VEH.VS:2)+j.y,j.z);j.g.rotation.set(0,0,0);j.g.rotateY(j.hd);j.g.rotateX(-j.pitch);j.g.rotateZ(-j.bank*(j.st==='circuit'?1:0))}
+  const H=MIL.heli;if(H){H.spin=(H.st==='pad'?Math.max(0,H.spin-dt*.3):Math.min(1,H.spin+dt*.4));H.mr.rotation.y+=H.spin*dt*28;H.trr.rotation.x+=H.spin*dt*40;
+   if(H.st==='pad'){H.t-=dt;if(H.t<=0){H.st='spin';H.t=8}}else if(H.st==='spin'){H.t-=dt;if(H.t<=0)H.st='fly'}else if(H.st==='fly'){H.ang+=dt*.15;H.y=Math.min(90,H.y+10*dt);const R=420;H.g.position.set(X.helipad.x+Math.sin(H.ang)*R,H.y,X.helipad.z-R+Math.cos(H.ang)*R);H.g.rotation.y=H.ang+Math.PI/2;if(H.ang>Math.PI*2){H.st='land';H.ang=0}}else if(H.st==='land'){const p=H.g.position;p.x+=(X.helipad.x-p.x)*dt*.6;p.z+=(X.helipad.z-p.z)*dt*.6;H.y=Math.max(0,H.y-8*dt);p.y=H.y;if(H.y<=0&&Math.hypot(p.x-X.helipad.x,p.z-X.helipad.z)<2){H.st='pad';H.t=rr(150,320)}}}
+  for(const m of MIL.crew){m.t-=dt;const g=m.ch.g;if(m.t<0){m.t=rr(6,14);m.tg=[m.base[0]+rr(-14,14),m.base[1]+rr(-8,8)]}if(m.tg){const dx=m.tg[0]-g.position.x,dz=m.tg[1]-g.position.z,d=Math.hypot(dx,dz);if(d>.6){g.rotation.y=Math.atan2(dx,dz);g.position.x+=dx/d*1.4*dt;g.position.z+=dz/d*1.4*dt}}}}
+ const AC0=0;
+ // ---------- ٩) صوت دوبلر لأقرب طائرة متحركة ----------
+ let DP=null;function doppler(dt){const c=C();if(!c||!A.near)return;if(!DP){const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;const g=c.createGain();g.gain.value=0;const pn=panner();s.connect(f).connect(g).connect(pn);const r=reverb();if(r)g.connect(r.cv);s.start();DP={f,g,pn,prev:null}}
+  let best=null,bd=1e9;for(const a of A.ac){if(!/takeoff|approach|rollout/.test(a.st))continue;const d=a.g.position.distanceTo(camera.position);if(d<bd){bd=d;best=a}}for(const j of MIL.jets){if(/roll|circuit|final/.test(j.st)){const d=j.g.position.distanceTo(camera.position);if(d<bd){bd=d;best={g:j.g,thr:1,id:'mil'}}}}
+  const t=c.currentTime;if(!best||bd>2200){DP.g.gain.setTargetAtTime(0,t,.3);DP.prev=null;return}const p=best.g.position;const d=bd;if(DP.prev&&DP.who===best){const vr=(d-DP.prev)/Math.max(dt,1e-3)/VEH.VS;const k=clamp(343/(343+vr),.6,1.6);DP.f.frequency.setTargetAtTime(900*k,t,.05)}DP.prev=d;DP.who=best;DP.g.gain.setTargetAtTime(.5,t,.2);try{if(DP.pn.positionX){DP.pn.positionX.value=p.x;DP.pn.positionY.value=p.y;DP.pn.positionZ.value=p.z}else DP.pn.setPosition(p.x,p.y,p.z)}catch(e){}}
+ // ---------- الحلقة ----------
+ X.stats={dep:0,arr:0,ev:0,sec:0};let lt=0,nextDrop=0,nextEv=0,lod=0;
+ function tick(t){if(!A.on)return;if(!X.on){build();parkedFleet();guards();try{milBuild()}catch(e){console.warn('mil',e)}setWx('صحو',rr(240,420));X.on=true;nextDrop=t/1000+3;nextEv=t/1000+rr(70,120);for(const n of A.npc||[])n.ch.g.visible=false;seedPax()}
+  const dt=Math.min(.1,(t-(lt||t))/1000);lt=t;const s=t/1000;listener();
+  watchAircraft();
+  for(const v of X.veh.slice()){if(v.patrol){v.blk=false}drive(v,dt)}
+  // الحاجز يفتح لما تقرّب مركبة
+  if(X.barrier){const b=X.barrier;let want=0;for(const v of X.veh){if(Math.hypot(v.g.position.x-b.x,v.g.position.z-b.z)<26){want=1;break}}if(Math.hypot(game.p.x-b.x,game.p.z-b.z)<20&&(typeof RIDE!=='undefined'&&RIDE.on))want=1;b.open+=(want-b.open)*Math.min(1,dt*2);b.arm.rotation.x=b.open*1.35}
+  for(const c of X.cams||[]){c.h.rotation.y=Math.sin(s*.3+c.ph)*1.1+c.ph;c.l.material.color.lerp(new THREE.Color(0xff2020),dt)}
+  if(X.escTex)X.escTex.offset.x=(s*.25)%1;if(X.lift)X.lift.position.y=1.5+(Math.sin(s*.25)*.5+.5)*9;
+  for(const e of X.egates||[]){e.open=Math.max(0,e.open-dt);e.fl.position.y=e.open>0?2.6:1;}
+  // الركّاب: محاكاة مفصّلة لما تكون قريب، وتقريبية لما تبعد
+  const close=A.GI.visible;if(s>nextDrop){nextDrop=s+(close?rr(5,11):rr(14,22));const hour=new Date().getHours();const busy=hour>=6&&hour<=23?1:.4;if(Math.random()<busy&&X.pax.length<44)dropoff()}
+  if(close){for(const p of X.pax.slice())paxStep(p,dt)}else{for(const p of X.pax.slice()){if(p.path.length&&Math.random()<dt*.5){const q=p.path.pop();p.ch.g.position.set(q[0],.2,q[1]);p.path.length=0}else paxStep(p,dt*3)}}
+  const P=game.p;for(const gd of X.guards)guardTick(gd,dt,P);securityTick(dt,s);
+  if(s>nextEv){nextEv=s+rr(120,240);try{randomEvent(s)}catch(e){console.warn('aptev',e)}}evTick(dt,s);
+  for(const E of X.fx.slice())fxTick(E,dt);wxFX(dt,s);milTick(dt,s);doppler(dt);
+  // صدى داخل المبنى
+  if(REV){const tgt=A.inside?.35:0;REV.g.gain.value+=(tgt-REV.g.gain.value)*Math.min(1,dt*2)}
+  X.dbg={pax:X.pax.length,veh:X.veh.length,ev:X.ev&&X.ev.type,wx:A.wx,sec:SEC.lvl,mil:MIL.jets.map(j=>j.st).join(','),heli:MIL.heli&&MIL.heli.st}}
+ X.tick=tick;X.MIL=MIL;X.emergency=emergency;X.randomEvent=randomEvent;X.setWx=setWx;
+ const _vt=VEH.tick;VEH.tick=function(t){_vt(t);try{tick(t)}catch(e){console.warn('aptx',e)}};
+ console.log('[APTX] المرحلة الثانية للمطار جاهزة')}catch(e){console.warn('aptx',e)}})();
+// ===== 🏙️✈️ المطار جزء من المدينة + زر قيادة عند الاقتراب من أي طائرة (١ يناير — طلب الوليد) =====
+// نشيل التلال اللي كانت تفصل المدينة عن المطار، ونمد «شارع المطار» من طرف المدينة الجنوبي لين بوابة المطار مع حي كامل على جانبيه،
+// وسيارات الركّاب تجي من المدينة نفسها. وأي طائرة واقفة (F-16، العسكرية، طائرات الركّاب على البوابات) يطلع لها زر قيادة لما تقرّب.
+(function(){try{
+ const V3=THREE.Vector3,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rr=(a,b)=>a+Math.random()*(b-a);
+ const C={on:false,left:[],bld:[],win:[]};window.APTC=C;
+ const RX=160,Z0=446,Z1=1160;// محور الشارع
+ // ---------- ١) فتح المسافة بين المدينة والمطار ----------
+ function openLand(){if(typeof MOD==='undefined'||!MOD.hill)return false;const hills=[];scene.traverse(o=>{if(o.isMesh&&o.material===MOD.hill&&o.userData.hill)hills.push(o)});
+  let best=null,bd=1e9;for(const o of hills){const d=Math.hypot(o.position.x-420,o.position.z-520);if(d<bd){bd=d;best=o}}// تلة لافتة «الحكايا»
+  let n=0;for(const o of hills){if(o===best)continue;const p=o.position,r=o.userData.hill[0];if(p.z>300&&p.z<1500&&p.x+r>40&&p.x-r<2000){o.parent.remove(o);n++}}
+  // نحرّك تلة اللافتة غرب الشارع عشان الطريق والمطار يبانون من المدينة، واللافتة تبقى تطالع المدينة
+  if(best){const p=best.position;p.set(-150,p.y,740);best.updateMatrixWorld(true);if(MOD.sign){const pl=MOD.sign,h=best.userData.hill[1],r0=best.userData.hill[0],k=.45,dir=new V3(-p.x,0,-p.z).normalize(),ry=Math.sqrt(1-k*k);
+    pl.position.set(p.x+dir.x*r0*ry*.98,p.y+h*k*1.02,p.z+dir.z*r0*ry*.98);pl.rotation.set(0,0,0);pl.lookAt(pl.position.x+dir.x,pl.position.y,pl.position.z+dir.z);pl.rotateX(-.55)}}
+  C.removed=n;return true}
+ // ---------- ٢) شارع المطار والحي ----------
+ const G=new THREE.Group();G.name='airport-district';C.G=G;
+ const M_=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
+ function box(w,h,d,m,x,y,z,ry=0,nc){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=h>1.5;o.receiveShadow=true;if(nc)o.userData.noColl=1;G.add(o);return o}
+ function inst(geo,m,list){const im=new THREE.InstancedMesh(geo,m,list.length);const o=new THREE.Object3D();list.forEach((a,i)=>{o.position.set(a[0],a[1],a[2]);o.rotation.set(0,a[3]||0,0);o.scale.set(a[4]||1,a[5]||1,a[6]||1);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.castShadow=true;im.receiveShadow=true;G.add(im);return im}
+ function cvs(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+ function sign(txt,sub,bg,w,h){const t=cvs(1024,Math.round(1024*h/w),(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=10;g.strokeRect(14,14,W-28,H-28);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='bold '+Math.round(H*.36)+'px Tahoma, Arial, sans-serif';g.fillText(txt,W/2,H*(sub?.38:.52));if(sub){g.font=Math.round(H*.2)+'px Tahoma, Arial, sans-serif';g.fillText(sub,W/2,H*.75)}});
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide}))}
+ // واجهات بنوافذ (نهار) + نوافذ مضيئة (ليل)
+ function facade(cols,rows,base,glass,lit){const day=cvs(256,256,(g,W,H)=>{g.fillStyle=base;g.fillRect(0,0,W,H);const cw=W/cols,rh=H/rows;for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){g.fillStyle=glass;g.fillRect(i*cw+cw*.18,j*rh+rh*.2,cw*.64,rh*.58)}});
+  const night=cvs(256,256,(g,W,H)=>{g.fillStyle='#000';g.fillRect(0,0,W,H);const cw=W/cols,rh=H/rows;for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){if(Math.random()<lit){g.fillStyle=Math.random()<.7?'#ffd9a0':'#cfe6ff';g.fillRect(i*cw+cw*.18,j*rh+rh*.2,cw*.64,rh*.58)}}});
+  day.wrapS=day.wrapT=night.wrapS=night.wrapT=THREE.RepeatWrapping;return {day,night}}
+ const FAC=[facade(6,8,'#d9d2c3','#4a6a80',.55),facade(4,10,'#c8ccd2','#2f4a62',.6),facade(8,6,'#e8e1d2','#6a8aa0',.45),facade(5,5,'#b9a68a','#3a4a55',.5)];
+ function bld(x,z,w,d,h,fi,roofCol,name){const F=FAC[fi%FAC.length];const day=F.day.clone(),nt=F.night.clone();day.needsUpdate=nt.needsUpdate=true;const rx=Math.max(1,Math.round(w/14)),ry=Math.max(1,Math.round(h/16));day.repeat.set(rx,ry);nt.repeat.set(rx,ry);
+  const side=new THREE.MeshStandardMaterial({map:day,emissiveMap:nt,emissive:0xffffff,emissiveIntensity:0,roughness:.55,metalness:.15});const top=M_(roofCol||0x8a8d90);
+  const day2=day.clone();day2.needsUpdate=true;const nt2=nt.clone();nt2.needsUpdate=true;day2.repeat.set(Math.max(1,Math.round(d/14)),ry);nt2.repeat.copy(day2.repeat);const side2=new THREE.MeshStandardMaterial({map:day2,emissiveMap:nt2,emissive:0xffffff,emissiveIntensity:0,roughness:.55,metalness:.15});
+  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[side2,side2,top,top,side,side]);o.position.set(x,h/2,z);o.castShadow=true;o.receiveShadow=true;G.add(o);C.win.push(side,side2);
+  box(w*.3,2.2,d*.3,M_(0x9aa0a6),x,h+1.1,z);// غرفة المكائن فوق السطح
+  if(name){const s=sign(name,null,'#123047',Math.min(w*.9,46),Math.min(w*.9,46)*.22);s.position.set(x,h-4,z+(x<RX?0:0));s.rotation.y=x<RX?Math.PI/2:-Math.PI/2;s.position.x=x+(x<RX?w/2+.15:-w/2-.15);G.add(s)}
+  C.bld.push(o);return o}
+ function build(){const asph=(()=>{try{const t=APT.k.TX.asph().clone();t.needsUpdate=true;t.repeat.set(2,40);return new THREE.MeshStandardMaterial({map:t,roughness:.95})}catch(e){return M_(0x33363a,{roughness:.95})}})();
+  const W=new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.6}),Y=new THREE.MeshStandardMaterial({color:0xe9c13a,roughness:.6}),curb=M_(0xbfb8aa),side=M_(0xd8d0c0);
+  const L=Z1-Z0,cz=(Z0+Z1)/2;
+  const road=new THREE.Mesh(new THREE.PlaneGeometry(24,L+8),asph);road.rotation.x=-Math.PI/2;road.position.set(RX,.055,cz);road.receiveShadow=true;road.userData.noColl=1;G.add(road);
+  const jn=new THREE.Mesh(new THREE.PlaneGeometry(60,34),asph);jn.rotation.x=-Math.PI/2;jn.position.set(RX+6,.06,Z0+8);jn.userData.noColl=1;G.add(jn);// تقاطع مع شارع المدينة
+  // خطوط: متقطع بالنص، أصفر متصل بالأطراف
+  const dl=[],el=[];for(let z=Z0+30;z<Z1;z+=14)dl.push([RX,.08,z,0,.35,.05,6]);for(const s of[-1,1])el.push([RX+s*11,.08,cz,0,.3,.05,L-30]);
+  inst(new THREE.BoxGeometry(1,1,1),W,dl).userData.noColl=1;inst(new THREE.BoxGeometry(1,1,1),Y,el).userData.noColl=1;
+  // رصيفين
+  for(const s of[-1,1]){box(5,.18,L-40,side,RX+s*14.5,.09,cz+10,0,true);box(.4,.24,L-40,curb,RX+s*12.2,.12,cz+10,0,true)}
+  // أعمدة إنارة ونخيل
+  const poles=[],arms=[],heads=[],trunk=[],crown=[];for(let z=Z0+40;z<Z1-10;z+=40)for(const s of[-1,1]){const x=RX+s*13;poles.push([x,5,z,0,.35,10,.35]);arms.push([x-s*1.6,9.8,z,0,3.2,.25,.3]);heads.push([x-s*3,9.5,z,0,1.4,.35,.7])}
+  for(let z=Z0+60;z<Z1-10;z+=40)for(const s of[-1,1]){const x=RX+s*15.5;const h=7+((z*7)%3);trunk.push([x,h/2,z,0,.45,h,.45]);crown.push([x,h+.6,z,(z%7),3.2,1.2,3.2])}
+  const pm=M_(0x6e7378,{metalness:.6,roughness:.4});inst(new THREE.BoxGeometry(1,1,1),pm,poles);inst(new THREE.BoxGeometry(1,1,1),pm,arms);
+  C.lampM=new THREE.MeshBasicMaterial({color:0xfff0c8});inst(new THREE.BoxGeometry(1,1,1),C.lampM,heads);
+  inst(new THREE.CylinderGeometry(.6,.8,1,7),M_(0x7a5a3a,{roughness:1}),trunk);inst(new THREE.ConeGeometry(1,1,9),M_(0x3d6b2e,{roughness:.9}),crown);
+  // بوابتين لوحات طرق (لون أخضر مثل لوحات الطرق السريعة)
+  const gm=M_(0x8d9399,{metalness:.6,roughness:.4});
+  const gantry=(z,txt,sub,face)=>{box(.9,12,.9,gm,RX-14.5,6,z);box(.9,12,.9,gm,RX+14.5,6,z);box(30,.9,.9,gm,RX,11.6,z,0,true);const s=sign(txt,sub,'#0b5a35',22,6.2);s.position.set(RX,8.4,z+(face>0?.6:-.6));s.rotation.y=face>0?0:Math.PI;G.add(s)};
+  gantry(Z0+50,'✈️ مطار الحكايا الدولي','الركّاب · الشحن · القاعدة الجوية ↓',-1);gantry(Z1-40,'🏙️ وسط مدينة الحكايا','↑ الداون تاون · السوق · القصر',1);
+  // ---- الحي: فنادق، مكاتب، مول، محطة وقود، تأجير سيارات، مواقف ----
+  bld(100,520,62,46,64,1,0x6a6e72,'فندق بوابة الحكايا');bld(108,610,48,40,34,0,0x8a7a62,'برج الأعمال');bld(104,880,54,44,22,2,0x8a8d90,'مستشفى المطار');bld(102,1080,58,48,48,1,0x6a6e72,'فندق المطار');
+  bld(225,530,70,50,40,3,0x7a6a52,'مكاتب الطيران');bld(300,560,52,52,86,1,0x5d6166);bld(235,700,82,90,16,2,0x9a9a96,'مول الحكايا');bld(312,720,46,46,28,0,0x8a7a62);bld(225,1060,74,56,14,3,0x8a8d90,'مستودعات الشحن');
+  // محطة وقود
+  {const x=104,z=760;box(34,.8,22,M_(0xf4f4f0),x,7,z,0,true);for(const [dx,dz] of[[-14,-8],[14,-8],[-14,8],[14,8]])box(.7,7,.7,M_(0xd0d0d0),x+dx,3.5,z+dz);for(const dx of[-8,0,8])box(1.4,1.8,.9,M_(0xc81e1e),x+dx,.9,z);box(16,5,10,M_(0xe8e1d2),x-4,2.5,z+24);
+   const s=sign('⛽ محطة وقود','مفتوحة ٢٤ ساعة','#c81e1e',14,4);s.position.set(x+17.2,5.2,z);s.rotation.y=Math.PI/2;G.add(s);box(34.2,1.2,22.2,new THREE.MeshBasicMaterial({color:0xc81e1e}),x,7.9,z,0,true)}
+  // تأجير سيارات + سيارات واقفة
+  {const x=104,z=980;box(26,6,14,M_(0xf0ece4),x-10,3,z-16);const s=sign('🚗 تأجير سيارات',null,'#1d4f8a',14,3);s.position.set(x+3.1,4.4,z-16);s.rotation.y=Math.PI/2;G.add(s);
+   const cars=[],cols=[0xf2f2f2,0x1d1f22,0x9aa3ad,0x8a1c1c,0x2f4f7a];for(let i=0;i<10;i++)cars.push([x-16+(i%5)*7,1,z+2+Math.floor(i/5)*10,0]);
+   const cm=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.5,roughness:.35});const im=inst(new THREE.BoxGeometry(2.4,1.3,5),cm,cars);cars.forEach((c,i)=>im.setColorAt(i,new THREE.Color(cols[i%5])));if(im.instanceColor)im.instanceColor.needsUpdate=true}
+  // مواقف متعددة الطوابق
+  {const x=300,z=900,c=M_(0xb8b3aa);for(let f=0;f<4;f++)box(60,.8,70,c,x,f*4+.4,z,0,f===0);for(const [dx,dz] of[[-28,-33],[28,-33],[-28,33],[28,33],[0,-33],[0,33]])box(1.2,16,1.2,c,x+dx,8,z+dz);const s=sign('🅿️ مواقف المطار',null,'#1d4f8a',16,4);s.position.set(x-30.6,10,z);s.rotation.y=-Math.PI/2;G.add(s)}
+  scene.add(G)}
+ // ---------- ٣) زر القيادة عند الاقتراب ----------
+ let BTN=null;function ensureBtn(){if(BTN)return BTN;BTN=document.createElement('button');BTN.id='acGo';BTN.style.cssText='position:fixed;left:50%;bottom:calc(16vh + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:35;display:none;padding:12px 22px;border-radius:26px;border:2px solid rgba(255,255,255,.75);background:rgba(14,40,70,.82);color:#fff;font:bold 17px Tahoma,Arial,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.45);touch-action:manipulation;-webkit-tap-highlight-color:transparent';
+  BTN.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const n=nearAny();if(n){BTN.style.display='none';n.go()}});document.body.appendChild(BTN);return BTN}
+ const TOUCHY=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+ function riding(){try{return (typeof RIDE!=='undefined'&&RIDE.on)||!!hero.mt||(typeof drvActive==='function'&&drvActive())}catch(e){return false}}
+ function nearAny(){try{if(!game.on||!window.JET||JET.on||inside||riding())return null}catch(e){return null}const P=game.p;let best=null,bd=1e9;
+  const consider=(d,lim,o)=>{if(d<lim&&d-lim<bd){bd=d-lim;best=o}};
+  if(JET.parked&&JET.parked.g.visible){const g=JET.parked.g;consider(Math.hypot(P.x-g.position.x,P.z-g.position.z),26,{label:'F-16',go:()=>JET.enter(false)})}
+  const X=window.APTX;if(X&&X.MIL)for(const j of X.MIL.jets)if(j.st==='shelter')consider(Math.hypot(P.x-j.x,P.z-j.z),26,{label:'F-16 العسكرية',go:()=>enterMil(j)});
+  if(window.APT&&APT.ac)for(const a of APT.ac)if(a.st==='parked'){const d=Math.hypot(P.x-a.x,P.z-a.z);consider(d,a.half+12,{label:(APT.k.TYPES[a.type]||{}).n||a.type,go:()=>enterAir(a)})}
+  for(const l of C.left){const d=Math.hypot(P.x-l.g.position.x,P.z-l.g.position.z);consider(d,l.half+12,{label:(APT.k.TYPES[l.type]||{}).n||l.type,go:()=>enterLeft(l)})}
+  return best}
+ JET.nearAny=nearAny;
+ function enterMil(j){j.st='player';j.g.visible=false;JET.enter(false,{kind:'mil',pos:{x:j.x,z:j.z},hd:j.hd,onLeave(){j.st='shelter';j.x=j.sh.x;j.z=j.sh.z+2;j.y=0;j.v=0;j.pitch=0;j.bank=0;j.hd=Math.PI;j.t=rr(200,400);j.g.visible=true}})}
+ function airSrc(type,x,z,hd){return {kind:'air',type,pos:{x,z},hd,onLeave(p){if(p)leaveAir(type,p)}}}
+ function enterAir(a){const K=APT.k;let x=a.x,z=a.z,hd=a.hd;if(a.gate){const gt=a.gate;gt.ac=null;if(gt.br){gt.br.want=10;gt.br.wyaw=Math.PI}// نسحبها لممر التاكسي ونوجّهها للمدرج
+   x=gt.x;z=K.TWA;hd=-Math.PI/2;setTimeout(()=>{try{toast('🚜 سحبنا الطائرة من البوابة لممر التاكسي… المدرج على يمينك',2800)}catch(e){}},900)}
+  APT.removeAC(a);JET.enter(false,airSrc(a.type,x,z,hd))}
+ function dropZone(l){try{const i=APT.zones.indexOf(l.zo);if(i>=0)APT.zones.splice(i,1)}catch(e){}}
+ function enterLeft(l){scene.remove(l.g);dropZone(l);C.left.splice(C.left.indexOf(l),1);JET.enter(false,airSrc(l.type,l.g.position.x,l.g.position.z,l.g.rotation.y))}
+ function leaveAir(type,p){const md=APT.k.acModel(type);if(!md)return;const g=new THREE.Group();g.add(md.w);g.position.set(p.x,0,p.z);g.rotation.y=p.hd;g.userData.hkCar=true;scene.add(g);const half=(md.T.L/2)*VEH.VS;const zo={x:p.x,z:p.z,r:half*.8};try{APT.zones.push(zo)}catch(e){}C.left.push({g,type,half,zo});
+  while(C.left.length>3){const o=C.left.shift();scene.remove(o.g);dropZone(o)}try{toast('🅿️ تركت الطائرة هنا… قرّب منها وتقدر تقودها مرة ثانية',2400)}catch(e){}}
+ // ---------- الحلقة ----------
+ let lastUI=0,lastN=0,zone=null;
+ function tick(t){if(!C.on){if(window.APT&&APT.on&&window.APTX&&APTX.on&&typeof MOD!=='undefined'&&MOD.hill){try{openLand()}catch(e){console.warn('aptc land',e)}try{build()}catch(e){console.warn('aptc build',e)}C.on=true;console.log('[APTC] المطار صار جزء من المدينة',C.removed)}return}
+  if(t-lastUI>250){lastUI=t;const n=nearAny();const b=ensureBtn();if(n){const s='✈️ قيادة '+n.label+(TOUCHY?'':'  (F)');if(b.textContent!==s)b.textContent=s;b.style.display='block'}else if(b.style.display!=='none')b.style.display='none'}
+  if(t-lastN>1000){lastN=t;const nt=typeof night!=='undefined'&&night;for(const m of C.win)m.emissiveIntensity=nt?1:0;if(C.lampM)C.lampM.color.setHex(nt?0xfff0c8:0xbfc3c6);
+   // الطائرة اللي يقودها اللاعب على الأرض: الطائرات الذكية توقف لها
+   if(window.APT&&APT.zones){const on=JET.on&&JET.S.onG&&JET.J;if(on){const p=JET.J.g.position;if(!zone){zone={x:0,z:0,r:34};APT.zones.push(zone)}zone.x=p.x;zone.z=p.z}else if(zone){const i=APT.zones.indexOf(zone);if(i>=0)APT.zones.splice(i,1);zone=null}}}}
+ C.tick=tick;C.nearAny=nearAny;
+ const _vt=VEH.tick;VEH.tick=function(t){_vt(t);try{tick(t)}catch(e){console.warn('aptc',e)}};
+ console.log('[APTC] جاهز')}catch(e){console.warn('aptc',e)}})();
 
 $('loading').remove();requestAnimationFrame(loop);
 }
